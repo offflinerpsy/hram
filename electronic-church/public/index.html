@@ -4960,7 +4960,7 @@ const panel7=(()=>{
       if(dirty){dirty=false;requestState()}
     }
   }
-  const inCloud=['hram.example.workers.dev','hram.example.com'].includes(location.hostname);
+  const inCloud=!['localhost','127.0.0.1','[::1]'].includes(location.hostname);
   function stream(){
     if(inCloud)return;
     if(document.hidden||liveStream||!window.EventSource)return;
