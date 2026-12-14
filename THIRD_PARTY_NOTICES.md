@@ -11,3 +11,11 @@ Optional components retain their own licenses. In particular, review the upstrea
 - openpyxl: https://foss.heptapod.net/openpyxl/openpyxl
 
 Local model use and cloud services are optional and remain subject to their providers' terms. Runtime authentication, profiles, private recordings and service exports are deliberately excluded.
+
+## Styles embedded in the HTML entry points
+
+- [daisyUI 5.8.3](https://github.com/saadeghi/daisyui), MIT, copyright (c) 2020 Pouya Saadeghi.
+- [Tailwind CSS 4.3.5](https://github.com/tailwindlabs/tailwindcss), MIT, copyright (c) Tailwind Labs, Inc.
+
+The generated style block in each standalone page includes both full MIT notices.
+See [Deft sources and offline build instructions](tools/deft/README.md).
