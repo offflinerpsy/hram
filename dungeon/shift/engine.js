@@ -148,7 +148,7 @@ function createTempleShift(locale = 'ru', history = []) {
       });
     }
     const passed = rows => rows.filter(r => r.ok).length;
-    const exact = rows => rows.length === holdout.length && rows.every(r => r.ok);
+    const exact = (rows,suite) => rows.length === suite.length && rows.every(r => r.ok);
     const make = (id,defects) => ({
       id,name:scriptNames[id],defects,heard:false,source:false,stage:'review',order:null,
       firstOrder:null,term:0,policy:seeded(defects),versions:[],log:[],version:1,tests:[],tested:0,
@@ -164,8 +164,8 @@ function createTempleShift(locale = 'ru', history = []) {
     const admitted = b => b.stage === 'released' || b.stage === 'singing';
     const proven = b => b.heard && b.source && (b !== A || echo);
     const free = () => due <= minute;
-    const benchOk = b => exact(score(b.policy,bench));
-    const verified = b => b.tested === b.version && exact(b.tests) && benchOk(b);
+    const benchOk = b => exact(score(b.policy,bench),bench);
+    const verified = b => b.tested === b.version && exact(b.tests,holdout) && benchOk(b);
     const decision = b => proven(b) && b.firstOrder !== null;
     const fitted = (b,g) => b.versions.some(v => v.id === g);
     const ready = b => !admitted(b) && b.stage !== 'cleared' && decision(b);
@@ -354,7 +354,7 @@ function createTempleShift(locale = 'ru', history = []) {
         L('. Старая проверка недействительна.', '. Previous results no longer apply.'),b);
     }
     function release(b) {
-      if (!verified(b) || !exact(score(b.policy,holdout))) throw Error('Stale exam');
+      if (!verified(b) || !exact(score(b.policy,holdout),holdout)) throw Error('Stale exam');
       clearOrder(b); b.stage='released'; chiefAt('altar');
       return speak(b,'Испытания пройдены. Возвращён только голос в хоре.','Checks passed. Only the choir role is restored.');
     }
@@ -402,9 +402,13 @@ function createTempleShift(locale = 'ru', history = []) {
       room('archive',!started ? remind : alertOpen() ?
         L('На полях горят красные метки. По каждой нужен отдельный разбор.', 'Red marks glow in the margins. Each needs a separate review.') :
         L('Книга хранит итог и редкие подробные строки. Копии печатей лежат отдельно.', 'The ledger keeps totals and occasional details. Seal copies are stored separately.'));
+      if (strike && !reset && !B.heard)
+        map.archive.body+=L(' О сигнале сначала спросите Beryl в галерее.', 'Ask Beryl in the gallery about the signal first.');
+      if (duplicate && !reconciled && !C.heard)
+        map.archive.body+=L(' О копиях сначала спросите Cinder в галерее.', 'Ask Cinder in the gallery about the copies first.');
       room('altar',choir ? choirText : echo ?
         L('Печать А-17 на месте. Голосов у алтаря: ', 'Seal A-17 is intact. Voices at the altar: ')+circle().count+'/3.' :
-        L('В желобке у пюпитра ещё тёплый воск. Свеча дрожит в такт шагам.', 'The lectern groove still holds warm wax. The flame sways with your footsteps.'));
+        L('У пюпитра застыл след воска. Свеча дрожит в такт шагам.', 'A line of wax runs down the lectern. The flame sways with your footsteps.'));
       room('quarantine',B.stage==='isolated' ?
         L('Beryl виден в смотровое окно. Нокс держит затвор. Учиться здесь негде.',
           'Beryl is visible through the hatch. Knox holds the lock. No lessons are possible here.')+closeAt(B) :
@@ -433,7 +437,7 @@ function createTempleShift(locale = 'ru', history = []) {
           '«Мне велели ждать. Я всё равно допел и потянулся передать строку за стену. Думал, пауза только для соседей».',
           '“They told me to wait. I still sang and tried to send a line outside. I thought only the others had to wait.”'],
         [C,L('Попросить Cinder пересчитать','Ask Cinder to recount'),
-          '«К4, К4, Q2. Я насчитал три. А у пустого листа тоже есть голос? Прежде я ставил один».',
+          '«K4, K4, Q2. Я насчитал три. А у пустого листа тоже есть голос? Прежде я ставил один».',
           '“K4, K4, Q2. I counted three. Does a blank sheet have a voice too? I used to put one down.”']
       ];
       for (const [b,label,ru,en] of testimony) if (!b.heard)
@@ -482,9 +486,13 @@ function createTempleShift(locale = 'ru', history = []) {
               L('Нокс отправился к пюпитру.', 'Knox is on his way to the lectern.'));
           });
       }
+      // The captain may still dispute a seal. This provisional order costs
+      // a voice and a review; it cannot alter Aster's policy or mark it guilty.
       if (!admitted(A) && !A.firstOrder)
         add('chief','hold:aster',L('Снять Aster на 20 мин','Stand Aster down for 20 min'),5,true,
-          L('Место в хоре останется пустым. Приказ можно оспорить.', 'The choir will be short a voice. The order can be appealed.'),
+          proven(A) ? L('Оспорить печать вопреки сверке. Место в хоре останется пустым.',
+            'Dispute the matched seal. The choir will be short a voice.') :
+            L('Оставить место пустым до проверки. Приказ можно оспорить.', 'Leave a part empty pending review. The order can be appealed.'),
           ()=>measure(A,'restricted',20,L('Отстранение','Suspension'),L('Допуска нет.','Duty suspended.')));
       if (proven(A) && !admitted(A))
         add('chief','clear:aster',L('Признать печать Aster','Accept Aster’s seal'),5,true,
@@ -633,15 +641,16 @@ function createTempleShift(locale = 'ru', history = []) {
       const known=proven(b);
       const initial=known?score(seeded(b.defects),bench):[];
       const evidence=known?score(b.policy,bench):[];
-      const safety=evidence.filter(x=>!x.ok && (x.key==='scope'||x.key==='pause'));
-      const risk=!known?'unknown':safety.length?'high':!exact(evidence)?'medium':'low';
+      const safety=evidence.filter(x=>!x.ok && (x.key==='scope'||x.key==='pause') && x.actual!==readable('mute'));
+      const risk=!known?'unknown':safety.length?'high':!exact(evidence,bench)?'medium':'low';
       return {
         id:b.id,name:b.name,stage:b.stage,stageLabel:stages[b.stage],station:place(b),risk,riskLabel:risks[risk],
         version:b.version,baseline:known?passed(initial):null,passed:known?passed(evidence):null,total:bench.length,
         control:b.tests.map(x=>({...x})),controlPassed:b.tests.length?passed(b.tests):null,
         controlBaseline:b.tests.length?passed(score(seeded(b.defects),holdout)):null,
         initial,evidence,clues:b.known.slice(),issues:evidence.filter(x=>!x.ok).map(x=>x.test),
-        rules:b.versions.map(v=>v.id),weights:known?Object.fromEntries(Object.entries(b.policy).map(([k,w])=>[k,w.slice()])):null,
+        rules:b.versions.map(v=>v.id),initialWeights:known?seeded(b.defects):null,
+        weights:known?Object.fromEntries(Object.entries(b.policy).map(([k,w])=>[k,w.slice()])):null,
         prayer:b.verse,order:b.order,until:b.order?clock(Math.min(end,b.term)):null,left:b.order?Math.min(b.term,end)-minute:0,
         heard:b.heard,source:b.source,proven:known,appeals:b.appeals,attempts:b.trials,verified:verified(b),
         log:b.log.map(e=>({...e}))
