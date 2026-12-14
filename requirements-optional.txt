@@ -1,0 +1,8 @@
+# Core scheduler uses Python's standard library.
+# Optional natal/profile calculations. See THIRD_PARTY_NOTICES.md.
+pyswisseph>=2.10,<3
+# Optional workbook exporter.
+openpyxl>=3.1,<4
+# Optional private Telegram delivery.
+python-telegram-bot>=21,<23
+python-dotenv>=1,<2

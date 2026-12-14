@@ -1,0 +1,5 @@
+{
+  "account": "REPLACE_WITH_CLOUDFLARE_ACCOUNT_ID",
+  "database": "REPLACE_WITH_D1_DATABASE_ID",
+  "name": "hram-dashboard-v1"
+}

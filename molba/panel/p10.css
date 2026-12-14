@@ -1,0 +1,24 @@
+
+.p10{margin-top:14px;color:var(--text);font:14px/1.5 system-ui}
+.p10 summary{cursor:pointer;display:flex;align-items:center;gap:10px;list-style:none;flex-wrap:wrap}
+.p10 summary::-webkit-details-marker{display:none}
+.p10 summary strong{font:400 21px/1.3 var(--serif);color:var(--gold)}
+.p10 summary span{color:var(--mint);font-size:13px}
+.p10 summary::after{content:'+';margin-left:auto;font-size:20px;line-height:1;color:var(--gold)}
+.p10[open] summary::after{content:'−'}
+.p10 .p10-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:15px 0 10px}
+.p10 button,.p10 input{min-height:38px;border-radius:11px;padding:7px 11px;background:#101f31;color:var(--text);border:1px solid var(--rule);font:14px/1.25 system-ui;cursor:pointer}
+.p10 button[aria-pressed="true"]{background:var(--gold);color:#101623}
+.p10 input{cursor:text;min-width:0;flex:1 1 170px;width:100%}
+.p10 a{overflow-wrap:anywhere;color:var(--text);text-decoration:none}
+.p10 a:hover,.p10 a:focus{color:var(--gold);text-decoration:underline}
+.p10 small,.p10 label{display:block;color:var(--faint);font-size:13px}
+.p10 .p10-note{margin:8px 0 12px;color:var(--mint);max-width:74ch}
+.p10 .p10-note a{color:var(--mint);text-decoration:underline;margin-left:7px}
+.p10 .p10-paper{border-top:1px solid var(--rule);padding:10px 0;display:block}
+.p10 .p10-metric{display:grid;grid-template-columns:9em 1fr 4em;gap:8px;align-items:center;font-variant-numeric:tabular-nums}
+.p10 .p10-metric i{display:block;height:6px;background:var(--gold);border-radius:8px}
+.p10 .p10-metric:last-child i{background:var(--mint)}
+.p10 .p10-metric span{text-align:right;color:var(--text)}
+.p10 .p10-result{display:grid;align-items:center;grid-template-columns:1fr 1fr;gap:14px;border-block:1px solid var(--rule);padding:14px 0;margin-top:12px}
+@media(max-width:760px){.p10 .p10-result{grid-template-columns:1fr}.p10 .p10-metric{font-size:13px;grid-template-columns:8em 1fr 3em}.p10 input{font-size:16px}.p10 summary strong{font-size:19px}.p10 summary span{font-size:12px}.p10 summary{gap:5px}}

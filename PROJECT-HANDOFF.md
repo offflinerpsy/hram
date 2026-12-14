@@ -1,95 +1,60 @@
-# Hram project handoff — 2026-12-14
+# Hram — continuation handoff
 
-## Canonical project split
+Updated 14 December 2026, Europe/Minsk. Canonical repository: https://github.com/offflinerpsy/hram, branch main. Begin with the current repository and open issues, not reconstructed chat memory.
 
-This repository is the new, public, open-source game/simulation component:
-- Repository: https://github.com/offflinerpsy/hram
-- Local checkout target: /Users/alexyarosh/Projects/hram-game
-- Default branch: main
-- License: MIT
-- Languages: Russian and English
-- Latest repository commit: 4c9875ca63b49559070cc310fd103420dda590f1 (GitHub Pages workflow added). Latest local checkout was fast-forwarded to 65e3dde; workflow commit is on origin/main.
-- Repository visibility: public
+## Owner intent
 
-It is separate from the existing Hram site and its private operational services. Do not move private keys, user records, personal voice/music files, private Worker code, or live credentials into this public repository.
+A personal experimental Hram with a pixel city, persistent worker activity, memory, phrase improvement and evening audio. Product name: Hram / Храм. The owner's personal installation uses Алексей. Do not introduce a good/bad-day diary, long technical text on the home screen, or client prospecting into this product.
 
-## Existing Hram product — preserve
+Calendar, astronomy and symbolic inputs are experimental features. Distinguish measurable software activity from hypotheses about external effects. Software tests cannot establish changes to reality, luck or physiology.
 
-The existing product is called «Храм · Пространство намерений».
-- Existing protected site: https://hram.offflinerpsy.workers.dev/
-- Existing site uses Cloudflare Worker and D1, Cloudflare Access, JavaScript/Canvas, Node.js, Python and Swiss Ephemeris.
-- Existing interface has memory, formula editor, swarm, chronicle, and related sections.
-- Existing Hram P-9 work/task is tracked on the MacBook in BB Tasks as P-9.
-- Canonical existing paths mentioned in prior handoff:
-  - /Users/alexyarosh/Documents/ChatGPT/electronic-church
-  - /Users/alexyarosh/Documents/ChatGPT/molba
-  - /Users/alexyarosh/Projects/hram-azure-p9
-- Sound workflow is separate from the game prototype:
-  - Daily evening instrumental composition is generated locally from anonymized daily selection signals.
-  - Existing launchd job: com.alex.hram.evening, intended for 00:00 Europe/Minsk.
-  - Telegram delivery uses the existing private bot/chat. Do not send duplicates; inspect the date-specific receipt and Telegram chat first.
-  - The website player was placed at the top of the existing Hram landing page; it has “Вечерняя минута” and “Голос Храма”, seek and pause.
-  - 14 Dec 2026: 13 Dec composition was confirmed delivered to the private Telegram chat (message ID 705; 60 seconds; 961006 bytes). The iPhone push display state is unknown.
-  - Existing custom domain templatefap.top was pending SSL validation at the last check. Use the workers.dev address as the known working origin until DNS/certificate is verified.
-- Existing product assets and private operational data must remain private. This game repo is not a replacement for the existing Hram Worker.
+## Source publication repair
 
-## New component: Темница / The Dungeon
+The original main a404f8c had 14 files covering the Dungeon prototype and documentation. The core application was missing. The source import adds 191 original source files from the dashboard, engine and P-9/P-10/P-11 operations, with clean-clone support.
 
-Purpose: a pixel-art management simulation representing a restorative facility for fictional software agents. The prison is an in-game metaphor only. It does not claim that models experience pain or distress.
+The public copy has portable command paths, sample personal configuration, standard Telegram environment variables and development checks. This export changes repository copies. It does not replace the currently running private installation.
 
-### Facility hierarchy
-- Начальник тюрьмы / Warden — policy, safety, appeals, final decisions.
-- Начальник смены / Shift Chief — schedules, room allocation, deadlines.
-- Надсмотрщики / Wardens — observe and record evidence; cannot rewrite criteria retroactively.
-- Инструкторы / Instructors — teach and supervise remediation.
-- Заключённые / Inmates — fictional agent records with substantiated incidents and review deadlines.
+## Entry points
 
-### Admission triggers
-Only recorded, reproducible events: verified factual fabrication, failure of a declared test, misrepresentation of unverified work as verified, tool-policy/budget/sandbox-boundary breach, or repeated quality failure. Suspicion is not guilt; start with “Under review”. Every case stores run ID, model/harness versions, inputs, logs, rubric, outcome, evidence, appeal status and review deadline.
+- `electronic-church/server.mjs`: server, scene scheduler and API.
+- `electronic-church/public/index.html`: assembled city interface and top `sound11` player.
+- `molba/src/molba/`: engine, adaptation, ledger, profiles, node link.
+- `molba/panel/`, `molba/tools/`: UI fragments, builders, memory and synchronization.
+- `molba/deploy/cloudflare/p8/`: cloud editor.
+- `molba/deploy/cloudflare/p6-domain-20261214/main.mjs`: latest imported protected dashboard Worker. p6 retains the earlier variant and shared schema.
+- `hram-azure-p9/`: research, sequence optimization, Azure and publication.
+- `hram-azure-p9/evening/`: 60-second stereo audio and private delivery.
+- `dungeon/index.html`: early Dungeon prototype.
+- `docs/CONFIGURATION.md`: environment setup.
 
-### Restorative challenges
-- Комната правды / Truth Room: factuality and calibrated uncertainty.
-- Архив противоречий / Contradiction Archive: source conflict detection.
-- Часовня контекста / Context Chapel: long-context retention and accurate loss reporting.
-- Мастерская инструментов / Tool Workshop: authorized tool use and result verification.
-- Комната бюджета / Budget Room: fixed time/token/cost envelope.
-- Зал апелляций / Appeals Hall: evidence-based review.
-- Повторная аттестация / Re-certification: fresh, non-public test variants.
+## Evening audio
 
-No torture, destructive tests, harmful requests, psychological pressure, sleep deprivation, power-off deprivation, real-account prompt injection, or production access. Real agent evaluation must run in isolated sandboxes with explicit allowlists, resource limits, timeouts, and disposable workspaces.
+Accepted time: 00:00 Europe/Minsk, rendering the completed day. Retry window ends at 00:25. Preserve the private-recipient check, one receipt per date and pending status on an ambiguous outcome. Reconcile an uncertain send before retrying.
 
-### Food and donations
-Basic food and water are always guaranteed. Donations can fund menu variety, decorations, furniture, plants, and non-essential facility upgrades. Donations must never affect basic food, detention time, scores, rights, safety, or appeal access. The current donation buttons are demo-only and do not collect money.
+The private installation previously had verified delivery and a published player. This source transfer is not a fresh check of today's delivery. Private receipts and recordings must stay out of public Git. The installed sender has not yet been migrated off its Mac host.
 
-### Remediation lifecycle
-Evidence capture → initial review → time-limited quarantine only if justified → explanation and remediation plan → sandboxed challenge → independent verification → appeal/re-test → release, monitor, or evidence-based extension.
+## Dungeon backlog
 
-## Current repo contents / current state
-- README.md — bilingual project overview.
-- LICENSE — MIT.
-- CONTRIBUTING.md — bilingual contribution guardrails.
-- docs/DESIGN.ru.md and docs/DESIGN.en.md — full design contract in both languages.
-- docs/ARCHITECTURE.md — roadmap and security boundaries.
-- index.html — no-build browser prototype, RU/EN toggle, pixel-art facility, staff hierarchy, fictional inmates, daily meal schedule, incident ledger, challenge/appeal buttons, demo donation counter. Patrol sprites animate. No backend, API, model runtime, analytics, or external network requests. RU/EN documentation is present, including separate README, design, architecture, contribution, and handoff files. GitHub Pages URL is configured at https://offflinerpsy.github.io/hram/, but Actions deployment is currently blocked: GitHub reports the account is locked due to a billing issue. Do not claim the live preview is deployed until a successful workflow run and HTTP check.
+Build a separate pixel-art building within the main city. Roles: guards, shift chief, warden and detained workers. Admission is based on evidence of misleading reports, failed evaluation or manipulated metrics. Each case needs evidence, a finite term, a specific challenge, independently checked results, appeal and release.
 
-## Research references and implementation basis
-- UK AI Security Institute Inspect AI: https://inspect.aisi.org.uk/ — open-source evaluation framework with datasets, solvers, scorers, agent/tool support, and sandbox integrations.
-- Inspect evaluation catalogue: https://inspect.aisi.org.uk/evals/
-- Inspect sandboxing toolkit and safety rationale: https://www.aisi.gov.uk/blog/the-inspect-sandboxing-toolkit-scalable-and-secure-ai-agent-evaluations
-- UK AISI Autonomous Systems Evaluation Standard: https://ukgovernmentbeis.github.io/as-evaluation-standard/
-- The project should borrow evaluation methodology and sandbox separation from Inspect, not pretend to be a prison or a model-suffering simulator.
+The owner proposed scheduled game meals whose funding and variety depend on actual donations. Current donations and controls are demonstrations. No payment provider or real budget model is integrated. Earlier arbitrary restrictions are proposals, not owner-approved rules.
 
-## Next steps — in order
-1. Clone/pull this public repo into /Users/alexyarosh/Projects/hram-game and run the static prototype offline.
-2. Add deterministic browser tests for language toggle, challenge, appeal, donation demo, responsive layout, and no network calls.
-3. Improve the pixel scene: tile map, animated guards and inmates, room transitions, cell status, day/night cycle, and sound effects authored specifically for this game.
-4. Implement explicit case lifecycle and a real immutable evidence ledger; do not auto-convict based on a single LLM judge.
-5. Add an appeal/review state machine and role-based UI permissions.
-6. Add mock-agent challenge runner with deterministic fixtures.
-7. Threat-model sandbox adapter; only then consider Inspect AI integration.
-8. Add persistence after schema/migration tests; SQLite first, D1 optional.
-9. Translate every new UI string and document into both Russian and English.
-10. Keep existing Hram website and audio delivery untouched unless explicitly requested.
+Challenges should target observable errors and yield verifiable improvements. Versioned rules, holdout tasks, independently computed scores and decision history are planned. The prototype does not implement this runtime.
 
-## ChatGPT Project folder
-A ChatGPT Project named “Храм” is the desired conversation workspace. The available connected tools can create files/folders in the persistent Library and can manage GitHub, but do not expose a supported action for creating a ChatGPT Project itself. Do not claim the ChatGPT Project has been created unless it is actually visible in the ChatGPT Projects UI. The user can create it through the Projects UI and move this conversation into it. This handoff and the public repo are the continuity anchors; future work must read this handoff before making changes.
+## Language and infrastructure
+
+The main UI remains predominantly Russian. Full RU/EN localization is pending. README and handoff are bilingual. Historical internal directory names remain for compatibility.
+
+Azure milestones and daily spend are a separate private tracker task, AOC-45. This export neither changes spending nor verifies program eligibility.
+
+The Mac BB tracker records the export as P-11, previous audio/dashboard work as P-9, and domains as P-10. GitHub Issues is the public continuation backlog.
+
+## Next-session procedure
+
+1. Read README, AGENTS, this handoff and open issues.
+2. Inspect main and local changes without overwriting unrelated work.
+3. Use `npm start`, `npm run check`, and `npm test` for relevant changes.
+4. Configure actual integrations separately. Keep private data out of public Git.
+5. Complete the next issue and record evidence, limitations and commit.
+
+Next milestones: integrated Dungeon, real evaluation workflow, full localization, reproducible cloud deployment and host-independent evening delivery. Documentation alone does not mean these features are implemented.

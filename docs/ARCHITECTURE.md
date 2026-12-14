@@ -1,32 +1,21 @@
-# Architecture & roadmap
+# Architecture
 
-## v0.1 — browser prototype
-Static HTML, CSS, and Canvas; no dependencies and no network calls. Pixel-art scene is decorative; state is local to the browser session. The prototype demonstrates roles, cells, incidents, restorative challenges, food schedule, donation cosmetics, timers, and RU/EN localization. No model is executed or connected.
+Hram is a repository containing the existing application and service code plus a new experimental Dungeon module.
 
-## v0.2
-- TypeScript modules and typed domain schema.
-- Immutable case ledger with evidence, decision history, rubric version, appeal, and review deadlines.
-- Deterministic challenge runner with mock agents and fixtures.
-- Separate evaluator from agent runtime; sandbox adapters behind a narrow interface.
-- Exportable JSON/JSONL audit bundles.
+| Component | Responsibilities | State |
+| --- | --- | --- |
+| Node.js dashboard | City, participants, live feed, local API, audio player | Local JSON and logs |
+| Python engine | Scheduling, completed-event ledger, adaptive worker count | SQLite and local snapshots |
+| Cloudflare editors | Phrase variants, ranking, research and ordered sequences | D1, Workers AI |
+| Cloudflare dashboard | Authenticated projection of private UI and API data | D1 with Cloudflare Access |
+| Azure processing | Embeddings, sequence optimization, speech, research archive | Managed identity, Search and Blob |
+| Evening audio | Daily event aggregation, deterministic synthesis, private delivery | Local SQLite, MP3 and receipts |
+| Dungeon prototype | Demonstration scene and controls | Browser memory only |
 
-## v0.3
-- Optional Inspect AI adapter and sandbox providers.
-- Model, harness, and version provenance; repeated trials and confidence intervals.
-- Role-based UI permissions and signed operator decisions.
-- SQLite local persistence first; optional D1 adapter only after threat model and migration tests.
+The deployed protected dashboard receives projections from the current producer host. Publishing its source does not remove that runtime dependency. The audio sender also remains host-dependent until migrated.
 
-## Security boundaries
-- No credentials in browser or repository.
-- No production accounts, customer data, or unrestricted network access in challenges.
-- Sandbox is the enforcement boundary; UI labels are not security controls.
-- Challenge runner uses explicit allowlists, resource limits, timeouts, and disposable workspaces.
-- Donations never affect evaluation, confinement, basic food, or appeal rights.
+Historical imports depend on neighboring `electronic-church` and `molba` directories. The export keeps that relationship and adds `hram-azure-p9` as their sibling. New portable tools resolve these paths relative to their own source.
 
-## v0.1 acceptance
-- Loads offline in a current browser.
-- RU and EN cover all visible labels and actions.
-- Cell assignment and release are deterministic.
-- Expired detention is marked for review, not silently extended.
-- Basic food remains available at zero donations.
-- No external requests, API keys, analytics, or real-agent execution.
+`electronic-church/public/index.html` is the assembled UI. `molba/panel` contains source fragments and historical builders under `molba/tools`. Before rebuilding, inspect the relevant builder; some builders apply migrations to a pre-existing page rather than generating every revision from scratch.
+
+The Dungeon is not integrated with the live city or engine yet. Its buttons, scores, occupants and donations are demonstration state. See the open issues and PROJECT-HANDOFF for implementation scope.

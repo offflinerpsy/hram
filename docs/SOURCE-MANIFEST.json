@@ -1,0 +1,1152 @@
+{
+  "import_date": "2026-12-14",
+  "source_files": 191,
+  "files": [
+    {
+      "file": "electronic-church/conductor.mjs",
+      "bytes": 8889,
+      "sha256": "8029f7ed4f1d468469d006a47bbbb9614a60700dd519260931158dbf7e58c002",
+      "adapted": true
+    },
+    {
+      "file": "electronic-church/pulse.mjs",
+      "bytes": 5532,
+      "sha256": "84803fd6fae7848e5d3229902d30ba8303bcf3badddd982ffb1e0d8db3d540d2",
+      "adapted": false
+    },
+    {
+      "file": "electronic-church/p4.mjs",
+      "bytes": 12119,
+      "sha256": "fee873b86624c370b448e089b15260fcf7b1ed6f877ad6cb1877a56abfb38cd1",
+      "adapted": false
+    },
+    {
+      "file": "electronic-church/personal.mjs",
+      "bytes": 9792,
+      "sha256": "18bc86882b2c24323e6e7e0b6be226be4a2526d52e6b54a3e12310c87f47445a",
+      "adapted": false
+    },
+    {
+      "file": "electronic-church/learning.mjs",
+      "bytes": 30602,
+      "sha256": "839f7311d0182d6d93f249970a896033574c507c3c2f0c12d672b841a2b0ca9c",
+      "adapted": false
+    },
+    {
+      "file": "electronic-church/telemetry.mjs",
+      "bytes": 2124,
+      "sha256": "3ec22c776ac5aa2c49d59a7de5ccb30250c146982e09338bf18637eae82ef1c9",
+      "adapted": false
+    },
+    {
+      "file": "electronic-church/server.mjs",
+      "bytes": 30890,
+      "sha256": "5790e2c9c9eb25328643d86d5f2f11139a2bd7d3782f746294a6deab990d3990",
+      "adapted": true
+    },
+    {
+      "file": "electronic-church/city.mjs",
+      "bytes": 2890,
+      "sha256": "b3962d9a196e2abba9ba6db7c86188d8e9d311b91cc6e9cad2d0d113d07783e4",
+      "adapted": false
+    },
+    {
+      "file": "electronic-church/public/index.html",
+      "bytes": 344647,
+      "sha256": "1bed8a7973644352b78629d4c11502c1204b81035e7f049e4a9d3ed49549ed04",
+      "adapted": true
+    },
+    {
+      "file": "molba/run_engine.py",
+      "bytes": 4433,
+      "sha256": "3340d4d6060748c7d1d51657f158f60026753e12ef365a874dc8f0396e8c5012",
+      "adapted": false
+    },
+    {
+      "file": "molba/tools/p4_lab.py",
+      "bytes": 36580,
+      "sha256": "68db6f30ffa1670254b989a625e87825d7644adc39449021740ee2435d131e52",
+      "adapted": false
+    },
+    {
+      "file": "molba/tools/p7_build.py",
+      "bytes": 8422,
+      "sha256": "f17d0998b635fce71cc38b4efec179d7a30ba15344a760d6abacbe7a9fbf5162",
+      "adapted": false
+    },
+    {
+      "file": "molba/tools/p6_build.py",
+      "bytes": 9363,
+      "sha256": "1e5f2f06c862f4e6a6cd86b28db4150cd5500acf5d1bbc86e47ba9a42d180040",
+      "adapted": true
+    },
+    {
+      "file": "molba/tools/p8_program.py",
+      "bytes": 1107,
+      "sha256": "40763ddd938799ce70f19f1c50ca5d32a1e96acd8f89aaf97f4cb1ac6a2b41c8",
+      "adapted": false
+    },
+    {
+      "file": "molba/tools/p8_verify.py",
+      "bytes": 3596,
+      "sha256": "2f3d3d3043993d380f16e7cb1de2accf45c80488539e4a2b9012606f69f104b0",
+      "adapted": true
+    },
+    {
+      "file": "molba/tools/p8_azure_actual.py",
+      "bytes": 2737,
+      "sha256": "9454329827d28e15c7295fb48b74d850e578dc3636a990f29f51d78bcb97a8c9",
+      "adapted": false
+    },
+    {
+      "file": "molba/tools/build_workbook.py",
+      "bytes": 26888,
+      "sha256": "6650d9dff8f5772bec7d793adc1bd25d8734887c235df5cacc26fac710a2c55d",
+      "adapted": false
+    },
+    {
+      "file": "molba/tools/p11_music.py",
+      "bytes": 3427,
+      "sha256": "562042b5bf6467601796bddf8f420abd25c73626c5d7905aa350849469f3b09b",
+      "adapted": true
+    },
+    {
+      "file": "molba/tools/p7_identity.py",
+      "bytes": 7660,
+      "sha256": "bb7ea5c760871ae2256955916b9ac14e58c274303fb06c01e220a4613fce79da",
+      "adapted": false
+    },
+    {
+      "file": "molba/tools/p6_memory.py",
+      "bytes": 13594,
+      "sha256": "e8359df81dd5ce173edecefd899399ad2807cede56e24bf0eb4f6ee78f5c2c39",
+      "adapted": false
+    },
+    {
+      "file": "molba/tools/p7_install.py",
+      "bytes": 1990,
+      "sha256": "ed4d296b161b815c316578199bfa1a373cfe8ba142d5f04f09542be77a7c801d",
+      "adapted": false
+    },
+    {
+      "file": "molba/tools/p7_cloudcheck.sh",
+      "bytes": 601,
+      "sha256": "ef330e90ef28ee7267dfe95df3f5991f3c42fd4210b91e4fc9aa53999f3cf76a",
+      "adapted": false
+    },
+    {
+      "file": "molba/tools/p9_voice.py",
+      "bytes": 1325,
+      "sha256": "6b6f98a9bdb546bb15b7a590cbafffa61547bba34892eb5ecda7ae99162b0584",
+      "adapted": true
+    },
+    {
+      "file": "molba/tools/personal_build.py",
+      "bytes": 10296,
+      "sha256": "77a93a3fb9b607ac3618dd09ea0a4615fc1b8ed6213618963159abc22f918f02",
+      "adapted": false
+    },
+    {
+      "file": "molba/tools/p8_install.py",
+      "bytes": 1848,
+      "sha256": "fa753f0adccd93794a2dcb62b8d9329fc9da642d50d04ef5f1e0b2dc2b1cde47",
+      "adapted": false
+    },
+    {
+      "file": "molba/tools/p7_views.sh",
+      "bytes": 642,
+      "sha256": "faff9404dc7456f07d4a8c786a5070e1cfe8bb447a0250f4fa180853a54b69dd",
+      "adapted": false
+    },
+    {
+      "file": "molba/tools/p4_stage.py",
+      "bytes": 1765,
+      "sha256": "6b9f36fc1ebc9e914bb028f7b886b18113f58c7b481a6bce0d013075a12bd2e5",
+      "adapted": false
+    },
+    {
+      "file": "molba/tools/p5_stage.py",
+      "bytes": 7198,
+      "sha256": "80334a643f35def0eba285eaebf368768c24e4bcbca0db9e485d73e71b3e0e71",
+      "adapted": false
+    },
+    {
+      "file": "molba/tools/p7_verify.py",
+      "bytes": 2841,
+      "sha256": "cbe8dc0b6f97a87b12cd432c9382dfb50589809c0ef52dd6e1c53957c588c634",
+      "adapted": true
+    },
+    {
+      "file": "molba/tools/choir.py",
+      "bytes": 2585,
+      "sha256": "ab33429fe520a173fa67a79d839da5e3ce50a4f87fbea7e937edea0db7b9b0b1",
+      "adapted": false
+    },
+    {
+      "file": "molba/tools/cloud_estimate.py",
+      "bytes": 1772,
+      "sha256": "3c1ec000e60248398705be1b4dcc94c89777a8391e4faa47159987a538384924",
+      "adapted": false
+    },
+    {
+      "file": "molba/tools/p9_roll.py",
+      "bytes": 1835,
+      "sha256": "a55445ff9c7254a945695cb0199b394182e0fbd6a15c35b85f6097951b9d5120",
+      "adapted": true
+    },
+    {
+      "file": "molba/tools/p4_plan.py",
+      "bytes": 18465,
+      "sha256": "b79a9bc22a6dbbc368d85de7aba6156531382233d182b139c9c7512dc2ba6a33",
+      "adapted": false
+    },
+    {
+      "file": "molba/tools/p5_lab.py",
+      "bytes": 49382,
+      "sha256": "f8d284c1bd4f9eda4925acf5aa8203a749cd79e2b76fb7ca736a51dfb8c7f549",
+      "adapted": false
+    },
+    {
+      "file": "molba/tools/p4_cycle.py",
+      "bytes": 9093,
+      "sha256": "3e8e6aaf181a6fe4acda64fa284c048b37708b7d12e305f939fa9e3cce6d6f63",
+      "adapted": true
+    },
+    {
+      "file": "molba/tools/p5_cycle.py",
+      "bytes": 8028,
+      "sha256": "cbc58a5f8ccdda3f0d783214ab4aba25a85f7a3aabf4afde2fd81e8c6c2526da",
+      "adapted": false
+    },
+    {
+      "file": "molba/tools/p4_build.py",
+      "bytes": 7936,
+      "sha256": "99e573d59655c4b67d47fc759e018736e2bc7218a63162466a3a722d88112a4c",
+      "adapted": false
+    },
+    {
+      "file": "molba/tools/temple_snapshot.py",
+      "bytes": 4299,
+      "sha256": "5e170ee3d09f362bf1a19eec33f0ebe414d5dda58ce1901ba209f7c0f8ec1345",
+      "adapted": false
+    },
+    {
+      "file": "molba/tools/p8_build.py",
+      "bytes": 3633,
+      "sha256": "5f2922a2a4c05a66d5afeac7b87f633d27aa1a0343422d2fcfb803fbaad10398",
+      "adapted": false
+    },
+    {
+      "file": "molba/tools/build_temple.py",
+      "bytes": 3034,
+      "sha256": "cfe45225036d00347d95294e3635bde8b734d3b86ec96d29f5e120983563a46e",
+      "adapted": false
+    },
+    {
+      "file": "molba/tools/p10_projection.py",
+      "bytes": 1010,
+      "sha256": "7d01a1375c2fb5e6ce639ec5ad6421373a5b6b47797edb321d2e0f12ffa582c7",
+      "adapted": true
+    },
+    {
+      "file": "molba/tools/personal_sources.py",
+      "bytes": 17714,
+      "sha256": "3e4f6f3d0c3b0a487b3b172773239a730481fdb991ff49a48b4ae7cb8d269704",
+      "adapted": true
+    },
+    {
+      "file": "molba/tools/p6_sync.py",
+      "bytes": 11866,
+      "sha256": "9a6d7fd3fdd856d754f5f91919ffd1a32dc37971397005091147254f3603e7b5",
+      "adapted": true
+    },
+    {
+      "file": "molba/tools/personal.py",
+      "bytes": 23383,
+      "sha256": "7e7a2eff7e0515b73a53cf4969785224be117ad22aa1cf8610485d2a24264081",
+      "adapted": false
+    },
+    {
+      "file": "molba/tools/temple_rites.py",
+      "bytes": 3112,
+      "sha256": "d6072958efc77884c63d9f82f393c3066517fb5fa5eb169b6d6b12670180ec59",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/series8.js",
+      "bytes": 8480,
+      "sha256": "a5145508c5b394b246db5e9fbda91c7eaf8b149bcb28968345a886992ffcfc2e",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/conductor.mjs",
+      "bytes": 8889,
+      "sha256": "8029f7ed4f1d468469d006a47bbbb9614a60700dd519260931158dbf7e58c002",
+      "adapted": true
+    },
+    {
+      "file": "molba/panel/temple.js",
+      "bytes": 29229,
+      "sha256": "00adaaf2d477d3170fb391385b99ddf14418c6acd943416da1099b055e85e79b",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/p10.js",
+      "bytes": 3845,
+      "sha256": "bfc3db846b7657650f8eefd07678fced3a70c629e3babc27dd45a2ba4b9bfa5c",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/index.html",
+      "bytes": 17006,
+      "sha256": "02ce120b539f6486c441c69f74f73e21888da8a5b3148cc41a6a64e74a3ecc08",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/personal.html",
+      "bytes": 4176,
+      "sha256": "1a5110ee129da0c1468d512415c9a47f5e1e19ed792dfab20af7c39b0fc14d70",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/scene.js",
+      "bytes": 32397,
+      "sha256": "bc3617b19dc6f5c46f354049c55ce068bde99e71d68007146436defbaeb43c2b",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/p4.html",
+      "bytes": 3849,
+      "sha256": "8ee8f1872004585517cb64ced77be4fdee2888ed714ec147f5ec988682dbef99",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/p5.js",
+      "bytes": 7710,
+      "sha256": "9aa12f85e78246233cecde19f7fa25214bad5b12e0adee2045830578b3412bdb",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/p10.css",
+      "bytes": 2050,
+      "sha256": "25b62735fa0e6472d320a352e5ba7d85b284429f24d3b8c7d4d35a86b0a220a8",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/temple.css",
+      "bytes": 18101,
+      "sha256": "2cf9aef46b790fba1cc4280a415a90071c99c63c7c46fe2683edbd67aec48334",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/p4.js",
+      "bytes": 14099,
+      "sha256": "b057811192c15d298fad717c12193d077f83025fe32263a3a15c6274fbc4afe4",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/learning.mjs",
+      "bytes": 30602,
+      "sha256": "839f7311d0182d6d93f249970a896033574c507c3c2f0c12d672b841a2b0ca9c",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/network.css",
+      "bytes": 6508,
+      "sha256": "a782ebd63cdf8bc0ed1c894910bec2ac406f88447147f2aa9c3e34c17ee64d46",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/rhythm7.html",
+      "bytes": 1087,
+      "sha256": "ee844aa8987f98bdad7560f49b042e5a70190497c68e50368822d9cf13d1261b",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/people.css",
+      "bytes": 10198,
+      "sha256": "a8781be64f5b3928177bfcbe99a05522901c6929d30090474e7d9e88c0ae0e0b",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/p7.html",
+      "bytes": 2992,
+      "sha256": "7eac84f013d0d9425903b318a1986d1bfa894cd1c5ec5da0e2e5d6b7e67f79b4",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/people.js",
+      "bytes": 38920,
+      "sha256": "aeed6d93579b47c18e071ff3e82a48f9d867c16afcba075144b01f829da5d49d",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/city.mjs",
+      "bytes": 2890,
+      "sha256": "b3962d9a196e2abba9ba6db7c86188d8e9d311b91cc6e9cad2d0d113d07783e4",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/p5.css",
+      "bytes": 6689,
+      "sha256": "a87c9fd08b9a65b01c02bce0aaeb60d06ef3adf48a1f5ffb16f52fa91fd6c6d1",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/p4.css",
+      "bytes": 8829,
+      "sha256": "37daab51b494196ae9540a0330d449c7aa8658faac90dd8ab04df41eca96fea4",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/p6.css",
+      "bytes": 7403,
+      "sha256": "fdd3e66a86e2765b85a5bd41645e340e8102ce58aaae1fda1ea34fe44986fb5b",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/p7.css",
+      "bytes": 8773,
+      "sha256": "35c0370b5075d44d3ef8987d17e672f8cf4aa208237645ecaad8a40f4198cb47",
+      "adapted": false
+    },
+    {
+      "file": "molba/deploy/cloudflare/waves.sql",
+      "bytes": 1089,
+      "sha256": "aa3fdc46f9287a9d98a3594d5e24a79b8dbf8eeac24e76d1f63460086646f8b8",
+      "adapted": false
+    },
+    {
+      "file": "molba/deploy/cloudflare/personal/clock.mjs",
+      "bytes": 4410,
+      "sha256": "8aac5a8b1b5557a041b3d3bff55f3cf6f2ad7a94c7c369627d831c3ec1160acc",
+      "adapted": false
+    },
+    {
+      "file": "molba/deploy/cloudflare/personal/schema.sql",
+      "bytes": 701,
+      "sha256": "5c5d895714f56724a3f3b87a1825e961dec86be3dd7d71e0dfa083bf6a1358d2",
+      "adapted": false
+    },
+    {
+      "file": "molba/deploy/cloudflare/p4/test.mjs",
+      "bytes": 9726,
+      "sha256": "4bf34a876bf8e6e74ecd64257351c05b835055f71b9066d068064e34de8baf62",
+      "adapted": false
+    },
+    {
+      "file": "molba/deploy/cloudflare/p4/schema.sql",
+      "bytes": 1052,
+      "sha256": "b9488743347c9054b972d9d6646e8e2cd33a0e5b1e71748beddba689e8d68884",
+      "adapted": false
+    },
+    {
+      "file": "molba/deploy/cloudflare/p5/worker.mjs",
+      "bytes": 27760,
+      "sha256": "da2afe9083a18828614165c89490398f88addd068b1928576f66dabb33ba9bb3",
+      "adapted": false
+    },
+    {
+      "file": "molba/deploy/cloudflare/p5/scholar.test.mjs",
+      "bytes": 8978,
+      "sha256": "3ca8858fc53f3d5b75ef502e6147438b665d3898cf158fe00356126a30977438",
+      "adapted": false
+    },
+    {
+      "file": "molba/deploy/cloudflare/p5/schema.sql",
+      "bytes": 336,
+      "sha256": "1f20a51f5b449edb3680d61cd5957cfc37262090c35459fd1428f4ac448e332c",
+      "adapted": false
+    },
+    {
+      "file": "molba/deploy/cloudflare/p5/editor.test.mjs",
+      "bytes": 3625,
+      "sha256": "f8071fda945473bd88d8a500673ab66186f54a81f228b64f6f1b42eb93940df3",
+      "adapted": false
+    },
+    {
+      "file": "molba/deploy/cloudflare/p8/worker.mjs",
+      "bytes": 28720,
+      "sha256": "757b23f9287fe460c2860450e623aee3b680d6bf4bd43eefb3d197589807a44b",
+      "adapted": false
+    },
+    {
+      "file": "molba/deploy/cloudflare/p8/schema.sql",
+      "bytes": 336,
+      "sha256": "1f20a51f5b449edb3680d61cd5957cfc37262090c35459fd1428f4ac448e332c",
+      "adapted": false
+    },
+    {
+      "file": "molba/deploy/cloudflare/p8/editor.test.mjs",
+      "bytes": 5858,
+      "sha256": "23f5c6905788790fc820ec07c570886f1ee79c3d1166bb0aa489056ce592e775",
+      "adapted": false
+    },
+    {
+      "file": "molba/deploy/cloudflare/p6/worker.mjs",
+      "bytes": 5573,
+      "sha256": "d752004b8ce5ac81f8d70a45b7bc1a9ec880ba572d2f1663c61851f1f8604543",
+      "adapted": false
+    },
+    {
+      "file": "molba/deploy/cloudflare/p6/schema.sql",
+      "bytes": 339,
+      "sha256": "977b03cb36f616346d2fa8bfde57eb94a3364de9ffb62b7f536047489a1f94d5",
+      "adapted": true
+    },
+    {
+      "file": "molba/deploy/cloudflare/p6-domain-20261214/main.mjs",
+      "bytes": 5601,
+      "sha256": "2a2d757a39c3677e52f33a5f4f512acae96be6af48230e2ccb8feba4644dd563",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/test_feedback.py",
+      "bytes": 8591,
+      "sha256": "d207608026dc23da0d4a1f608346af12c5dc52815e8d0eab364d5742898fc124",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/personal-ui.cjs",
+      "bytes": 12270,
+      "sha256": "ef2efee48e2664f88415de137bade5b78255f1ea867cb7a7583b25bbb47cd341",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/test_choir.py",
+      "bytes": 1135,
+      "sha256": "1f821bcc3c2af650e4c07f5e394fe5a0064d1b7adce56cd021ab5f891cd00897",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/p4-ui.cjs",
+      "bytes": 15068,
+      "sha256": "84365e968c33423ae3df6ca0756ddea42452692a5ea52112e47c14cebe539d91",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/temple.test.mjs",
+      "bytes": 9218,
+      "sha256": "46dc7830af9d6a1a523a93c7a06b17494acee3ce6ec1f4996f323241ffd0af57",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/test_temple_snapshot.py",
+      "bytes": 2440,
+      "sha256": "4a77d0bbf86a41ad535fe791f87152d3dad81b9136bde9276dc2034bd0628d3e",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/test_eco_rites.py",
+      "bytes": 1671,
+      "sha256": "54255a10843e2dd3fefcd02eac4bfb3e8e8f75b1396bc4351e6e01b34fff5225",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/test_engine_scale.py",
+      "bytes": 18678,
+      "sha256": "a3eaf6f3fff393ce30ffabccdb887a788ff2946278291e961aab6a339b8ad46c",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/.p4-ui-quick.cjs",
+      "bytes": 15062,
+      "sha256": "bac9a957a99c401272f700b172bbc5f98c2ec2cdd3ede148010dbf8b9e88151d",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/estimate-compute.cjs",
+      "bytes": 1415,
+      "sha256": "92702d12eeedeb9e4f144bdeb57582afbed2fce7bca0df101cf0d49d68970e37",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/test_cloud_plan.py",
+      "bytes": 1811,
+      "sha256": "14a8d5e28b8961919e93e3f4d2f105af554be37a28d040c0b059c525e07c96ad",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/p7-panel.cjs",
+      "bytes": 28126,
+      "sha256": "086162cfb2639143f4d0be2b18eb92ccbd2339acc9f2d30ba19a39b4ac8fa3d3",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/learning.test.mjs",
+      "bytes": 22291,
+      "sha256": "2efe1b511b63fe861eb8d19315410bdf893e725b915d891fcbcbe885e5600708",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/city.test.mjs",
+      "bytes": 2277,
+      "sha256": "8f00bc82cf95f0fb2291e187515b12f99e3d1c1b54693b28b62e363f36070db8",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/test_cloud_estimate.py",
+      "bytes": 729,
+      "sha256": "350b7eddaf0aa7322d59fb0f7f50cbfc99a736799a23e566733313c7a7dbadf3",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/test_p7_identity.py",
+      "bytes": 7759,
+      "sha256": "55429cee252e461703df2c11e3e588b0f083d5def9732116a89fd3b4b174e454",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/conductor.test.mjs",
+      "bytes": 13297,
+      "sha256": "1e26806ceddfc7d6846a235e365b481301e9dea51baf36aaf526eea65e5a229c",
+      "adapted": true
+    },
+    {
+      "file": "molba/tests/procession.cjs",
+      "bytes": 8853,
+      "sha256": "e02f26488c3ce3cc7b1956d48a978eb5aef3b798939f20b39703be1502a345e3",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/test_p6_memory.py",
+      "bytes": 14843,
+      "sha256": "60aeddebf869262d259080f00973af66e8be7253892a8966d747716fd49f7e2c",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/load_swarm.py",
+      "bytes": 3040,
+      "sha256": "aea17c2fc2424bf2a168c20f06866d4988f8020b7794b04a1456e9683413e164",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/check_rhythm.py",
+      "bytes": 2631,
+      "sha256": "ef1e23f00c67810d7bd97c1a9a32d6834a72ebb4982c917269614e7d75eb304b",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/p7-debug.cjs",
+      "bytes": 4476,
+      "sha256": "2a36543c61bb0720b898703049f2a37ea9f7cd038d4cd1c6a92658690b0f7553",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/test_personal.py",
+      "bytes": 25756,
+      "sha256": "e3bc358c8452e9905b5478c0cea53655d3888959c1d67b0e6091d828784eccee",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/pulse.test.mjs",
+      "bytes": 5450,
+      "sha256": "b17d1aeb98509a613ba198bc74d8d32ed515f7e01d0a37a1b031cc8fdd24f889",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/p7-cloudcheck.cjs",
+      "bytes": 4527,
+      "sha256": "ff6c9b9aba7702aee98186b1cf3051dd1f8319e9a962b0b93c544d927f4cd263",
+      "adapted": true
+    },
+    {
+      "file": "molba/tests/worker6.test.mjs",
+      "bytes": 9894,
+      "sha256": "26a0f6cf8c1e28e400d305b128dff2500cd037a45bb31d5ebe426e6e3f340f02",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/people.test.mjs",
+      "bytes": 18865,
+      "sha256": "aeb87aae2c29be502bf3e4d7cf91eab75f2d2dc5b26d99852355883f2fa47e0a",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/test_growth.py",
+      "bytes": 5590,
+      "sha256": "240e6fcfaedeb02e33c32de38b736953a5dbbf1563874750afec097d38ef09c4",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/p8-accept.cjs",
+      "bytes": 2945,
+      "sha256": "fa93e3ec212d93291da11ffe1f19b5fff3b5d092704be2a7c5ee8fceca225d8d",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/p8-data.py",
+      "bytes": 1073,
+      "sha256": "975269801f421f46305987e4431675fb7d3f799d0907a57cd238a8682d14c11b",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/test_practices.py",
+      "bytes": 5858,
+      "sha256": "528c12d8dbb1b72a9e4fbb5ae5487458acaab1f7d48c55a1d915f2958590ce04",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/lab10.cjs",
+      "bytes": 1938,
+      "sha256": "e2af3576cceb6efda71d070e9c28099a9f76086cd6161ffa6a78bc21e3b9efda",
+      "adapted": true
+    },
+    {
+      "file": "molba/src/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "adapted": false
+    },
+    {
+      "file": "molba/src/molba/matrix.py",
+      "bytes": 4277,
+      "sha256": "c729279223b84d2606ad4ee07e3bd75a08e2dda4d1383a51a305f69ccc2eb1d5",
+      "adapted": false
+    },
+    {
+      "file": "molba/src/molba/feedback.py",
+      "bytes": 9394,
+      "sha256": "bdcbc1cec609b6ece36a6f6f74c2a210a09ba53e555a66331834ff54efd4f9c4",
+      "adapted": false
+    },
+    {
+      "file": "molba/src/molba/gemma_bridge.py",
+      "bytes": 4023,
+      "sha256": "cdb1b7e401775caf262053888bb01acc326d267807b6bfef9f0956bdef9e83c8",
+      "adapted": false
+    },
+    {
+      "file": "molba/src/molba/natal.py",
+      "bytes": 9944,
+      "sha256": "3f7b4162d131b9afde2dcd82160ff4b389a66c4c79187b9c3b23d74e79b3d763",
+      "adapted": false
+    },
+    {
+      "file": "molba/src/molba/ledger.py",
+      "bytes": 8698,
+      "sha256": "6c58bffd9b89533f7193edef04c605d562d52eba80a19c061c9c5cf273f5cfe3",
+      "adapted": false
+    },
+    {
+      "file": "molba/src/molba/__init__.py",
+      "bytes": 287,
+      "sha256": "dab9da517205b3116f25444d1771e81b3b013270706428179784b7de13cc73f4",
+      "adapted": false
+    },
+    {
+      "file": "molba/src/molba/wire.py",
+      "bytes": 8610,
+      "sha256": "def9483e88cadeaf1eadf528ef57050f2642499961aa7b7e806d00063b265b31",
+      "adapted": true
+    },
+    {
+      "file": "molba/src/molba/adaptive.py",
+      "bytes": 6886,
+      "sha256": "b0099cb8c1261275027413f2d5101f493f1a01702b0e6daff81ad4456bc631a1",
+      "adapted": false
+    },
+    {
+      "file": "molba/src/molba/resonance.py",
+      "bytes": 2749,
+      "sha256": "86c1db88437092231849b14f08a7e0753010bb8f1c3f264686efc5a5e7682fa9",
+      "adapted": false
+    },
+    {
+      "file": "hram-azure-p9/order_check10.py",
+      "bytes": 993,
+      "sha256": "cd23882ef0d63789463b492869309ce6816532e604f8d699714d398f32d210ba",
+      "adapted": false
+    },
+    {
+      "file": "hram-azure-p9/index10.py",
+      "bytes": 5294,
+      "sha256": "5ac22d00c8528d0a34dee3d18e6a3529ff7c8ae6bddacf0652e7108ba28286db",
+      "adapted": true
+    },
+    {
+      "file": "hram-azure-p9/runbook10.py",
+      "bytes": 5015,
+      "sha256": "069590c847e1816ba801d406d88e6f1d60a5a5d3c2f3c71c67ac51354b534fe0",
+      "adapted": true
+    },
+    {
+      "file": "hram-azure-p9/publish_literature.py",
+      "bytes": 1292,
+      "sha256": "ffa9995c852d230124c171963d67ac780a952f492d4888c8f92e4b5f28fd7680",
+      "adapted": false
+    },
+    {
+      "file": "hram-azure-p9/check.py",
+      "bytes": 1055,
+      "sha256": "5ed833b1598895b514a57fc4c219f4aec6a072b9e13aa05c8f11499fcb09c1b4",
+      "adapted": false
+    },
+    {
+      "file": "hram-azure-p9/research_check.py",
+      "bytes": 992,
+      "sha256": "5a4f8b6757131ff8e80ab28264fd09cf51f71b4cb405a0cc4f537aaef5ea3fa9",
+      "adapted": false
+    },
+    {
+      "file": "hram-azure-p9/oneshot.py",
+      "bytes": 536,
+      "sha256": "85f5b89da05969d1964c9e313d357b8d6f6228d61b5e075db1777b074260f8e3",
+      "adapted": true
+    },
+    {
+      "file": "hram-azure-p9/research_timer.py",
+      "bytes": 1253,
+      "sha256": "5668ed8fedda0fee18b84c71f4801efd8141e36c22e10cfdd61d1be0163a0f47",
+      "adapted": false
+    },
+    {
+      "file": "hram-azure-p9/control.py",
+      "bytes": 3084,
+      "sha256": "a72274f717ed25626c3f02e331dff2ca9f59edb7de1bb526b0dd63cee1837172",
+      "adapted": false
+    },
+    {
+      "file": "hram-azure-p9/bridge.py",
+      "bytes": 3841,
+      "sha256": "70876d440dea255beff1e89741f46856b849b7079a6d2c9c6c14314e32516bd9",
+      "adapted": true
+    },
+    {
+      "file": "hram-azure-p9/probe10.py",
+      "bytes": 764,
+      "sha256": "0d1ac476c7f1340a4d9a1d8368d3e367d16f898d927e2633f48cd9548fe9d6a7",
+      "adapted": false
+    },
+    {
+      "file": "hram-azure-p9/livecheck10.py",
+      "bytes": 1058,
+      "sha256": "8c180d892c3357b8abd8afc81c6d1584a0ebad316fcd9d059ceddfd7dabf0613",
+      "adapted": false
+    },
+    {
+      "file": "hram-azure-p9/dp10.py",
+      "bytes": 831,
+      "sha256": "c2fcf41fd03b1e2b90a62faca041ecea124896761979c68948884c5383446abb",
+      "adapted": false
+    },
+    {
+      "file": "hram-azure-p9/upgrade10.py",
+      "bytes": 1905,
+      "sha256": "dd2a83c930a7755c0bf9f9ec83fc27a4006054d8a88419c4e488975ab1063bbe",
+      "adapted": false
+    },
+    {
+      "file": "hram-azure-p9/permissions.py",
+      "bytes": 1452,
+      "sha256": "973ed0cb6403b18013ab23ba0db03c82f9472db91649ae18d821a25583b0afa1",
+      "adapted": false
+    },
+    {
+      "file": "hram-azure-p9/audit10.py",
+      "bytes": 874,
+      "sha256": "c6960a4ab475fbca2f6fe4cfee272ddd20e2bf55d2cdefc4a6db244f16ea6302",
+      "adapted": false
+    },
+    {
+      "file": "hram-azure-p9/schedule.py",
+      "bytes": 1326,
+      "sha256": "f9b7f8cce6f12e5c9b9a505b2c230e61936e5c9ae8c9d0491228d41050d3b952",
+      "adapted": false
+    },
+    {
+      "file": "hram-azure-p9/literature10.partpy",
+      "bytes": 2872,
+      "sha256": "082b5559aac734949cfc3e98f98086ef1d20fd481c13b6a14560756076e731b6",
+      "adapted": false
+    },
+    {
+      "file": "hram-azure-p9/publish_order10.py",
+      "bytes": 1513,
+      "sha256": "c22a56edd95adfd7cf59fa44867e5010a025814d58ec3bce8cee945afec222b5",
+      "adapted": false
+    },
+    {
+      "file": "hram-azure-p9/runbook.py",
+      "bytes": 5015,
+      "sha256": "069590c847e1816ba801d406d88e6f1d60a5a5d3c2f3c71c67ac51354b534fe0",
+      "adapted": true
+    },
+    {
+      "file": "hram-azure-p9/archive10.py",
+      "bytes": 2889,
+      "sha256": "047335afeb5c745557350e5ee02bc4587ce8f717d0c276017867aeaecdd02215",
+      "adapted": false
+    },
+    {
+      "file": "hram-azure-p9/literature10.py",
+      "bytes": 4056,
+      "sha256": "e47ef6be4b84e982907591dfe953d8a5746d802f54428b6fdfc0d8a7a0b4930a",
+      "adapted": true
+    },
+    {
+      "file": "hram-azure-p9/activate10.py",
+      "bytes": 1479,
+      "sha256": "1e55f5cbc0ef71460423b63c35b8b4aca5a0d7ac4f3cf3d0f3f56fed17c5d966",
+      "adapted": true
+    },
+    {
+      "file": "hram-azure-p9/base.py",
+      "bytes": 4267,
+      "sha256": "965d2fdc42a713cbf2857a263c4f13e5aa5fafff5c46add7f969202b9ed7f7c3",
+      "adapted": true
+    },
+    {
+      "file": "hram-azure-p9/prepare.py",
+      "bytes": 1794,
+      "sha256": "2a5d75ef3419444f19b929541560062dbc34dec174df237e069a2bfb0fee7ac3",
+      "adapted": false
+    },
+    {
+      "file": "hram-azure-p9/daemon.py",
+      "bytes": 848,
+      "sha256": "5dcd677ca2d4007c38baeb775e44765358f3df8b8f13d4ded7e7afd20312fb9a",
+      "adapted": true
+    },
+    {
+      "file": "hram-azure-p9/publish.py",
+      "bytes": 1275,
+      "sha256": "b8165c7021bed8f9a54ec0384cc0ae2834295c91dcbf934ff98f352342da8f35",
+      "adapted": false
+    },
+    {
+      "file": "hram-azure-p9/evening/send.py",
+      "bytes": 6072,
+      "sha256": "94662668d4bc272d211e49d606498d24fd33c0958af7d18c51cad97c97f0d7d7",
+      "adapted": true
+    },
+    {
+      "file": "hram-azure-p9/evening/mix.cjs",
+      "bytes": 2687,
+      "sha256": "87f3321d7315d1814ba21b01eade83af3af7e9458afa69ec1993a41a98f79d13",
+      "adapted": false
+    },
+    {
+      "file": "hram-azure-p9/evening/test_local.py",
+      "bytes": 2119,
+      "sha256": "d773953202d328d30467a12913ce97168cb10537199027a7aa7f7b212be089a1",
+      "adapted": true
+    },
+    {
+      "file": "hram-azure-p9/evening/install_schedule.py",
+      "bytes": 1363,
+      "sha256": "3b57485c220a3fe5ed51a8f88ff79d30f52fa64b6b0ce6c471f6e36c8782b52c",
+      "adapted": true
+    },
+    {
+      "file": "molba/panel/pulse.mjs",
+      "bytes": 5532,
+      "sha256": "84803fd6fae7848e5d3229902d30ba8303bcf3badddd982ffb1e0d8db3d540d2",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/p4.mjs",
+      "bytes": 12119,
+      "sha256": "fee873b86624c370b448e089b15260fcf7b1ed6f877ad6cb1877a56abfb38cd1",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/personal.mjs",
+      "bytes": 9068,
+      "sha256": "0105cb1729ffb222a22f6cd7b7e9395e51db62ded0d9b936e406636fdba12e2f",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/p5.html",
+      "bytes": 3004,
+      "sha256": "0a99b3cc4d8914b32cfa459c4ec6265bb25e2599d876255e8687b7dd43b0aafa",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/scene7.js",
+      "bytes": 36488,
+      "sha256": "4fd9551c9f991805b5c861f69d5bfd2c6c5a4cb142be7bc669ad98a8d8403ac9",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/p6.html",
+      "bytes": 3161,
+      "sha256": "b70a83f87a929e54477e666bb544d13c2f75fa9e354b7cffc4b6921f52b6cdc3",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/p7.js",
+      "bytes": 8980,
+      "sha256": "47726bbd2931a6b1cfd2c4abc5f70d73d39e08beb1de1e93d3e145f444afbbd9",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/atlas.js",
+      "bytes": 14775,
+      "sha256": "06b3b7c882bdfce28e6d7bf5b72671843100ed800f74c845ec1faf33b7f92650",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/telemetry.mjs",
+      "bytes": 2124,
+      "sha256": "3ec22c776ac5aa2c49d59a7de5ccb30250c146982e09338bf18637eae82ef1c9",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/p6.js",
+      "bytes": 9301,
+      "sha256": "93841a44ccf06b7e95ac993294c5e508a68fcaba1bee9b37027c4c35f303a911",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/personal.js",
+      "bytes": 8489,
+      "sha256": "aba0a5fce3774822a270e48474ad35d95b3aab40cf185fd2ae7b5862f1a6064e",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/personal.css",
+      "bytes": 3624,
+      "sha256": "1ecf7d13b70d300d2471bf0a4b2a12af008857f09241311e7dd1c1dbb93519f4",
+      "adapted": false
+    },
+    {
+      "file": "molba/panel/network.js",
+      "bytes": 11956,
+      "sha256": "76f4131717e1c733fd53ec8c2b2abd41951f37a114db3129efee4e06d7611460",
+      "adapted": false
+    },
+    {
+      "file": "molba/deploy/install-linux.sh",
+      "bytes": 1237,
+      "sha256": "48d21dffbe29b82cd8b12af8168caaaed921aca95571debbc70bc52b6cac24bd",
+      "adapted": false
+    },
+    {
+      "file": "molba/deploy/cloudflare/personal/test.mjs",
+      "bytes": 8138,
+      "sha256": "d91254f660c0e60df3d2d5dfed04e5c501343c7d58095d6b1650f73e082d3576",
+      "adapted": false
+    },
+    {
+      "file": "molba/deploy/cloudflare/p4/worker.mjs",
+      "bytes": 9277,
+      "sha256": "67ac8dd4b8760dd5afd884ec10089571163bd875129548a837ebb1de47a7da75",
+      "adapted": false
+    },
+    {
+      "file": "molba/deploy/cloudflare/p5/scholar.mjs",
+      "bytes": 12268,
+      "sha256": "6f7f38c4cb801cf38f0d265d69c231d5d96ecb123814314b58e2e819c8623a2d",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/p6-panel.cjs",
+      "bytes": 9740,
+      "sha256": "3c9f09da2bec3ea2285f3cd6a8dea3c32f3db56c57e0413387c7c20156e16e9e",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/test_p5_lab.py",
+      "bytes": 21101,
+      "sha256": "92775483b42d77e10a7c460ebbb55ad4cc5791bd141b40ed8ff8b7c59dca232e",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/atlas.test.mjs",
+      "bytes": 3012,
+      "sha256": "82e9e57db521ff1f5ee83c3476197c2c18d38f8acd6da871bada1359923603d0",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/panel.cjs",
+      "bytes": 16374,
+      "sha256": "f19a39103f22064e1880cb4a0b81fc08d7b43d552ae3edcb0a02dc256dd6a8b6",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/p4-api.test.mjs",
+      "bytes": 15315,
+      "sha256": "26f5cddb1f776f7d4cbacc86ebaa86c47871e6284bd00c7e733b7b20727c2ff7",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/cloud-wave.mjs",
+      "bytes": 5739,
+      "sha256": "b43ce56da5f79916fbe3eae5c7ba2dd99667a1848a36ba208ebca95ba5dc074c",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/test_observation.py",
+      "bytes": 2243,
+      "sha256": "44292c501c5019e874fb9ff89069f0d9855fca019e339f16f65fd8d404931351",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/network.cjs",
+      "bytes": 9332,
+      "sha256": "4c2a7d3cba01e9f8593d4aadeec561cdd2ab8467250315961121f8961df55c44",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/test_workbook.py",
+      "bytes": 12740,
+      "sha256": "4e08376d12cb6b472b63b8f390af97050498d3fd5dd1ba00b3726ce105720669",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/test_p4_lab.py",
+      "bytes": 13711,
+      "sha256": "2793031843d2cedf3aedacc822b212bdfd6b5ba8a9e3edd51a6f3e5fd68d11b2",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/p5-ui.cjs",
+      "bytes": 13080,
+      "sha256": "d72393b7c8db244e049dcbbf564828c53014d7eb0b0fc4c9c191d72c64e693e2",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/verify_network.py",
+      "bytes": 4549,
+      "sha256": "dc65f50ff3a6688dc8ddafdcc8f311d9bbcd7ca6bc8e0b0d526ae6261f81e301",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/p7-accept.cjs",
+      "bytes": 4303,
+      "sha256": "67cffd5aac333875826c7bae867cfc062dc5f46816ae8b465753d8c6f3a54d03",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/test_p4_plan.py",
+      "bytes": 17186,
+      "sha256": "042104bb733dc03efc219162de55f442eda9ee61283a1145e3cd925f4c74dd26",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/personal-api.test.mjs",
+      "bytes": 15306,
+      "sha256": "038ba5982f41681cbb122d6eba8dca2ea8661d93a09e9863103fcb14f8058a70",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/live-choir.mjs",
+      "bytes": 4177,
+      "sha256": "a3f5b8b363d6857a50b889c41866d7c269efd4f28de518c2d902a4d35d87d82d",
+      "adapted": false
+    },
+    {
+      "file": "molba/tests/test_p5_queue.py",
+      "bytes": 1559,
+      "sha256": "cb9f070552ca8889e2bf853763b991db021c145313deb3af2606df7a45090fef",
+      "adapted": false
+    },
+    {
+      "file": "molba/src/molba/engine.py",
+      "bytes": 21459,
+      "sha256": "336bd87b13a61b8b8b3abd0ce6a1f897b48f05729672751793e2d50b74193473",
+      "adapted": false
+    }
+  ]
+}

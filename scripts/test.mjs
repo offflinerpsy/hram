@@ -1,0 +1,22 @@
+import './setup.mjs';
+import {spawnSync} from 'node:child_process';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const env={...process.env,HRAM_OFFLINE:'1'};
+function run(bin,args,cwd=root){
+ const r=spawnSync(bin,args,{cwd,env,stdio:'inherit'});
+ if(r.status!==0)process.exit(r.status??1);
+}
+run(process.execPath,['--test',
+ 'molba/tests/city.test.mjs','molba/tests/pulse.test.mjs',
+ 'molba/tests/learning.test.mjs',
+ 'molba/deploy/cloudflare/p4/test.mjs',
+ 'molba/deploy/cloudflare/p5/editor.test.mjs',
+ 'molba/deploy/cloudflare/p5/scholar.test.mjs',
+ 'molba/deploy/cloudflare/p8/editor.test.mjs']);
+for(const name of ['test_feedback.py','test_growth.py','test_engine_scale.py']){
+ run(env.PYTHON||'python3',['-m','unittest','discover','-s','molba/tests','-p',name]);
+}
+run(env.PYTHON||'python3',['test_local.py'],path.join(root,'hram-azure-p9/evening'));
+run(process.execPath,['scripts/smoke.mjs']);

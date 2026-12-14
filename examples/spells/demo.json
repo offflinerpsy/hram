@@ -1,0 +1,77 @@
+{
+  "tradition": "demo",
+  "spells": [
+    {
+      "id": "demo-0",
+      "title": "Демонстрационная формула 1",
+      "text": "Я сохраняю спокойствие и внимание.",
+      "cycles": 3,
+      "intentions": [
+        "windfall",
+        "money_surprise",
+        "business_offer",
+        "reserve",
+        "debt_relief",
+        "protection",
+        "mood",
+        "health",
+        "synchronicity",
+        "lucky_match"
+      ]
+    },
+    {
+      "id": "demo-1",
+      "title": "Демонстрационная формула 2",
+      "text": "Я ясно вижу следующий шаг.",
+      "cycles": 3,
+      "intentions": [
+        "windfall",
+        "money_surprise",
+        "business_offer",
+        "reserve",
+        "debt_relief",
+        "protection",
+        "mood",
+        "health",
+        "synchronicity",
+        "lucky_match"
+      ]
+    },
+    {
+      "id": "demo-2",
+      "title": "Демонстрационная формула 3",
+      "text": "Я проверяю результат своих действий.",
+      "cycles": 3,
+      "intentions": [
+        "windfall",
+        "money_surprise",
+        "business_offer",
+        "reserve",
+        "debt_relief",
+        "protection",
+        "mood",
+        "health",
+        "synchronicity",
+        "lucky_match"
+      ]
+    },
+    {
+      "id": "demo-3",
+      "title": "Демонстрационная формула 4",
+      "text": "Я замечаю полезные возможности.",
+      "cycles": 3,
+      "intentions": [
+        "windfall",
+        "money_surprise",
+        "business_offer",
+        "reserve",
+        "debt_relief",
+        "protection",
+        "mood",
+        "health",
+        "synchronicity",
+        "lucky_match"
+      ]
+    }
+  ]
+}

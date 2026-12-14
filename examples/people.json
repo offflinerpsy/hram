@@ -1,0 +1,15 @@
+{
+  "people": {
+    "alex": {
+      "name": "Демо",
+      "birth": {
+        "date": "2000-01-01",
+        "time_local": "12:00",
+        "timezone": "UTC",
+        "lat": 51.48,
+        "lon": 0.0,
+        "city": "Example"
+      }
+    }
+  }
+}

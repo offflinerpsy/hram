@@ -1,0 +1,44 @@
+<section class="p4" id="p4" aria-labelledby="p4-title" data-status="offline" data-active="false">
+  <div class="p4-head">
+    <div><div class="p4-eyebrow">Личный цикл · Минск</div><h2 id="p4-title">Живые формулы</h2></div>
+    <div class="p4-headtags"><span class="tag p4-tag" id="p4-state">Нет данных</span><span class="p4-note">Показатели чтения и новизны фраз</span></div>
+  </div>
+  <div class="p4-metrics">
+    <div class="p4-m"><span>Пауза между волнами</span><strong id="p4-m-tick">—</strong><small id="p4-m-tick-note">—</small></div>
+    <div class="p4-m"><span>План сокращения паузы</span><strong id="p4-m-plan">—</strong><small id="p4-m-plan-note">—</small></div>
+    <div class="p4-m"><span>Волны с новой фразой</span><strong id="p4-m-waves">—</strong><small id="p4-m-waves-note">—</small></div>
+    <div class="p4-m"><span>Учтено чтений</span><strong id="p4-m-used">—</strong><small id="p4-m-used-note">—</small></div>
+  </div>
+  <div class="p4-grid">
+    <article class="p4-tile p4-formulas" aria-labelledby="p4-f-title">
+      <div class="p4-tilehead"><h3 id="p4-f-title">Формулы пяти тем</h3><span class="tag p4-tag" id="p4-f-src">—</span></div>
+      <div class="p4-tabs" id="p4-tabs" role="tablist" aria-label="Тема формулы"></div>
+      <div class="p4-switch" id="p4-switch" role="group" aria-label="Источник текста"><button type="button" id="p4-v-applied" aria-pressed="false">Подтверждено чтением</button><button type="button" id="p4-v-lab" aria-pressed="false">Новые варианты</button></div>
+      <div class="p4-text" id="p4-text" aria-live="polite">Ждём данные</div>
+      <div class="p4-meta" id="p4-text-meta">—</div>
+      <div class="p4-counts" id="p4-counts"></div>
+      <div class="p4-sub">Численные кандидаты и LLM</div>
+      <div class="p4-bars" id="p4-bars" aria-hidden="true"></div>
+      <dl class="p4-list" id="p4-cloud"></dl>
+      <p class="p4-fine" id="p4-counts-topics">—</p>
+    </article>
+    <article class="p4-tile p4-thompson" aria-labelledby="p4-t-title">
+      <h3 id="p4-t-title">Методы <small>выборка Томпсона</small></h3>
+      <p class="p4-fine">Оценка вероятности завершить чтение. При отсутствии данных начальное значение равно 0,5.</p><div class="p4-strat" id="p4-strat">—</div>
+      <dl class="p4-list p4-list-top" id="p4-applied"></dl>
+    </article>
+    <article class="p4-tile p4-horizon" aria-labelledby="p4-h-title">
+      <div class="p4-tilehead"><h3 id="p4-h-title">Ближайшие часы</h3><span class="p4-note" id="p4-plan-note">—</span></div>
+      <p class="p4-reason" id="p4-reason">—</p>
+      <ol class="p4-hours" id="p4-hours"></ol>
+      <ol class="p4-events" id="p4-events"></ol>
+      <details class="p4-details" id="p4-hours-details"><summary id="p4-hours-summary">Таблица часов</summary><div class="p4-tablewrap"><table class="p4-table"><thead><tr><th>Время</th><th>Планета</th><th>Усиление</th></tr></thead><tbody id="p4-hours-body"></tbody></table></div></details>
+    </article>
+    <article class="p4-tile p4-sky" aria-labelledby="p4-s-title">
+      <h3 id="p4-s-title">Календарь <small>движение и фазы · Минск</small></h3>
+      <ol class="p4-cal" id="p4-cal"></ol>
+      <details class="p4-details" id="p4-events-details"><summary id="p4-events-summary">Все события плана</summary><ol class="p4-events p4-events-all" id="p4-events-all"></ol></details>
+      <p class="p4-fine" id="p4-fine">—</p>
+    </article>
+  </div>
+</section>

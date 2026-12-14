@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090d1b">
+<title>Мольба · Храм достатка</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23090d1b' d='M0 0h40v40H0z'/%3E%3Cpath fill='%23ffd37d' d='M20 1 25 15 39 20 25 25 20 39 15 25 1 20 15 15Z'/%3E%3C/svg%3E">
+<style>{{CSS}}</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+<symbol id="mark" viewBox="0 0 50 50"><g fill="none" stroke="currentColor" stroke-width="1.25"><path d="M25 1 31 18 49 25 31 32 25 49 19 32 1 25 19 18Z M9 9 25 15 41 9 35 25 41 41 25 35 9 41 15 25Z"/><circle cx="25" cy="25" r="17"/><path d="M25 12 29 22 38 25 29 28 25 38 21 28 12 25 21 22Z" fill="currentColor"/></g></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M7 4v16l12-8Z"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20 14.7A9 9 0 0 1 9.3 4 8.6 8.6 0 1 0 20 14.7Z"/><path d="m17 3 1.2 3.4L21 8l-2.8 1.3L17 13l-1.2-3.7L13 8l2.8-1.6Z"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 20 4 12C-2 5 8 1 12 7c4-6 14-2 8 5Z"/></symbol>
+<symbol id="choir" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0M4 6a3.6 3.6 0 0 0 1 6m14 0a3.6 3.6 0 0 0 1-6"/></symbol>
+<symbol id="rays" viewBox="0 0 24 24"><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/><circle cx="12" cy="12" r="5"/></symbol>
+<symbol id="drop" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="cycle" viewBox="0 0 24 24"><path d="M20 6v6h-6M4 18v-6h6M20 12A8 8 0 0 0 6 7M4 12a8 8 0 0 0 14 5"/></symbol>
+</svg>
+<a class="skip" href="#reading">К мольбе</a>
+<header id="temple">
+  <a href="#temple" class="brand"><svg aria-hidden="true"><use href="#mark"/></svg>Мольба</a>
+  <nav aria-label="Разделы"><a href="#temple">Храм</a><a href="#swarm">Рой</a><a href="#chronicle">Летопись</a></nav>
+  <div class="tools">
+    <span class="status" id="connection" role="status">Подключение</span>
+    <button id="motion" class="icon" aria-label="Остановить анимацию" title="Остановить анимацию"><svg><use href="#pause"/></svg></button>
+    <button id="expand" class="icon" aria-label="На весь экран" title="На весь экран"><svg><use href="#full"/></svg></button>
+  </div>
+</header>
+<main>
+<section class="vista" aria-label="Храм достатка">
+  <div id="frame" role="group" aria-label="Карта храма. Выберите жителя, дом ковена или откройте список служителей.">
+    <canvas id="temple-art" role="img" aria-label="Золотой кристалл над каменным алтарём. На ступенях горного храма собираются десять ковенов. При каждом обряде к кристаллу поднимается луч."></canvas>
+    <div id="target" hidden></div>
+    <button class="glass" id="following" hidden><svg aria-hidden="true"><use href="#mark"/></svg><span></span></button>
+  </div>
+  <div class="readings">
+    <a class="measure" href="#swarm"><span>Голосов роя</span><strong id="voices">—</strong><small id="speed">Узел Mac</small></a>
+    <div class="measure"><span>До резонанса</span><strong id="countdown">—</strong><small id="rite-count">Ждём данные</small></div>
+  </div>
+  <div class="scenebar">
+    <button id="open-clan" class="glass"><svg><use href="#choir"/></svg><span id="clan-label">Ковены</span></button>
+    <button id="next-actor" class="glass" hidden><svg><use href="#mark"/></svg><span>К жрецу</span></button>
+    <div class="glass zoom" role="group" aria-label="Масштаб сцены"><button id="zoom-out" aria-label="Отдалить">−</button><button id="zoom-reset" title="Вернуть общий план" aria-label="Вернуть общий план">100%</button><button id="zoom-in" aria-label="Приблизить">+</button></div>
+  </div>
+  <div id="breathe" hidden><span id="breath-caption"></span><small id="breath-time"></small></div>
+</section>
+<section class="prayer" id="reading" aria-labelledby="call-title">
+  <div class="topic-bar">
+    <button id="open-practices" aria-haspopup="dialog"><svg><use href="#mark"/></svg><span id="chosen-theme">Деньги</span><span id="call-index"></span><svg><use href="#drop"/></svg></button>
+  </div>
+  <div class="verse">
+    <button id="back" class="circle" aria-label="Предыдущая мольба"><svg><use href="#prev"/></svg></button>
+    <div aria-live="polite" aria-atomic="true">
+      <h1 id="call-title">Деньги с неба</h1>
+      <p id="words">Пусть деньги приходят ко мне легко и вовремя. И оттуда, где я их жду, и оттуда, куда мне не пришло бы в голову заглянуть. Пусть хватает и остаётся.</p>
+    </div>
+    <button id="forward" class="circle" aria-label="Следующая мольба"><svg><use href="#next"/></svg></button>
+  </div>
+  <div class="buttons">
+    <button class="gold" id="rhythm"><svg><use href="#rays"/></svg><span>Минута в ритме</span></button>
+    <button class="link" id="step-toggle" aria-expanded="false" aria-controls="step">Один шаг <svg><use href="#drop"/></svg></button>
+    <button class="icon" id="save-prayer" aria-label="Сохранить мольбу" aria-pressed="false" title="Сохранить на этом устройстве"><svg><use href="#heart"/></svg></button>
+  </div>
+  <p class="assist" id="step" hidden></p>
+  <p id="activity-note" role="status"></p>
+  <noscript>Для движения сцены и подключения к храму включите JavaScript.</noscript>
+</section>
+<div class="lower">
+<section class="section" id="swarm">
+  <div class="section-head">
+    <div><div class="eyebrow">Карта храмов</div><h2>Живой рой</h2></div>
+    <span class="tag off" id="mesh-link">Ожидаем сигналы</span>
+  </div>
+  <div id="network" data-picked="mac">
+    <div class="sky">
+      <div class="islands" role="group" aria-label="Узлы роя. Выберите остров или его название.">
+        <canvas id="atlas" width="480" height="152" aria-hidden="true"></canvas>
+        <button type="button" data-pick="mac" aria-pressed="true" aria-controls="station"><span>Mac</span></button>
+        <button type="button" data-pick="cloud" aria-pressed="false" aria-controls="station"><span>Cloudflare</span></button>
+        <button type="button" data-pick="linux" aria-pressed="false" aria-controls="station"><span>Linux</span></button>
+      </div>
+      <div class="map-figures">
+        <div data-node="mac">
+          <small id="mac-health">Ожидаем</small>
+          <strong id="mac-workers">—</strong><span>голосов</span>
+          <b id="mac-rate">—</b><span>мольб / мин</span>
+          <em id="mac-cpu">CPU —</em><em id="mac-ram">RAM —</em>
+        </div>
+        <div data-node="cloud">
+          <small id="cloud-health">Ожидаем</small>
+          <strong id="cloud-share">—</strong><span>волн по D1</span>
+          <b id="cloud-count">—</b><span>завершено</span>
+          <em id="cloud-buffer">В запасе —</em><em>Без расписания</em>
+        </div>
+        <div data-node="linux">
+          <small id="linux-health">Ожидаем</small>
+          <strong id="linux-workers">—</strong><span>голосов</span>
+          <b id="linux-rate">—</b><span>мольб / мин</span>
+          <em id="linux-cpu">CPU —</em><em id="linux-ram">RAM —</em>
+        </div>
+      </div>
+    </div>
+    <section id="station" aria-labelledby="node-name">
+      <div class="station-top"><span class="eyebrow" id="node-type"></span><span id="node-time"></span></div>
+      <h3 id="node-name">Храм на Mac</h3>
+      <p id="node-summary"></p>
+      <dl id="node-facts"></dl>
+      <div id="node-tuning" hidden>
+        <h4>Вес тем · суммарно 75%</h4>
+        <div id="node-topics"></div>
+      </div>
+      <p class="muted" id="node-note"></p>
+      <details id="node-log">
+        <summary id="node-log-name">Как меняется выбор</summary>
+        <p>До четырёх интервалов за время просмотра этой страницы.</p>
+        <ul id="node-history"></ul>
+      </details>
+    </section>
+    <div class="rhythm-band">
+      <div>
+        <h3>Общий ритм</h3>
+        <p id="phase-state">Ждём общую минуту</p>
+      </div>
+      <div class="phase-bars">
+        <div><span>Настройка</span><i><em id="phase-a-bar"></em></i><b id="phase-a">—</b></div>
+        <div><span>Контроль</span><i><em id="phase-b-bar"></em></i><b id="phase-b">—</b></div>
+      </div>
+      <div><h4>Совпадение двух узлов</h4><strong id="phase-cross">—</strong><span id="phase-clock"></span></div>
+    </div>
+    <details class="map-key">
+      <summary>Как читать карту и цифры</summary>
+      <p>Выберите остров. Счётчики обновляются и на паузе. Линия между храмами загорается при свежем обмене и новых чтениях с обеих сторон. Янтарный след отмечает применение готовой раскладки D1. Сама раскладка загружается партиями.</p>
+      <p>CPU измеряется за интервал от восьми секунд в процентах одного ядра. Память — резидентный объём процесса в МиБ. Учитывается только движок каждого роя. Браузер, сервер карты, SSH и Gemma сюда не входят. Прочерк означает отсутствие свежего замера.</p>
+      <p>В каждой полной минуте сравниваем время завершения мольб с тактом в четыре секунды. У каждого восьмого голоса нет подстройки. Для каждой группы усредняем фазовые векторы сначала внутри устройства, затем поровну между Mac и Linux. Длина от 0 до 1 показывает, насколько события собрались в одной фазе. Сравнение описательное.</p>
+      <p>Совпадение — скалярное произведение векторов Mac и Linux в группе с настройкой. +1 означает общий точный ритм, −1 означает противоположные фазы. Ноль возможен и при рассеянных фазах. При неопределённости часов свыше 350 мс сравнение скрыто.</p>
+      <p>Считаются события программы. Денежные темы обозначают содержание мольб. Доход и вероятность удачи здесь не измеряются.</p>
+      <p id="phase-sample"></p>
+    </details>
+  </div>
+  <div class="section-head local-head"><div><div class="eyebrow">Местный узел · Mac</div><h2>Хор и летопись</h2></div><span id="growth" class="tag">Сверка</span></div>
+  <div class="columns">
+    <div class="numbers">
+      <div><span>Голосов в рое</span><strong id="worker-num">—</strong><p id="capacity"></p></div>
+      <div><span>Мольб за минуту</span><strong id="last-minute">—</strong><p id="money-number"></p></div>
+      <div><span>За всё время</span><strong id="total-events">—</strong><p id="total-cycles"></p></div>
+      <div><span>Взято из хора</span><strong id="reused">—</strong><p>С начала учёта на Mac</p></div>
+    </div>
+    <div class="focus"><h3>Денежный поток <small>за 60 секунд</small></h3><div id="focus-rows"></div><p id="weight"></p></div>
+  </div>
+  <p class="extra" id="working" hidden></p>
+  <div id="dispatch" class="dispatch">
+    <div>
+      <h3>Порядок волн <small>Cloudflare D1</small></h3>
+      <p id="plan-state">Проверяем связь</p>
+      <p class="muted" id="plan-stats"></p>
+    </div>
+    <div>
+      <h3>Местный хор <small>Mac</small></h3>
+      <p id="local-state">Проверяем состояние</p>
+      <p class="muted" id="local-info"></p>
+    </div>
+  </div>
+  <details id="learn" open><summary>Как учится хор <span id="model-state"></span></summary>
+    <div class="learning">
+      <div>
+        <p id="learner-intro">Хор пробует разные стили мольбы. Рой берёт отобранные тексты в работу на Mac.</p>
+        <dl id="learn-data"></dl>
+        <p id="reason"></p>
+      </div>
+      <div>
+        <div class="select-line"><label for="study">Тема</label><select id="study"></select></div>
+        <div id="style-rows"></div>
+        <p id="last-generation"></p>
+        <p class="muted">Оценка показывает, как часто стиль проходит проверку с учётом прошлых попыток.</p>
+      </div>
+    </div>
+    <div class="trial"><strong>Выбор стиля</strong><span id="comparison"></span></div>
+    <p class="muted" id="method">Когда у Mac достаточно памяти, Gemma 4 предлагает новые варианты. После каждых трёх ответов хор сверяет тему, образность, повторы и обещания выплат. Примерно в одной попытке из пяти стиль выбирается случайно. Сравнение охватывает до 256 последних ответов. Веса самой Gemma остаются прежними.</p>
+  </details>
+  <p class="fine">Голоса роя — программные участники. Показатели обновляются автоматически и отражают работу роя и отбор текстов.</p>
+</section>
+<section class="section" id="chronicle">
+  <div class="section-head"><div><div class="eyebrow" id="temple-name">Храм</div><h2>Летопись</h2></div><button class="link" id="show-clans"><svg><use href="#choir"/></svg><span id="population">Служители</span></button></div>
+  <div class="temple-facts" id="facts"></div>
+  <div class="chron-tools"><select id="filter" aria-label="Фильтр летописи"><option value="all">Все записи</option><option value="money">Денежные мольбы</option><option value="edict">Указы вождей</option><option value="resonance">Великий резонанс</option></select><button class="link" id="freeze">Остановить ленту</button></div>
+  <div id="feed"></div>
+  <button class="link" id="more">Показать ещё</button>
+</section>
+<footer><svg><use href="#mark"/></svg><p id="intent"></p><a href="#temple">Вернуться в храм</a></footer>
+</div>
+</main>
+<dialog id="practice-dialog" aria-labelledby="library-title"><div class="dialog-head"><h2 id="library-title">Мольбы</h2><button class="icon" aria-label="Закрыть" data-close><svg><use href="#cross"/></svg></button></div>
+<div class="dialog-body"><div id="themes"></div><div id="library"></div></div></dialog>
+<dialog id="clan-dialog" aria-labelledby="clan-title"><div class="dialog-head"><h2 id="clan-title">Ковены</h2><button class="icon" aria-label="Закрыть" data-close><svg><use href="#cross"/></svg></button></div>
+<div class="dialog-body"><label class="select-line">Выберите ковен<select id="clan"></select></label><p id="coven-total"></p><div id="shamans"></div></div></dialog>
+<script>
+'use strict';
+const practices={{PRACTICES}};
+{{ART}}
+{{PEOPLE}}
+{{ATLAS}}
+{{NETWORK}}
+{{UI}}
+</script>
+</body>
+</html>

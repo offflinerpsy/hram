@@ -1,0 +1,91 @@
+#network{--ember:#ffb878;--accent:var(--gold);margin-top:25px;display:grid;grid-template-columns:minmax(0,1.85fr) minmax(310px,1fr);gap:0 clamp(24px,3vw,50px);align-items:start}
+#network[data-picked="cloud"]{--accent:var(--ember)}
+#network[data-picked="linux"]{--accent:var(--mint)}
+#network .sky{min-width:0;border:1px solid var(--rule);border-radius:18px;overflow:hidden;background:linear-gradient(#111728,#0d1423)}
+#network .islands{position:relative;display:grid;grid-template-columns:repeat(3,1fr)}
+#atlas{display:block;image-rendering:pixelated;width:100%;height:auto;grid-column:1/-1;grid-row:1}
+#network [data-pick]{grid-row:1;position:relative;align-items:flex-end;padding:0;min-width:0;color:var(--tone)}
+#network [data-pick="mac"],#network [data-node="mac"]{grid-column:1;--tone:var(--gold)}
+#network [data-pick="cloud"],#network [data-node="cloud"]{grid-column:2;--tone:var(--ember)}
+#network [data-pick="linux"],#network [data-node="linux"]{grid-column:3;--tone:var(--mint)}
+#network [data-pick]:focus-visible{outline-offset:-4px;z-index:1}
+#network [data-pick] span{display:block;background:#0d1423ed;border:1px solid #d5d9ea60;padding:5px 14px;border-radius:100px;font-weight:600;font-size:15px;transform:translateY(46%)}
+#network [data-pick][aria-pressed="true"] span{background:var(--tone);color:#0b1522;border-color:var(--tone)}
+#network [data-pick]:hover span{border-color:var(--tone)}
+#network .map-figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;padding:32px 0 22px}
+#network .map-figures>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 4px}
+#network .map-figures>div+div{border-left:1px solid var(--rule)}
+#network .map-figures small{color:var(--faint);font-size:13px;margin-bottom:5px}
+#network .map-figures small[data-fresh]{color:var(--tone)}
+#network .map-figures small[data-fresh]::before{content:'';display:inline-block;vertical-align:2px;background:currentColor;width:5px;height:5px;margin-right:6px;box-shadow:0 0 6px currentColor}
+#network .map-figures strong{font:400 clamp(30px,2.85vw,44px)/1.14 var(--serif);color:var(--tone);letter-spacing:-.02em}
+#network .map-figures b{font-size:20px;font-weight:500;margin-top:8px}
+#network .map-figures span,#network .map-figures em,#node-time,#phase-clock{display:block;font:13px/1.5 system-ui;color:var(--faint)}
+#network .map-figures em:first-of-type{margin-top:11px;color:#e6e5df}
+#station{min-width:0;padding-top:6px}
+#network .station-top{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+#network .eyebrow{margin:0;font-size:11px;color:var(--accent)}
+#node-name{font-size:clamp(28px,2.5vw,38px);margin:12px 0 9px;letter-spacing:-.02em}
+#node-summary,#phase-state,#network .map-key p{font-size:15px;line-height:1.5;color:#ced6e2}
+#node-facts{display:grid;grid-template-columns:1fr auto;gap:7px 10px;padding:15px 0;margin:14px 0;border-block:1px solid var(--rule);font-size:14px}
+#node-facts dt{color:var(--faint)}
+#node-facts dd{color:var(--accent);margin:0;text-align:right}
+#network h4{font:500 14px/1.4 system-ui;margin:0 0 8px}
+#node-topics>div,#network .phase-bars>div{display:grid;align-items:center;gap:12px;grid-template-columns:9.3em 1fr 4.1em;font-size:14px;margin-top:5px;color:#c9d3de}
+#network :is(#node-topics,.phase-bars) i{height:5px;background:#273144;overflow:hidden}
+#network :is(#node-topics,.phase-bars) em{display:block;height:100%;background:var(--accent)}
+#network :is(#node-topics,.phase-bars) b{text-align:right;color:var(--text);font-weight:500}
+#network .rhythm-band{grid-column:1/-1;display:grid;grid-template-columns:1.05fr 1.4fr 1fr;gap:clamp(20px,4vw,72px);margin-top:28px;border-block:1px solid var(--rule);padding:22px 0;align-items:center;width:100%}
+#network .rhythm-band h3{margin-bottom:6px}
+#network .rhythm-band strong{color:var(--mint);font:30px/1.1 var(--serif)}
+#network .phase-bars>div{grid-template-columns:6.4em 1fr 3em;margin:9px 0}
+#network .phase-bars i{height:7px}
+#network #phase-a-bar{background:var(--mint)}
+#network #phase-b-bar{background:#b5bde1}
+#network .map-key{grid-column:1/-1;border:0}
+#network .map-key summary{font:15px/1.6 system-ui;padding:16px 0 8px}
+#network .map-key p{max-width:80ch;margin:12px 0 0}
+.local-head{margin-top:36px;border-top:1px solid var(--rule);padding-top:34px}
+@media(max-width:960px){
+ #network{grid-template-columns:1fr}
+ #station{margin-top:20px}
+ #network .rhythm-band{grid-template-columns:1fr 1.1fr;gap:14px}
+ #network .phase-bars{grid-area:2/1/3/-1}
+}
+@media(max-width:550px){
+ #network{margin-top:18px}
+ #network .sky{border-radius:12px}
+ #network [data-pick] span{font-size:13px;padding:5px 9px}
+ #network .map-figures{padding:25px 0 15px}
+ #network .map-figures strong{font-size:clamp(22px,6.9vw,32px)}
+ #network .map-figures b{font-size:clamp(14px,4vw,18px)}
+ #network .map-figures span,#network .map-figures em,#network .map-figures small{font-size:clamp(11px,3.1vw,13px)}
+ #network .map-figures small[data-fresh]::before{margin-right:4px;width:4px;height:4px}
+ #network .map-figures>div{padding:0 2px}
+ #network .rhythm-band{align-items:start}
+ #network #phase-state,#network #phase-clock,#network .rhythm-band h4{font-size:13px}
+ #network .rhythm-band>div:last-child{text-align:right}
+ #network .rhythm-band h3{font-size:22px}
+}
+@media(max-width:359px){
+ #network [data-pick] span{font-size:12px;padding:4px 7px}
+ #network .map-figures small[data-fresh]::before{display:none}
+ #node-topics>div{font-size:13px;gap:6px}
+}
+#node-facts dt,#node-facts dd{padding:2px 0;border-bottom:0}
+#network .map-key{background:transparent;padding:0}
+#network .map-key[open]{padding-bottom:10px}
+@media(min-width:961px){
+ #network{grid-template-rows:auto auto auto;row-gap:0}
+ #station{grid-column:2;grid-row:1 / 3}
+ #network .rhythm-band{grid-column:1;grid-row:2;grid-template-columns:1fr 1fr;gap:6px;padding:12px 16px;border:0;margin:0}
+ #network .phase-bars{grid-area:2 / 1 / 3 / -1}
+ #network .rhythm-band>div:last-child{text-align:right}
+ #network .rhythm-band h4,#network .rhythm-band h3{margin-bottom:2px}
+ #network .map-key{border-top:1px solid var(--rule);border-radius:0;margin-top:8px}
+}
+#node-log{margin-top:12px;border-radius:10px;background:var(--dim);padding:0 14px}
+#node-log summary{font:14px/1.5 system-ui;padding:11px 0;color:var(--accent)}
+#node-log p{font-size:13px;color:var(--faint)}
+#node-history{padding:0;margin:8px 0 0;list-style:none}
+#node-history li{padding:9px 0;font-size:14px;border-top:1px solid var(--rule)}

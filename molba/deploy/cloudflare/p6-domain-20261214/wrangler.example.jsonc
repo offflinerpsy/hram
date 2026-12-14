@@ -1,0 +1,20 @@
+{
+  "name": "hram-dashboard-example",
+  "main": "main.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "vars": {
+    "HOST": "hram.example.com",
+    "HOST2": "hram.example.workers.dev",
+    "ISSUER": "https://YOUR-TEAM.cloudflareaccess.com",
+    "AUDIENCE": "REPLACE_WITH_ACCESS_APPLICATION_AUDIENCE",
+    "OWNER": "owner@example.com"
+  },
+  "d1_databases": [
+    {
+      "binding": "DATA",
+      "database_name": "hram-dashboard-example",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+    }
+  ]
+}

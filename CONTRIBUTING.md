@@ -1,8 +1,11 @@
 # Contributing / Участие
 
-- Keep all interface strings in both RU and EN dictionaries.
-- Never run destructive tests, access production credentials, or cause real-world side effects.
-- Every challenge must define its objective, rubric, resource limits, evidence, and recovery path.
-- Quarantine must be temporary, explainable, appealable, and automatically reviewed.
-- Never tie basic food, safety, or dignity to donations or performance.
-- Add deterministic tests and update both language versions of documentation.
+Clone the repository and read README, AGENTS and PROJECT-HANDOFF. Use a branch and link changes to an issue.
+
+Run `npm start` for the actual dashboard with local examples. Run `npm run check` and `npm test` before submitting relevant changes. Python 3.11+ and Node.js 22+ are required. The base setup uses no external models or paid services.
+
+Keep personal configuration and state out of Git. Use synthetic fixtures. A change to private cloud infrastructure requires separate environment configuration and verification.
+
+Describe the problem, changed behavior and actual validation. Mark incomplete integrations and unverified assumptions explicitly. For visible changes, include desktop/mobile screenshots from the changed UI. Do not claim that the Dungeon evaluation pipeline or complete RU/EN UI already exists.
+
+Report issues at https://github.com/offflinerpsy/hram/issues. See docs/CONFIGURATION.md for optional services.

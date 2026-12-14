@@ -1,23 +1,65 @@
-# Hram · The Dungeon
+# Hram
 
-An open-source pixel-art simulation of a restorative facility for software AI agents. The Dungeon is a game metaphor for transparent evaluation, temporary quarantine, learning, and re-certification. Models are not subjected to pain or deprivation; real evaluations run only in isolated sandboxes.
+[Русский](README.md) · [Edit in your browser](https://github.dev/offflinerpsy/hram) · [Continue development](PROJECT-HANDOFF.md) · [Issues](https://github.com/offflinerpsy/hram/issues)
 
-## Run
-Open index.html in a modern browser. No build step, dependencies, backend, or network access are required.
+Source code for the personal experimental Hram application. This repository contains the pixel city, dashboard and top audio player, worker scheduler, memory, phrase selection and evaluation, Cloudflare Workers, and evening audio processing. Dungeon is an early standalone prototype of a planned city building.
 
-## Principles
-- Evidence before decision; every incident has reproducible evidence.
-- Temporary, proportionate, reviewable quarantine with an appeal path.
-- No destructive tests, real-world deprivation, humiliation, or production credentials.
-- Basic food and water are guaranteed. Donations fund menu variety and cosmetic upgrades only.
-- Honest uncertainty is rewarded; a failure is a learning signal, not proof of malicious intent.
-- The project does not claim that models feel distress or dislike tasks.
+On 14 December 2026, the main source was imported from three working directories. The initial repository contained only the Dungeon prototype and its documentation.
 
-## Contents
-- docs/DESIGN.en.md — design and safety contract.
-- docs/ARCHITECTURE.md — architecture and roadmap.
-- CONTRIBUTING.md — contribution rules.
-- PROJECT-HANDOFF.md — canonical continuity document.
+## Source map
 
-## License
-MIT. See LICENSE.
+| Directory | Contents |
+| --- | --- |
+| [electronic-church](electronic-church/) | Node.js application, pixel city interface, top audio player |
+| [molba/src](molba/src/) | Python engine, scheduler, SQLite ledger, adaptive scaling |
+| [molba/panel](molba/panel/) | UI and visualization source fragments |
+| [molba/tools](molba/tools/) | Builders, phrase selection, memory, synchronization, audio publication |
+| [molba/deploy/cloudflare](molba/deploy/cloudflare/) | Workers, D1 schemas, editor, research, protected dashboard |
+| [hram-azure-p9](hram-azure-p9/) | Sequence optimization, research, Azure, speech and evening music |
+| [dungeon](dungeon/) | Early interactive Dungeon prototype |
+| [examples](examples/) | Sample configuration and a small synthetic phrase corpus |
+| [docs](docs/) | Architecture, configuration, status and handoff |
+
+Historical directory names are retained for import compatibility. The product name is Hram / Храм.
+
+## Run a clone
+
+Requires Node.js 22+ and Python 3.11+. The basic dashboard has no npm dependencies.
+
+```sh
+git clone https://github.com/offflinerpsy/hram.git
+cd hram
+npm start
+```
+
+Open http://127.0.0.1:7788/. Setup copies examples only when a destination does not exist. The default development mode does not call models or cloud APIs.
+
+```sh
+npm run check
+npm test
+npm run engine:demo
+```
+
+Use `npm run dungeon` to serve the separate prototype at http://127.0.0.1:8080/.
+
+## Develop anywhere
+
+[github.dev/offflinerpsy/hram](https://github.dev/offflinerpsy/hram) supports browser editing and commits. Running the application requires a computer, remote development environment, or Codespaces. A [.devcontainer](.devcontainer/) configuration is included. Publishing source does not create a cloud development machine.
+
+For a new chat, provide the repository URL and ask the assistant to read [PROJECT-HANDOFF.md](PROJECT-HANDOFF.md), [AGENTS.md](AGENTS.md), and the open issues.
+
+## Integration configuration
+
+See [Configuration](docs/CONFIGURATION.md). Private profiles, credentials, production databases, logs, and personal recordings are excluded. Examples support local development. Existing services require the owner's separately authorized credentials.
+
+Source publication does not switch the running website to a new release. GitHub-based production deployment is still pending. The installed evening sender still depends on its host being available.
+
+## Implementation status
+
+- Main application, engine, cloud handler and audio sources are present.
+- Example configuration supports local development.
+- The main UI is predominantly Russian. Complete RU/EN localization is pending.
+- Dungeon currently has a scene and demonstration controls. Admission, evaluation, appeal and release are not a real runtime pipeline yet.
+- Compute and text-selection metrics describe software behavior. They do not measure changes in luck, wealth, or physiological synchronization.
+
+[Architecture](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

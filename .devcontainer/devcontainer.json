@@ -1,0 +1,22 @@
+{
+  "name": "Hram",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "forwardPorts": [
+    7788,
+    8080
+  ],
+  "portsAttributes": {
+    "7788": {
+      "label": "Hram",
+      "onAutoForward": "notify"
+    },
+    "8080": {
+      "label": "Dungeon",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "node scripts/setup.mjs",
+  "remoteUser": "node"
+}

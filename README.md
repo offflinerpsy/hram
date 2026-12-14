@@ -1,29 +1,65 @@
-# Храм · Темница / Hram · The Dungeon
+# Храм
 
-RU: Открытый проект пиксельной симуляции исправительного учреждения для программных AI-агентов. «Темница» — игровая метафора для прозрачного цикла проверки, временного карантина, обучения и повторной аттестации. Реальные модели не испытывают боль или лишения; реальные испытания выполняются только в изолированной песочнице.
+[English](README.en.md) · [Редактировать в браузере](https://github.dev/offflinerpsy/hram) · [Продолжить разработку](PROJECT-HANDOFF.ru.md) · [Задачи](https://github.com/offflinerpsy/hram/issues)
 
-EN: An open-source pixel-art simulation of a restorative facility for software AI agents. The Dungeon is a game metaphor for transparent evaluation, temporary quarantine, learning, and re-certification. Models are not subjected to pain or deprivation; real evaluations run only in isolated sandboxes.
+Исходный код персонального экспериментального «Храма». В одном репозитории находятся пиксельный город, панель с верхним аудиоплеером, движок исполнителей, память, отбор и проверка формул, Cloudflare Workers и обработка вечернего аудио. «Темница» сохранена как отдельный ранний прототип будущего здания города.
 
-## Run / Запуск
-Open index.html in a modern browser. No build step, dependencies, backend, or network access required.
+14 декабря 2026 года сюда перенесены основные исходники из трёх рабочих каталогов. Раньше GitHub содержал только прототип «Темницы» и его описания. Теперь основной проект также находится здесь.
 
-## Principles / Принципы
-- Evidence before decision; every incident has reproducible evidence.
-- Temporary, proportionate, reviewable quarantine with appeal.
-- No destructive tests, real-world deprivation, humiliation, or production credentials.
-- Basic food and water are guaranteed. Donations fund menu variety and cosmetic upgrades only.
-- Honest uncertainty is rewarded; a failure is a learning signal, not proof of malicious intent.
-- The project does not claim that models feel distress or dislike tasks.
+## Где что находится
 
-## Status
-Prototype v0.1: bilingual interface, pixel-art facility, fictional staff hierarchy, inmate roster, incident ledger, restorative challenges, appeal flow, donation-funded cosmetic upgrades. No model adapters or real-agent execution.
+| Каталог | Содержимое |
+| --- | --- |
+| [electronic-church](electronic-church/) | Действующее приложение на Node.js, интерфейс города и верхний аудиоплеер |
+| [molba/src](molba/src/) | Движок Python, расписание, SQLite, учёт завершённых действий, адаптивный рост |
+| [molba/panel](molba/panel/) | Исходные фрагменты интерфейса и визуализации |
+| [molba/tools](molba/tools/) | Сборка панели, отбор формул, память, синхронизация и публикация аудио |
+| [molba/deploy/cloudflare](molba/deploy/cloudflare/) | Workers, схемы D1, редактор, поиск и защищённая облачная панель |
+| [hram-azure-p9](hram-azure-p9/) | Последовательности, исследования, Azure, речь и вечерняя музыка |
+| [dungeon](dungeon/) | Ранний интерактивный прототип «Темницы» |
+| [examples](examples/) | Демонстрационные настройки и небольшой синтетический корпус |
+| [docs](docs/) | Архитектура, настройка, ограничения и продолжение работы |
 
-## Full language editions / Полные языковые версии
-- [README RU](README.ru.md) · [README EN](README.en.md)
-- [Design RU](docs/DESIGN.ru.md) · [Design EN](docs/DESIGN.en.md)
-- [Architecture RU](docs/ARCHITECTURE.ru.md) · [Architecture EN](docs/ARCHITECTURE.md)
-- [Contributing RU](docs/CONTRIBUTING.ru.md) · [Contributing EN](CONTRIBUTING.md)
-- [Project handoff RU](PROJECT-HANDOFF.ru.md) · [Project handoff EN](PROJECT-HANDOFF.md)
+Внутренние названия каталогов сохранены для совместимости существующих импортов. Публичное название проекта — «Храм / Hram».
 
-## License
-MIT
+## Запуск после клонирования
+
+Нужны Node.js 22+ и Python 3.11+. Основная панель не требует установки npm-зависимостей.
+
+```sh
+git clone https://github.com/offflinerpsy/hram.git
+cd hram
+npm start
+```
+
+Открыть http://127.0.0.1:7788/. Первый запуск создаёт локальные настройки из примеров. Существующие настройки сохраняются. По умолчанию включён режим без обращения к моделям и облачным API.
+
+```sh
+npm run check
+npm test
+npm run engine:demo
+```
+
+Отдельный прототип «Темницы» запускается командой `npm run dungeon` и открывается на http://127.0.0.1:8080/.
+
+## Разработка с любого устройства
+
+Открыть [github.dev/offflinerpsy/hram](https://github.dev/offflinerpsy/hram), изменить файлы и выполнить Commit & Push. Для запуска приложения нужен компьютер, удалённая среда или Codespaces. В репозитории есть конфигурация [.devcontainer](.devcontainer/). Создание облачной среды не входит в публикацию исходников.
+
+При переходе в новый чат передать ссылку на этот репозиторий и попросить прочитать [PROJECT-HANDOFF.ru.md](PROJECT-HANDOFF.ru.md), [AGENTS.md](AGENTS.md) и открытые задачи. Это точка продолжения проекта.
+
+## Настройка интеграций
+
+[Инструкция](docs/CONFIGURATION.md) описывает персональную конфигурацию, модели, Cloudflare, Azure и Telegram. Секреты, реальные профили, рабочие базы, журналы и личные аудиофайлы в репозиторий не входят. Для запуска копии используются примеры, для подключения к рабочим сервисам — отдельная авторизация владельца.
+
+Публикация исходников сама по себе не переключает действующий сайт на новую сборку. Автоматический деплой из GitHub ещё предстоит настроить. Ночной отправитель в установленной рабочей версии пока зависит от доступности своего хоста.
+
+## Текущий статус
+
+- Основные исходники приложения, движка, облачных обработчиков и аудио опубликованы.
+- Примеры конфигурации предназначены для локальной разработки.
+- Интерфейс основного приложения преимущественно русский. Полная RU/EN локализация остаётся отдельной задачей.
+- «Темница» пока демонстрирует сцену и кнопки. Реального конвейера приёма, испытаний, апелляций и освобождения ещё нет.
+- Показатели вычислений и текстового отбора описывают работу программы. Они не измеряют изменение удачи, богатства или физиологическую «синхронизацию».
+
+[Архитектура](docs/ARCHITECTURE.ru.md) · [Правила работы](CONTRIBUTING.md) · [Лицензия MIT](LICENSE) · [Сторонние компоненты](THIRD_PARTY_NOTICES.md)

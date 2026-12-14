@@ -1,0 +1,78 @@
+<section class="pn" id="pn" aria-labelledby="pn-title">
+  <div class="section-head pn-head">
+    <div><div class="eyebrow">Личный режим · только на этом Mac</div><h2 id="pn-title">Мой ритм</h2></div>
+    <span class="tag off" id="pn-state" role="status">Проверяем</span>
+  </div>
+  <div class="pn-now">
+    <div class="pn-window">
+      <span class="pn-label">Сейчас</span>
+      <strong id="pn-mode">—</strong>
+      <p id="pn-reason">—</p>
+      <p class="pn-time" id="pn-left">—</p>
+    </div>
+    <div class="pn-window pn-next">
+      <span class="pn-label">Дальше</span>
+      <strong id="pn-next-mode">—</strong>
+      <p class="pn-time" id="pn-next-time">—</p>
+    </div>
+    <div class="pn-act">
+      <p class="pn-label">Практика сейчас</p>
+      <p class="pn-practice" id="pn-practice">—</p>
+      <button type="button" class="gold pn-open" id="pn-open"><svg aria-hidden="true"><use href="#rays"/></svg><span>Открыть практику</span></button>
+      <div class="pn-step" id="pn-step" hidden>
+        <p class="pn-label">Один шаг</p>
+        <p id="pn-step-action"></p>
+        <p class="pn-step-text" id="pn-step-text"></p>
+      </div>
+    </div>
+  </div>
+  <div class="pn-grid">
+    <div class="pn-tile pn-calendar">
+      <h3>Календарь <small>символы</small></h3>
+      <div class="pn-num"><strong id="pn-number">—</strong><span>личное число</span></div>
+      <dl class="pn-list">
+        <dt>Луна</dt><dd id="pn-moon">—</dd>
+        <dt>Планета часа</dt><dd id="pn-planet">—</dd>
+        <dt>До</dt><dd id="pn-until">—</dd>
+      </dl>
+    </div>
+    <div class="pn-tile pn-memory">
+      <h3>Память <small>счётчики</small></h3>
+      <div class="pn-num"><strong id="pn-memory-main">—</strong><span id="pn-memory-style">—</span></div>
+      <dl class="pn-list">
+        <dt>Дней с выборами</dt><dd id="pn-days">—</dd>
+        <dt>Текстов</dt><dd id="pn-unique">—</dd>
+        <dt>Пропущено повторов</dt><dd id="pn-avoided">—</dd>
+        <dt>Разнообразие</dt><dd id="pn-score">—</dd>
+      </dl>
+    </div>
+    <div class="pn-tile pn-sky">
+      <h3>Небо <small>NOAA Kp · наблюдение</small></h3>
+      <div class="pn-num"><strong id="pn-kp">—</strong><span id="pn-kp-time">—</span></div>
+      <p class="pn-status" id="pn-sky-status">—</p>
+    </div>
+    <div class="pn-tile pn-cloud">
+      <h3>Облако <small>такты</small></h3>
+      <div class="pn-num"><strong id="pn-slot">—</strong><span>слот сейчас</span></div>
+      <dl class="pn-list">
+        <dt>Тактов</dt><dd id="pn-ticks">—</dd>
+        <dt>Обновлено</dt><dd id="pn-cloud-at">—</dd>
+      </dl>
+      <p class="pn-status" id="pn-cloud-status">—</p>
+    </div>
+    <div class="pn-tile pn-speed">
+      <h3>Ускорение <small>настройка храма</small></h3>
+      <div class="pn-num"><strong id="pn-boost">—</strong><span>множитель темпа</span></div>
+      <dl class="pn-list">
+        <dt>Ускорено</dt><dd id="pn-waves">—</dd>
+        <dt>Сэкономлено</dt><dd id="pn-saved">—</dd>
+        <dt>Волн с выбранной фразой</dt><dd id="pn-matches">—</dd>
+        <dt>Базовый такт</dt><dd id="pn-tick-plan">—</dd>
+        <dt>Такт сейчас</dt><dd id="pn-tick-actual">—</dd>
+      </dl>
+      <p class="pn-status" id="pn-tempo-note">—</p>
+      <p class="pn-status">С последнего перезапуска храма на Mac</p>
+    </div>
+  </div>
+  <p class="fine pn-fine">Память считает тексты практик. Личный режим, календарь и ускорение описывают расписание храма на этом устройстве. Доход, удача и события здесь не измеряются и не предсказываются. Обновление раз в 45 секунд, пока вкладка открыта.</p>
+</section>

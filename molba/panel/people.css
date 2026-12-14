@@ -1,0 +1,131 @@
+/* Карточка жителя · people.js. Все правила живут под #person-dialog. */
+#person-dialog{
+  --person-accent:#ffda96;
+  --person-state:#9eb6dd;
+  width:min(400px,calc(100vw - 24px));
+  max-height:calc(100vh - 24px);
+  margin:auto 24px auto auto;
+  border-radius:20px;
+  background:#10192b;
+  color:var(--text);
+  text-align:left;
+  font-size:15px;
+  line-height:1.45;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+}
+@supports (height:100svh){
+  #person-dialog{max-height:calc(100svh - 24px)}
+}
+#person-dialog::backdrop{background:linear-gradient(90deg,#04071666,#040716a6)}
+#person-dialog [hidden]{display:none!important}
+#person-dialog>header,#person-dialog>footer{flex:none}
+#person-dialog svg{width:18px;height:18px;flex:none;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#person-dialog :focus-visible{outline:2px solid #8effe5;outline-offset:2px}
+#person-dialog .person-title:focus,#person-dialog .person-title:focus-visible{outline:none}
+#person-dialog[data-state="work"]{--person-state:#ffda96}
+#person-dialog[data-state="prepare"]{--person-state:#83e6cc}
+#person-dialog[data-state="unknown"]{--person-state:#a7b3c7}
+
+/* Шапка: портрет, имя, ковен */
+#person-dialog .person-head{position:relative;display:grid;grid-template-columns:72px minmax(0,1fr);gap:2px 14px;align-items:center;padding:16px 60px 14px 18px;border-bottom:1px solid var(--dim);background:linear-gradient(135deg,#152036,#10192b)}
+#person-dialog .person-head:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--person-accent),transparent 72%)}
+#person-dialog .person-close{position:absolute;top:9px;right:9px;width:44px;height:44px;border-radius:50%;color:var(--text)}
+#person-dialog .person-close:hover{background:var(--dim);color:var(--gold)}
+#person-dialog .person-portrait{position:relative;width:72px;height:80px;flex:none;border-radius:10px;overflow:hidden;border:1px solid #eec98540;background:radial-gradient(circle at 50% 28%,#1d2c47,#0b1324 74%)}
+#person-dialog .person-portrait canvas{display:block;width:72px;height:80px;image-rendering:crisp-edges;image-rendering:pixelated}
+#person-dialog .person-dot{position:absolute;right:5px;bottom:5px;width:11px;height:11px;border-radius:50%;background:var(--person-state);box-shadow:0 0 0 2px #0b1324,0 0 10px var(--person-state)}
+#person-dialog .person-heading{min-width:0}
+#person-dialog .person-eyebrow{margin:0;font-size:11px;font-weight:550;line-height:1.35;text-transform:uppercase;letter-spacing:.18em;color:var(--sand)}
+#person-dialog .person-title{margin:2px 0 0;font:400 clamp(21px,6.4vw,26px)/1.12 var(--serif);color:#ffe1a7;letter-spacing:-.01em}
+#person-dialog .person-clan{grid-column:1/-1;margin:6px 0 0;display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;color:var(--faint)}
+#person-dialog .person-clan:before{content:"";width:8px;height:8px;flex:none;border-radius:2px;background:var(--person-accent)}
+
+/* Прокручиваемая середина */
+#person-dialog .person-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 18px 18px;scrollbar-width:thin;scrollbar-color:#3a4a68 transparent}
+#person-dialog .person-banner{margin:0 0 14px;padding:10px 12px;border-radius:12px;border:1px solid #e9c28c40;background:#2b211a;color:#ffe1a7;font-size:13px;line-height:1.45}
+#person-dialog .person-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+
+/* Сейчас */
+#person-dialog .person-now{padding:12px 14px;border-radius:14px;border:1px solid #c7dffd20;background:linear-gradient(123deg,#132031,#101426)}
+#person-dialog .person-now-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#person-dialog .person-state{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:18px;background:var(--person-state);color:#0d1422;font-size:12px;font-weight:550;line-height:1.3;letter-spacing:.04em;white-space:nowrap}
+#person-dialog .person-state:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.65}
+#person-dialog[data-link="off"] .person-state{background:transparent;color:var(--person-state);box-shadow:inset 0 0 0 1px var(--person-state)}
+#person-dialog .person-now-title{margin:8px 0 0;font:400 20px/1.25 var(--serif);color:var(--text)}
+#person-dialog .person-now-time{margin:4px 0 0;font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
+
+/* Итоги */
+#person-dialog .person-totals{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 0}
+#person-dialog .person-total{min-width:0;padding-top:10px;border:0;border-top:1px solid var(--dim)}
+#person-dialog .person-totals dt,#person-dialog .person-totals dd{padding:0;border:0;text-align:left}
+#person-dialog .person-totals dt{font-size:13px;line-height:1.35;color:var(--faint)}
+#person-dialog .person-totals dd{margin:4px 0 0;color:var(--gold)}
+#person-dialog .person-value,#person-dialog .person-sub{display:block}
+#person-dialog .person-value{font:400 28px/1.15 var(--serif);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+#person-dialog .person-sub{margin-top:2px;font-size:12px;color:var(--faint)}
+
+/* Последние записи */
+#person-dialog .person-history{margin-top:22px}
+#person-dialog .person-history-head{display:flex;align-items:center;gap:10px;min-height:32px}
+#person-dialog .person-history-head h3{margin:0;font:550 15px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:var(--text)}
+#person-dialog .person-count{font-size:12px;color:var(--faint)}
+#person-dialog .person-retry{min-height:44px;margin-left:auto;padding:0 14px;border-radius:22px;border:1px solid var(--rule);color:var(--gold);font-size:13px}
+#person-dialog .person-retry:hover{background:var(--dim)}
+#person-dialog .person-note{margin:12px 0 0;padding:12px 14px;border-radius:12px;border:1px solid var(--dim);background:var(--paper);color:var(--faint);font-size:14px;line-height:1.5}
+#person-dialog .person-note[data-kind="warn"]{border-color:#e9c28c40;background:#2b211a;color:#ffe1a7}
+#person-dialog .person-entries{margin:0;padding:0;list-style:none}
+#person-dialog .person-entry{padding:13px 0 14px;border-top:1px solid var(--dim)}
+#person-dialog .person-entry:first-child{padding-top:4px;border-top:0}
+#person-dialog .person-entry-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:13px}
+#person-dialog .person-entry time{color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+#person-dialog .person-ago{color:var(--faint);white-space:nowrap}
+#person-dialog .person-kind{margin-left:auto;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+#person-dialog .person-entry h4{margin:5px 0 0;font:500 15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:var(--gold)}
+#person-dialog .person-entry[data-type="edict"] h4,#person-dialog .person-entry[data-type="resonance"] h4{color:var(--mint)}
+#person-dialog .person-text{margin:5px 0 0;font:17px/1.45 var(--serif);color:var(--text)}
+#person-dialog .person-meta{margin:6px 0 0;font-size:12px;color:var(--faint)}
+#person-dialog .person-fine{margin:14px 0 0;font-size:12px;line-height:1.5;color:var(--faint)}
+
+/* Действия и соседи по ковену */
+#person-dialog .person-foot{display:grid;gap:8px;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--dim);background:#0d1627}
+#person-dialog .person-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+#person-dialog .person-btn{min-height:44px;padding:0 12px;border-radius:22px;border:1px solid #f3cf8752;color:var(--gold);font-size:14px;font-weight:550}
+#person-dialog .person-btn:hover{border-color:var(--sand);background:#d5a24b1a}
+#person-dialog .person-btn-gold{border:0;background:linear-gradient(135deg,#ffe6ab,#e9b970);color:#241c12;box-shadow:inset 0 1px 0 #fff6,0 4px 28px -9px #f8b54d4d}
+#person-dialog .person-btn-gold:hover{color:#171207;background:#ffe3a3}
+#person-dialog .person-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#person-dialog .person-step{min-height:44px;min-width:0;padding:0 8px;border-radius:14px;color:var(--faint);font-size:13px}
+#person-dialog .person-step:hover:not([disabled]){color:var(--gold);background:var(--dim)}
+#person-dialog .person-label{overflow:hidden;min-width:0;text-overflow:ellipsis;white-space:nowrap}
+
+@media (prefers-reduced-motion:no-preference){
+  html:not(.paused) #person-dialog[data-state="work"] .person-dot{animation:person-pulse 1.6s ease-in-out infinite}
+}
+@keyframes person-pulse{50%{transform:scale(1.35);opacity:.65}}
+
+/* Телефон: карточка по центру, весь экран в распоряжении середины */
+@media (max-width:760px){
+  #person-dialog{left:0;right:0;margin:auto}
+  #person-dialog .person-body{padding:12px 14px 16px}
+  #person-dialog .person-entry .person-text{font-size:16px}
+}
+@media (max-width:374px){
+  #person-dialog{width:calc(100vw - 16px);max-height:calc(100vh - 16px)}
+  #person-dialog .person-head{padding:12px 52px 12px 14px;gap:2px 12px}
+  #person-dialog .person-clan{margin-right:-36px;font-size:13px}
+  #person-dialog .person-btn{padding:0 6px;gap:5px;font-size:13px}
+  #person-dialog .person-btn .person-label{white-space:normal}
+  #person-dialog .person-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #person-dialog .person-now{padding:10px}
+  #person-dialog .person-foot{gap:3px;padding-top:9px}
+}
+@supports (height:100svh){
+  @media (max-width:374px){#person-dialog{max-height:calc(100svh - 16px)}}
+}
+/* Низкий экран (телефон на боку): листает вся карточка, действия прижаты книзу */
+@media (max-height:520px){
+  #person-dialog{overflow:auto;max-height:calc(100vh - 16px);margin:auto 16px auto auto}
+  #person-dialog .person-body{flex:1 0 auto;overflow:visible}
+  #person-dialog .person-foot{position:sticky;bottom:0;z-index:1}
+}
