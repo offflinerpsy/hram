@@ -11,7 +11,7 @@ function assemble(shell, sources) {
   const clean=s=>s.replace(/\r\n/g,'\n').trimEnd()+'\n';
   if (/<\/style[\s>]/i.test(sources.css)) throw Error('Unexpected raw style close');
   once(/<link\b(?=[^>]*\brel=["']stylesheet["'])(?=[^>]*\bhref=["'](?:\.\/)?style\.css["'])[^>]*>/gi,'<style>\n'+clean(sources.css)+'</style>','style.css');
-  for(const name of ['world','engine','game']) {
+  for(const name of ['world','engine','audio','game']) {
     if (/<\/script[\s>]/i.test(sources[name])) throw Error('Unexpected raw script close '+name);
     const re=new RegExp('<script\\b(?=[^>]*\\bsrc=["\\\'](?:\\./)?'+name+'\\.js["\\\'])[^>]*>\\s*</script\\s*>','gi');
     once(re,'<script>\n'+clean(sources[name])+'</script>',name+'.js');
@@ -19,5 +19,5 @@ function assemble(shell, sources) {
   if (/<script\b[^>]*\bsrc\s*=/i.test(out)||/<link\b[^>]*\brel=["']stylesheet["']/i.test(out)) throw Error('Offline asset referenced');
   return out.trimEnd()+'\n';
 }
-const html=assemble(read('shell.html'),{css:read('style.css'),world:read('world.js'),engine:read('engine.js'),game:read('game.js')});
+const html=assemble(read('shell.html'),{css:read('style.css'),world:read('world.js'),engine:read('engine.js'),audio:read('audio.js'),game:read('game.js')});
 if(process.argv.includes('--check')){if(read('index.html')!==html)throw Error('Stale offline build');}else{fs.writeFileSync(path('index.html'),html);}
