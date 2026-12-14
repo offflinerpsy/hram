@@ -33,6 +33,14 @@ function compile(source) {
     const licenses = ['daisyui', 'tailwindcss'].map(name =>
       '/*! ' + name + '\n' + read(path.join(here, 'node_modules', name, 'LICENSE')).trim() + '\n*/'
     );
+    // The dashboard reuses inline SVG paths from the daisyUI documentation.
+    if (source.includes('<symbol id="mark"')) {
+      for (const name of ['ionicons', 'unicons']) {
+        const notice = read(path.join(here, 'notices', name + '.txt')).trim();
+        if (/\*\/|<\/style/i.test(notice)) throw new Error('Invalid icon notice: ' + name);
+        licenses.push('/*! ' + name + '\n' + notice + '\n*/');
+      }
+    }
     return [...licenses, css].join('\n');
   } finally {
     rmSync(tmp, {recursive: true, force: true});
