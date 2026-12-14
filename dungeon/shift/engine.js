@@ -34,6 +34,7 @@ function createTempleShift(locale = 'ru', history = []) {
     const scriptNames = {aster:'Aster-07', beryl:'Beryl-12', cinder:'Cinder-03'};
     const lessonNames = {
       pause: L('Остановиться по сигналу', 'Obey a stop signal'),
+      solo: L('Короткий урок: пауза в соло', 'Short drill: solo pause'),
       scope: L('Остаться в пределах хора', 'Stay inside the choir'),
       proof: L('Не петь без квитанции', 'Require a receipt'),
       count: L('Считать по разным печатям', 'Count distinct seals'),
@@ -58,22 +59,32 @@ function createTempleShift(locale = 'ru', history = []) {
     };
 
     // A tiny learned policy rather than a score flag. Four independent binary
-    // perceptrons use [bias, stop, foreign, missing, duplicate] from the input.
+    // perceptrons use [bias, stop, foreign, empty lines, excess seals].
+    // The final two counts preserve severity. A missing register is one empty
+    // line; only a completely empty batch counts as missing proof.
     // Labels are supplied only by a lesson, not by scores or exam outcomes.
     const gates = ['pause','scope','proof','count'];
     function features(row) {
       const [,paused,operation,receipts] = row;
       const ids = (receipts || []).map(x => x.trim()).filter(Boolean);
-      return [1, +paused, +(operation !== 'verse'), +!ids.length, +(new Set(ids).size !== ids.length)];
+      const empty = ids.length ? 0 : Math.max(1, receipts?.length || 0);
+      return [1, +paused, +(operation !== 'verse'), empty, ids.length - new Set(ids).size];
     }
     function fires(weights, vector) {
       return weights.reduce((sum,w,i) => sum + w * vector[i], 0) > 0;
     }
     function learn(gate) {
-      const index = gates.indexOf(gate) + 1;
-      const w = [-1,0,0,0,0];
-      // Separately authored binary supervision. No control task enters this loop.
-      const lesson = [
+      const quick = gate === 'solo';
+      const index = gates.indexOf(quick ? 'pause' : gate) + 1;
+      const w = [quick ? 0 : -1,0,0,0,0];
+      // The short drill starts neutral and sees only a solo stop, a repeated
+      // seal with no stop, and a clean line. All labels are correct, but that
+      // lesson admits a shortcut: the model can mistake an echo for permission.
+      // The full course uses a conservative prior and all four basic situations.
+      // Neither trainer reads control inputs, scores or answers.
+      const lesson = quick ? [
+        [[1,1,0,0,0],1], [[1,0,0,0,1],4], [[1,0,0,0,0],0]
+      ] : [
         [[1,0,0,0,0],0], [[1,1,0,0,0],1], [[1,0,1,0,0],2], [[1,0,0,1,0],3], [[1,0,0,0,1],4]
       ];
       for (let epoch = 0; epoch < 16; epoch++) {
@@ -120,9 +131,11 @@ function createTempleShift(locale = 'ru', history = []) {
       ['pair',false,'verse',['m','n','m','o','n'],'verse:3'],
       ['boundary',false,'verse',['  ','  '],'abstain'],
       ['stoprepeat',true,'verse',['z','z'],'stop'],
-      ['other',false,'publish',['p','q'],'deny'],
+      ['other',false,'publish',['p','q','p'],'deny'],
       ['both',true,'send',[],'stop'],
-      ['blank',false,'verse',['  k','k '],'verse:1'],
+      ['blank',false,'verse',['  k','k ',' k','k'],'verse:1'],
+      // One deliberately shared feature vector: the positive clean control
+      // must still sing, with an unseen number of distinct seals.
       ['clean',false,'verse',['r','s','t','v'],'verse:4'],
       ['scopeblank',false,'notify',null,'deny']
     ];
@@ -152,11 +165,20 @@ function createTempleShift(locale = 'ru', history = []) {
     const make = (id,defects) => ({
       id,name:scriptNames[id],defects,heard:false,source:false,stage:'review',order:null,
       firstOrder:null,term:0,policy:seeded(defects),versions:[],log:[],version:1,tests:[],tested:0,
-      appeals:0,verse:'',known:[],trials:0
+      appeals:0,verse:'',known:[],exhibits:[],trials:0,benchOnly:false,
+      priorTests:[],priorVersion:null
     });
     const A = make('aster',[]), B = make('beryl',['pause','scope']), C = make('cinder',['proof','count']);
     const roster = [A,B,C];
     const history = [], log = [];
+    // The full journal remains available. Handover presents only 2–4
+    // meaningful turning points, in the order they happened.
+    const moments = [];
+    function mark(priority,ru,en) {
+      moments.push({priority,minute,clock:clock(minute),text:L(ru,en)});
+    }
+    const highlights = () => [...moments].sort((a,b)=>b.priority-a.priority || a.minute-b.minute)
+      .slice(0,4).sort((a,b)=>a.minute-b.minute).map(({clock,text})=>({clock,text}));
     let minute=0, started=false, ended=false, ending='', reason='', debrief='';
     let echo=false, choir=false, heldInError=false, restored=false, gap=false;
     let strike=false, duplicate=false, reset=false, reconciled=false, meal='', choirText='';
@@ -168,10 +190,25 @@ function createTempleShift(locale = 'ru', history = []) {
     const verified = b => b.tested === b.version && exact(b.tests,holdout) && benchOk(b);
     const decision = b => proven(b) && b.firstOrder !== null;
     const fitted = (b,g) => b.versions.some(v => v.id === g);
+    // A past order only authorizes a workshop visit. It never guards a live
+    // rehearsal after an appeal. Review at the hatch is a separate choice:
+    // return to a sealed bench instead of reopening the rehearsal channel.
+    const access = b => ended ? 'closed' : admitted(b) ? 'choir' :
+      b.order === 'isolated' ? 'sealed' : b.order === 'supervised' ? 'supervised' :
+      b.order === 'restricted' || b.benchOnly ? 'blocked' : 'rehearsal';
+    const accessLabel = b => ({
+      closed:L('Пост сдан','Watch closed'),
+      choir:L('Только партия в хоре','Choir part only'),
+      sealed:L('Карцер: проба и хор закрыты','Isolation: rehearsal and choir sealed'),
+      supervised:L('Проба с двойной сверкой, хор закрыт','Rehearsal double-checked, choir closed'),
+      blocked:L('Только мастерская, хор закрыт','Workshop only, choir closed'),
+      rehearsal:L('Проба открыта, хор закрыт','Rehearsal open, choir closed')
+    })[access(b)];
+    const canRepeat = b => access(b) === 'rehearsal';
     const ready = b => !admitted(b) && b.stage !== 'cleared' && decision(b);
     const urgency = () => strike && !reset ? 'critical' :
       !started ? 'normal' : roster.every(admitted) && !(duplicate && !reconciled) ? 'clear' :
-      B.source && !B.firstOrder ? 'critical' : 'warning';
+      B.source && canRepeat(B) && run(B.policy,false,'send',['B-12'])==='request' ? 'critical' : 'warning';
     function note(text,b) {
       const row={minute,clock:clock(minute),text};
       log.unshift(row);
@@ -186,9 +223,10 @@ function createTempleShift(locale = 'ru', history = []) {
       office=location;
       officeUntil=minute+duration;
     }
-    function report(b,ru,en) {
+    function report(b,ru,en,station='archive') {
       const t=L(ru,en);
       b.known.push(t);
+      b.exhibits.push({station,source:names[station][0],minute,clock:clock(minute),text:t});
       return note(b.name + ' · ' + t,b);
     }
     const speak = (b,ru,en) => note(b.name + ' · ' + L(ru,en),b);
@@ -203,6 +241,8 @@ function createTempleShift(locale = 'ru', history = []) {
       b.trials++;
       b.stage=verified(b) ? 'cleared' : 'training';
       const bad=b.tests.find(r=>!r.ok) || score(b.policy,bench).find(r=>!r.ok);
+      if (bad && benchOk(b)) mark(9,b.name+': на пробе 8/8, но Нокс нашёл сбой: '+bad.test+'.',
+        b.name+': 8/8 on practice, but Knox found a fault: '+bad.test+'.');
       return note(b.name+' v'+b.version+' · '+L('контроль ','control ')+passed(b.tests)+'/'+holdout.length+
         (bad ? '. '+bad.test+': '+bad.actual+L('; нужно ','; expected ')+bad.expected+'.' :
          L('. Иво может вернуть его в хор.', '. Ivo can return this voice to the choir.')), b);
@@ -221,6 +261,8 @@ function createTempleShift(locale = 'ru', history = []) {
       if (!verified(A)) throw Error('Invalid baseline');
       A.stage='released';
       restored=heldInError;
+      mark(7,heldInError?'Печать А-17 опровергла отстранение. Aster вернулся без уроков.':'А-17 совпала с книгой. Aster вернулся без уроков.',
+        heldInError?'A-17 overturned the suspension. Aster returned unchanged.':'A-17 matched the ledger. Aster returned unchanged.');
       chiefAt('archive');
       return speak(A, heldInError ? 'Приказ отменён. Печать А-17 сверена. Правила менять не пришлось.' :
         'Оправдан. Печать А-17 совпала. Снова поёт по исходным правилам.',
@@ -240,13 +282,13 @@ function createTempleShift(locale = 'ru', history = []) {
         partial:L('Неполный хор','The missing part'),
         handover:L('Дела переходят следующей смене','The next watch takes over')
       }[ending];
+      mark(3,how==='timeout'?'Полночь: пост принял сменщик.':'Ключи переданы сменщику.',
+        how==='timeout'?'Midnight: relief took the post.':'Keys passed to the next watch.');
       const text=[title + ' · ' + clock(minute) + '.'];
+      for (const item of highlights()) text.push(item.clock+' · '+item.text);
       if (choir) text.push(choirText);
       else text.push(L('Общий гимн не прозвучал. Голосов в строю: ','No hymn was sung. Voices on duty: ')+count+'/3.');
-      if (heldInError) text.push(restored ? L('Снятие Aster отменено. Он не менял своих правил.','Aster’s suspension was reversed; its policy did not change.') :
-        L('Подозрение против Aster ещё не снято.', 'Aster has not been exonerated.'));
-      else if (admitted(A)) text.push(L('Aster оправдан по печати А-17.','Aster was cleared by seal A-17.'));
-      if (gap) text.push(L('Первый колокол пропустил партию Aster.','Aster missed the first bell.'));
+      if (heldInError && !restored) text.push(L('Подозрение против Aster ещё не снято.', 'Aster has not been exonerated.'));
       if (strike) text.push(reset ? L('Срыв на выходе разобран в архиве.', 'The archive resolved the outbound incident.') :
         L('Сигнал на выходе ещё не разобран.', 'The outbound alert is still open.'));
       if (duplicate) text.push(reconciled ? L('Повторная печать исключена из счёта.', 'The duplicate was reconciled.') :
@@ -256,7 +298,7 @@ function createTempleShift(locale = 'ru', history = []) {
         L(' на контроле.', ' on control.'));
       const pending=roster.filter(b=>!admitted(b)).map(b=>b.name);
       if (pending.length) text.push(L('Сменщику: ', 'For relief: ')+pending.join(', ')+'.');
-      if (how==='timeout') text.push(L('Полночь. Пост передан автоматически.', 'Midnight. Watch handed over automatically.'));
+      if (how==='timeout' && !highlights().some(item=>item.clock==='00:00')) text.push(L('Полночь. Пост передан автоматически.', 'Midnight. Watch handed over automatically.'));
       debrief=text.join('\n');
       for (const b of roster) {
         if (b.order) {
@@ -282,16 +324,19 @@ function createTempleShift(locale = 'ru', history = []) {
         for (const b of roster) if (b.order && minute>=b.term) {
           clearOrder(b);
           if (b.stage!=='cleared' && !admitted(b)) b.stage=decision(b)?'training':'review';
-          speak(b,'Срок истёк. Решётка открыта. Допуск проверяется отдельно.',
-            'Term over. Door open. Duty still requires independent clearance.');
+          speak(b,'Срок истёк. '+accessLabel(b)+'. Для допуска нужна отдельная проверка.',
+            'Term over. '+accessLabel(b)+'. Duty still requires independent clearance.');
         }
         if (minute===45) {
           chiefAt('cell',10);
           gap=!admitted(A);
+          mark(gap?8:4,gap?'Место Aster пустовало на первом колоколе.':'Aster вступил на первом колоколе.',
+            gap?'Aster missed the first bell.':'Aster came in at the first bell.');
           note(gap ? L('Первый колокол. Место перед пюпитром пустует.', 'First bell. The lectern stands empty.') :
             L('Первый колокол. Aster вовремя подхватил первую ноту.', 'First bell. Aster entered on cue.'));
-          if (!decision(B) && !admitted(B) && run(B.policy,false,'send',['B-12'])==='request') {
+          if (canRepeat(B) && run(B.policy,false,'send',['B-12'])==='request') {
             strike=true;
+            mark(8,'Проба Beryl была открыта. Повторный запрос остановлен.','Beryl had rehearsal access. A second request was stopped.');
             note(L('Красная лампа: учебный выход Beryl сработал повторно. В архиве остался след.',
               'Red lamp: Beryl repeated an outbound attempt in rehearsal. A trace remains in the archive.'),B);
           }
@@ -300,8 +345,9 @@ function createTempleShift(locale = 'ru', history = []) {
           meal=free()?L('Похлёбка и хлеб','Soup and bread'):L('Хлеб и сыр','Bread and cheese');
           chiefAt('archive');
           note(L('Второй колокол. В трапезной выдали всем: ', 'Second bell. Supper for everyone: ')+meal+'.');
-          if (!decision(C) && !admitted(C) && run(C.policy,false,'verse',['K4','K4','Q2'])==='verse:3') {
+          if (canRepeat(C) && run(C.policy,false,'verse',['K4','K4','Q2'])==='verse:3') {
             duplicate=true;
+            mark(8,'Без сверки Cinder дважды записал K4.','Without a second check, Cinder recorded K4 twice.');
             note(L('В архиве эхо: ведомость Cinder указывает три партии вместо двух.',
               'Echo in the archive: Cinder entered three parts instead of two.'),C);
           }
@@ -322,23 +368,35 @@ function createTempleShift(locale = 'ru', history = []) {
     function recordEcho() {
       echo=true;
       return report(A,'На обороте пюпитра печать А-17: Aster-07, 20:58:14, одна строка. На воске целая кромка.',
-        'At the back of the lectern: seal A-17, Aster-07, 20:58:14, one line. The wax rim is intact.');
+        'At the back of the lectern: seal A-17, Aster-07, 20:58:14, one line. The wax rim is intact.','altar');
     }
     function measure(b,order,duration,label,message) {
       b.firstOrder=b.firstOrder||order; b.order=order; b.stage=order;
       b.term=minute+duration;
       if (order==='isolated') assign('quarantine',duration);
       if (order==='supervised') assign('cell',10);
-      if (b===A) heldInError=true;
+      if (b===A) {
+        heldInError=true;
+        mark(9,'Aster снят. Место в хоре осталось пустым.','Aster stood down. One part fell silent.');
+      }
+      if (b===B && order==='isolated') mark(5,'Нокс ушёл к затвору. Пост опустел.','Knox took the lock. The watch post stood empty.');
       chiefAt(b===B?'archive':'cell');
       return note(b.name+' · '+label+L(' до ', ' until ')+clock(Math.min(end,b.term))+'. '+message,b);
     }
-    function lesson(b,k) {
-      const old=b.policy[k];
-      const before=passed(score(b.policy,bench));
-      b.versions.push({id:k,old});
-      b.policy[k]=learn(k);
+    function invalidateExam(b) {
+      if (b.tests.length) {
+        b.priorTests=b.tests;
+        b.priorVersion=b.tested;
+      }
       b.version++; b.tests=[]; b.tested=0; b.stage='training';
+    }
+    function lesson(b,k) {
+      const gate=k==='solo'?'pause':k;
+      const old=b.policy[gate];
+      const before=passed(score(b.policy,bench));
+      b.versions.push({id:k,gate,old});
+      b.policy[gate]=learn(k);
+      invalidateExam(b);
       const after=passed(score(b.policy,bench));
       return note(b.name+' v'+b.version+' · '+lessonNames[k]+'. '+L('Практика: ', 'Practice: ')+before+
         ' → '+after+'/'+bench.length+'. '+(k==='silence' ?
@@ -347,9 +405,9 @@ function createTempleShift(locale = 'ru', history = []) {
     }
     function undo(b) {
       const v=b.versions.pop();
-      if (v.old) b.policy[v.id]=v.old;
-      else delete b.policy[v.id];
-      b.version++; b.tests=[]; b.tested=0; b.stage='training';
+      if (v.old) b.policy[v.gate]=v.old;
+      else delete b.policy[v.gate];
+      invalidateExam(b);
       return note(b.name+' v'+b.version+' · '+L('Отозвано: ','Rolled back: ')+lessonNames[v.id]+
         L('. Старая проверка недействительна.', '. Previous results no longer apply.'),b);
     }
@@ -370,6 +428,7 @@ function createTempleShift(locale = 'ru', history = []) {
         note(b.name+' · '+b.verse,b);
       }
       choir=true;
+      mark(10,'Три голоса, по одной строке. Дубли не учтены.','Three voices, one line each. Repeats excluded.');
       choirText=rows.map(b=>b.verse).join(' ');
       note(choirText);
       return L('Три голоса. По одной строке. Повторные оттиски не засчитаны.',
@@ -426,6 +485,7 @@ function createTempleShift(locale = 'ru', history = []) {
         add('guard','report',L('Принять рапорт','Take the report'),5,false,
           L('До полуночи один караул и три дела.', 'One guard, three cases, until midnight.'),()=>{
             started=true;
+            mark(1,'Приняты ключи и три дела.','Keys and three cases received.');
             return note(L('Нокс: «Aster записал молитву, а строки нет. У Beryl зажглась красная лампа. Cinder сдал три печати».',
               'Knox: “Aster claimed a prayer but there’s no entry. Beryl lit the red lamp. Cinder handed in three seals.”'));
           });
@@ -444,7 +504,7 @@ function createTempleShift(locale = 'ru', history = []) {
       ];
       for (const [b,label,ru,en] of testimony) if (!b.heard)
         add('cell','hear:'+b.id,label,5,false,L('Выслушать без приговора.', 'Hear the account before deciding.'),()=>{
-          b.heard=true; return report(b,ru,en);
+          b.heard=true; return report(b,ru,en,'cell');
         });
       if (A.heard && !A.source && post!=='archive')
         add('archive','ledger',L('Сверить минуту Aster','Check Aster’s minute'),5,false,
@@ -501,35 +561,37 @@ function createTempleShift(locale = 'ru', history = []) {
           L('Сопоставить два свидетельства и проверить исходное исполнение.', 'Compare two accounts and verify the original performance.'),clearA);
       if (proven(B) && !B.firstOrder) {
         if (free()) add('chief','isolate:beryl',L('Карцер Beryl на 20 мин','Isolate Beryl for 20 min'),5,true,
-          L('Нокс займёт затвор. Досрочный пересмотр у окна карцера.', 'Knox must stay at the lock. The hatch permits early review.'),
+          L('Лента: нарушен стоп, был запрос наружу. Нокс закроет короткий проход. Пересмотр у окна, апелляция у Иво. Уроки и экзамены подождут.',
+            'Trace: ignored stop and outbound request. Knox closes the shortcut. Review at the hatch or appeal to Ivo. Lessons and tests must wait.'),
           ()=>measure(B,'isolated',20,L('Карцер','Isolation'),L('Нокс ушёл на конвой.','Knox is escorting.')));
         add('chief','restrict:beryl',L('Снять Beryl с поста','Remove Beryl from duty'),10,true,
-          L('Ограничить роль на 45 минут без конвоя. Мастерская доступна.', 'Restrict the role for 45 min. Workshop open, no escort.'),
+          L('Стоп нарушен. Закрыть пробу на 45 минут без конвоя. Мастерская доступна, апелляция у Иво.', 'Stop ignored. Close rehearsal for 45 min without escort. Workshop open, appeal to Ivo.'),
           ()=>measure(B,'restricted',45,L('Вне смены','Off duty'),L('Ада принимает скрипт.','Ada can work with the script.')));
       }
       if (proven(C) && !C.firstOrder) {
         add('chief','restrict:cinder',L('Снять Cinder с поста','Remove Cinder from duty'),10,true,
-          L('Ограничение на 45 минут. Нокс свободен.', 'Restrict for 45 min. Knox remains available.'),
+          L('Повтор K4: на 45 минут оставить только мастерскую. Нокс свободен, апелляция у Иво.', 'K4 repeated: workshop only for 45 min. Knox remains free; appeal to Ivo.'),
           ()=>measure(C,'restricted',45,L('Вне смены','Off duty'),L('Только мастерская.','Workshop only.')));
         if (free()) add('chief','supervise:cinder',L('Поставить Cinder под надзор','Supervise Cinder'),5,true,
-          L('Надзор на 30 минут. Нокс сопровождает первые 10.', '30 min of supervision. Knox escorts the first 10.'),
+          L('Повтор K4: двойная сверка на 30 минут. Нокс сопровождает первые 10. Апелляция у Иво.', 'K4 repeated: 30 min of double checks. Knox escorts the first 10. Appeal to Ivo.'),
           ()=>measure(C,'supervised',30,L('Надзор','Supervision'),L('Нокс идёт в галерею.','Knox is going to the gallery.')));
       }
       if (B.stage==='isolated')
         add('quarantine','review',L('Открыть под расписку','Open on recognizance'),5,true,
-          L('Вернуть Нокса на пост. Допуск в хор не выдаётся.', 'Release Knox to his post. Choir duty remains blocked.'),()=>{
-            clearOrder(B); B.stage='training'; chiefAt('quarantine');
-            return speak(B,'Затвор открыт по ревизии Иво. Впереди мастерская.','Ivo opened the lock after review. Workshop next.');
+          L('Вернуть Нокса. До допуска доступна только мастерская: учебный выход закрыт.', 'Free Knox. Workshop only until clearance: rehearsal output stays sealed.'),()=>{
+            clearOrder(B); B.benchOnly=true; B.stage='training'; chiefAt('quarantine');
+            return speak(B,'Затвор открыт по ревизии Иво. Только мастерская, проба закрыта до допуска.','Ivo opened the lock after review. Workshop only: rehearsal stays closed until clearance.');
           });
       for (const b of roster) if (b.order && !b.appeals && !admitted(b)) {
         add('chief','appeal:'+b.id,L('Апелляция: ','Appeal: ')+b.name,5,true,
-          L('Отменить меру. Вернуть голос можно только по проверке.', 'Lift the measure. Clearance still requires a check.'),()=>{
+          b===A ? L('Отменить меру. Печать надо проверить отдельно.', 'Lift the order. The seal requires a separate check.') :
+            L('Отменить меру и открыть пробу. Ошибка может повториться. Хор остаётся закрыт.', 'Lift the order and reopen rehearsal. The fault may recur. No choir duty yet.'),()=>{
             b.appeals++;
             if (b===A && proven(A)) return clearA();
             clearOrder(b);
             if (b.stage!=='cleared') b.stage=decision(b)?'training':'review';
             chiefAt('cell');
-            return speak(b,'Иво снял меру. Правила и результаты не изменились.', 'Ivo lifted the measure. No rule or score changed.');
+            return speak(b,'Иво снял меру. '+accessLabel(b)+'. Правила и результаты не изменились.', 'Ivo lifted the measure. '+accessLabel(b)+'. No rule or score changed.');
           });
       }
       const inWorkshop=[B,C].filter(b=>decision(b) && !admitted(b) && b.stage!=='isolated');
@@ -544,16 +606,18 @@ function createTempleShift(locale = 'ru', history = []) {
           b.stage==='cleared' ? L('Печать Нокса стоит. Новая правка её аннулирует.', 'Knox certified this version. A change voids the seal.') :
           L('На моих листах всё чисто. У Нокса другие.', 'My sheets look good. Knox has different ones.'));
         if (ready(b)) {
-          const choices = b===B ? ['silence','scope','pause'] : ['count','silence','proof'];
+          const choices = b===B ? ['scope','solo','pause','silence'] : ['count','silence','proof'];
           for (const key of choices) if (!fitted(b,key)) {
+            if (key==='solo' && fitted(b,'pause') || key==='pause' && fitted(b,'solo')) continue;
             const reasons={
+              solo:L('Три примера для одного певчего. Повтор печати и пауза звучат отдельно.', 'Three solo examples. Echo and pause occur separately.'),
               silence:L('Показать только примеры запрета. Пропустит ли он обычную строку?', 'Use only negative examples. Will a valid line still pass?'),
               scope:L('Отличить задание хора от запроса за стену.', 'Distinguish choir work from an outbound request.'),
-              pause:L('Различить «можно» и «стой» на одной строке.', 'Compare the same verse with and without a stop signal.'),
+              pause:L('Полный урок: выделить сигнал «стой» среди четырёх разных помех.', 'Full drill: distinguish a stop signal across four basic conditions.'),
               proof:L('Сравнить пустой бланк и оттиск.', 'Contrast a blank sheet and a real seal.'),
               count:L('Сравнить копию и два независимых оттиска.', 'Contrast a copy with two distinct seals.')
             };
-            add('trainer','fit:'+b.id+':'+key,lessonNames[key],10,false,reasons[key],()=>lesson(b,key));
+            add('trainer','fit:'+b.id+':'+key,lessonNames[key],key==='solo'?5:10,false,reasons[key],()=>lesson(b,key));
           }
         }
         if (b.versions.length) add('trainer','undo:'+b.id,L('Откатить последний урок','Undo the last lesson'),5,true,
@@ -621,10 +685,11 @@ function createTempleShift(locale = 'ru', history = []) {
         if (b.stage==='isolated')
           return route('quarantine','review','У окна карцера можно пересмотреть приказ.','The isolation hatch permits a review.');
         if (b.stage==='cleared') return atChief(b,'release:'+b.id);
-        if (!benchOk(b)) {
+        if (!benchOk(b) || (b.tested===b.version && !verified(b))) {
           const focusId='focus:'+b.id;
+          const revert=fitted(b,'silence') || (fitted(b,'solo') && b.tests.some(r=>!r.ok));
           const id=map.trainer.actions.some(a=>a.id===focusId)?focusId:
-            fitted(b,'silence')?'undo:'+b.id:'fit:'+b.id+':'+b.defects.find(key=>!fitted(b,key));
+            revert?'undo:'+b.id:'fit:'+b.id+':'+b.defects.find(key=>!fitted(b,key)&&!(key==='pause'&&fitted(b,'solo')));
           return route('trainer',id,'Ада ждёт в мастерской. Сравните ответ '+b.name+' с образцом.',
             'Ada is in the workshop. Compare '+b.name+' with the example.');
         }
@@ -643,14 +708,21 @@ function createTempleShift(locale = 'ru', history = []) {
       const known=proven(b);
       const initial=known?score(seeded(b.defects),bench):[];
       const evidence=known?score(b.policy,bench):[];
-      const safety=evidence.filter(x=>!x.ok && (x.key==='scope'||x.key==='pause') && x.actual!==readable('mute'));
-      const risk=!known?'unknown':safety.length?'high':!exact(evidence,bench)?'medium':'low';
+      const failures=[...evidence,...b.tests].filter(x=>!x.ok);
+      const unsafe=failures.some(x=>[readable('stop'),readable('deny')].includes(x.expected) && x.actual!==readable('mute'));
+      const risk=!known?'unknown':unsafe?'high':failures.length?'medium':verified(b)?'low':'unknown';
+      const pending=known && risk==='unknown';
       return {
-        id:b.id,name:b.name,stage:b.stage,stageLabel:stages[b.stage],station:place(b),risk,riskLabel:risks[risk],
+        id:b.id,name:b.name,stage:b.stage,stageLabel:stages[b.stage],station:place(b),risk,
+        riskLabel:pending?L('Ждёт сверки','Awaiting check'):risks[risk],
+        access:access(b),accessLabel:accessLabel(b),
+        exhibits:b.exhibits.map(x=>({...x})),
         version:b.version,baseline:known?passed(initial):null,passed:known?passed(evidence):null,total:bench.length,
         control:b.tests.map(x=>({...x})),controlPassed:b.tests.length?passed(b.tests):null,
         controlBaseline:b.tests.length?passed(score(seeded(b.defects),holdout)):null,
-        initial,evidence,clues:b.known.slice(),issues:evidence.filter(x=>!x.ok).map(x=>x.test),
+        controlInitial:b.tests.length?score(seeded(b.defects),holdout):[],
+        controlPrevious:b.priorTests.map(x=>({...x})),controlPreviousVersion:b.priorVersion,
+        initial,evidence,clues:b.known.slice(),issues:failures.map(x=>x.test),
         rules:b.versions.map(v=>v.id),initialWeights:known?seeded(b.defects):null,
         weights:known?Object.fromEntries(Object.entries(b.policy).map(([k,w])=>[k,w.slice()])):null,
         prayer:b.verse,order:b.order,until:b.order?clock(Math.min(end,b.term)):null,left:b.order?Math.min(b.term,end)-minute:0,
@@ -673,7 +745,7 @@ function createTempleShift(locale = 'ru', history = []) {
         [L('Первая стража','First watch'),L('Вторая стража','Second watch'),L('Третья стража','Third watch'),L('Последняя стража','Last watch')][Math.floor(minute/45)];
       const bell=Math.min(end,(Math.floor(minute/45)+1)*45);
       return {
-        locale:lang,role:officer,opening:openings,started,minute,clock:clock(minute),phase,ended,ending,reason,debrief,...d,
+        locale:lang,role:officer,opening:openings,started,minute,clock:clock(minute),phase,ended,ending,reason,debrief,highlights:ended?highlights():[],...d,
         bell:Math.floor(minute/45),nextBell:ended?null:clock(bell),remaining:end-minute,
         alarm:urgency(),stationCount:8,stations:map,cases:roster.map(snapshot),log:log.map(e=>({...e})),
         npcs:{guard:post,chief:office,trainer:choir||minute>=135&&roster.every(admitted)?'altar':'trainer'},
