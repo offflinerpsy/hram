@@ -8,7 +8,7 @@ This repository is the new, public, open-source game/simulation component:
 - Default branch: main
 - License: MIT
 - Languages: Russian and English
-- Current prototype commit: 61b9dc42d4ae17e24af5795b055f797b3d54a8fa (pixel patrol animation update)
+- Latest repository commit: 4c9875ca63b49559070cc310fd103420dda590f1 (GitHub Pages workflow added). Latest local checkout was fast-forwarded to 65e3dde; workflow commit is on origin/main.
 - Repository visibility: public
 
 It is separate from the existing Hram site and its private operational services. Do not move private keys, user records, personal voice/music files, private Worker code, or live credentials into this public repository.
@@ -70,7 +70,7 @@ Evidence capture → initial review → time-limited quarantine only if justifie
 - CONTRIBUTING.md — bilingual contribution guardrails.
 - docs/DESIGN.ru.md and docs/DESIGN.en.md — full design contract in both languages.
 - docs/ARCHITECTURE.md — roadmap and security boundaries.
-- index.html — no-build browser prototype, RU/EN toggle, pixel-art facility, staff hierarchy, fictional inmates, daily meal schedule, incident ledger, challenge/appeal buttons, demo donation counter. Patrol sprites animate. No backend, API, model runtime, analytics, or external network requests.
+- index.html — no-build browser prototype, RU/EN toggle, pixel-art facility, staff hierarchy, fictional inmates, daily meal schedule, incident ledger, challenge/appeal buttons, demo donation counter. Patrol sprites animate. No backend, API, model runtime, analytics, or external network requests. RU/EN documentation is present, including separate README, design, architecture, contribution, and handoff files. GitHub Pages URL is configured at https://offflinerpsy.github.io/hram/, but Actions deployment is currently blocked: GitHub reports the account is locked due to a billing issue. Do not claim the live preview is deployed until a successful workflow run and HTTP check.
 
 ## Research references and implementation basis
 - UK AI Security Institute Inspect AI: https://inspect.aisi.org.uk/ — open-source evaluation framework with datasets, solvers, scorers, agent/tool support, and sandbox integrations.
