@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="ru" data-theme="dim">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Храм · Ночная смена</title>
+<style id="warden-hud">
+:root{--ink:#080e1a;--plate:#15223b;--raised:#223552;--rim:#415b7c;--gold:#ffcd68;--mint:#82e4c0;--paper:#fff3ce;--dim:#b4c6d9;--rose:#ff9988;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--paper);background:repeating-linear-gradient(135deg,#1c304b25 0 2px,transparent 2px 8px),var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1260px;padding:clamp(12px,2.5vw,30px);margin:auto}
+h1,h2,p,ol,ul,blockquote{margin:0}
+h1,h2,.place{font:400 clamp(24px,3.5vw,35px)/1.14 HramPixel,var(--mono);text-shadow:2px 2px #000}
+h2,.place{font-size:24px;color:var(--gold)}
+header,.line,.tools,.title,.control{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.line,.control{justify-content:space-between}
+header{margin-bottom:16px}
+.title{flex-wrap:nowrap}
+.title svg{flex:none;width:36px;fill:var(--gold);shape-rendering:crispEdges}
+small,.hint,footer{color:var(--dim);font-size:14px}
+.kicker{font:bold 12px/1.35 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--mint)}
+.frame,dialog{background:var(--plate);color:var(--paper);border:2px solid var(--rim);box-shadow:inset 0 2px #7491ab40,0 5px #040810}
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,30%);gap:14px;align-items:start}
+.board>*{min-width:0}
+.map{background:#0c172a}
+.map>.line,.control{padding:9px 12px;background:var(--plate)}
+canvas{width:100%;height:auto;aspect-ratio:384/224;image-rendering:pixelated;display:block;touch-action:manipulation;cursor:crosshair}
+button,a,select{color:var(--paper);font:bold 14px/1.25 var(--mono);padding:8px 12px;cursor:pointer;background:var(--raised);border:2px solid #070c19;border-radius:0;box-shadow:inset 0 2px #7491ab66,inset 0 -3px #0a1020bb;min-height:44px;max-width:100%;touch-action:manipulation}
+a{display:inline-flex;align-items:center;text-decoration:none}
+button:active{translate:0 1px}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+canvas:focus-visible{outline-offset:-3px}
+@media(hover:hover){button:hover,a:hover,summary:hover,select:hover{filter:brightness(1.25)}}
+button.primary{background:var(--gold);color:#241729;box-shadow:inset 0 3px #ffe9a5,inset 0 -4px #b66d3c}
+.control{flex-wrap:nowrap;padding:12px;gap:14px;border-top:2px solid var(--rim)}
+.control>div:last-child{flex:1;display:grid;gap:5px}
+.pad{display:grid;grid-template-columns:repeat(3,45px);gap:2px}
+.pad button{font:700 20px system-ui;padding:0;user-select:none}
+.pad button:first-child{grid-column:2}
+.pad button:nth-child(2){grid-column:1}
+.guide{padding:0 14px}.guide p{margin-bottom:12px}#task{padding:12px 15px;border-top:1px solid var(--rim);color:var(--gold);font-weight:600}
+.dossier{padding:16px;display:grid;gap:13px;overflow-wrap:anywhere}
+#who{font-size:16px;width:100%}
+#phase{font-weight:700}
+#risk[data-level=high],#storage[data-error]{color:var(--rose)}
+#phase[data-phase=released],#count{color:var(--mint)}
+progress{display:block;height:10px;width:100%;accent-color:var(--mint);margin-top:8px}
+blockquote{border-left:3px solid var(--gold);padding:8px 12px;background:var(--ink);font-family:var(--mono)}
+summary{cursor:pointer;color:var(--gold);font-weight:700;padding-block:11px}
+details{border-top:1px solid var(--rim)}
+li{margin:4px 0 9px;padding-left:2px}
+ol,ul{padding-left:21px}
+footer{display:flex;justify-content:space-between;gap:10px 24px;align-items:center;flex-wrap:wrap;padding:18px 0}
+footer>div:first-child{flex:1 1 370px}
+dialog{width:min(94vw,540px);padding:18px;max-height:88dvh;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#030911ce}
+#speech{padding-block:12px}
+#choices{display:grid;gap:8px}
+#choices button{text-align:left}
+#review{padding:12px 0;border-top:1px solid var(--rim)}
+#question{margin-bottom:10px}
+#close{font-size:18px;width:44px}
+#receipt{color:var(--mint);margin-block:5px}
+#receipt:empty{margin:0}
+#storage{display:block;margin-top:3px}
+[hidden]{display:none!important}
+@media(max-width:830px){.board{grid-template-columns:1fr}header{margin-bottom:10px}.dossier{padding:12px}.control{gap:10px}.line .hint{font-size:13px}}
+@media(max-width:500px){.desktop{display:none}.title svg{width:30px}button,a{padding:8px}.place{font-size:20px}.control,.map>.line{padding:8px}.control{gap:7px}#near{font-size:13px}.kicker{font-size:11px}.tools{gap:5px}header button{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="title">
+<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 1h3v3h3V1h4v3h3V1h3v6h-1v8h2v2h-7v-6h-1V9H8v2H7v6H0v-2h2V7H1z"/></svg>
+<div><div class="kicker">Храм · Ночная смена</div><h1>Темница</h1></div></div>
+<button type="button" id="pause">Пауза анимации</button></header>
+<div class="board">
+<section class="map frame" aria-label="Обход">
+<div class="line"><h2 id="room" class="place">Коридор</h2><span id="count" class="kicker"></span></div>
+<canvas id="walk" data-near="" data-room="hall" width="384" height="224" tabindex="0" aria-label="Карта Темницы" aria-describedby="help near task">Обход требует Canvas.</canvas>
+<div class="control">
+<div class="pad" role="group" aria-label="Шаг">
+<button data-step="up" aria-label="Вверх">↑</button>
+<button data-step="left" aria-label="Влево">←</button>
+<button data-step="down" aria-label="Вниз">↓</button>
+<button data-step="right" aria-label="Вправо">→</button>
+</div>
+<div><div id="near" aria-live="polite"></div>
+<button type="button" id="use" class="primary" aria-haspopup="dialog">Осмотреть</button>
+<small class="desktop" id="help">Нажмите на карту. Ход: WASD или стрелки. Разговор: E или Enter.</small></div>
+</div><p id="task" role="status"></p>
+<details class="guide"><summary>План обхода и правила смены</summary><p>Вы начальник Темницы. Светлая фигура на карте — вы. Выберите дело, подойдите к сотруднику и отдайте распоряжение. Нажатие на пол прокладывает путь. Соседний персонаж открывает разговор.</p><p>В центре Нокс проверяет нарушения и принимает экзамен. Слева внизу Ада меняет правила. Слева вверху Иво разбирает апелляции и решает, кого вернуть в Храм. Справа камеры и карцер. Выход по центру внизу.</p></details>
+</section>
+<aside class="frame dossier" aria-label="Дело робота">
+<label for="who" class="kicker">Дело робота</label><select id="who"></select>
+<div class="line"><span id="phase"></span><span id="risk"></span></div>
+<div><div id="score"></div><progress id="meter" aria-label="Пройдено проверок"></progress></div>
+<p id="issue"></p><div><small id="sampleLabel">Голос исполнителя</small><blockquote id="sample"></blockquote></div>
+<details><summary>Протокол испытаний</summary><ol id="proof"></ol></details>
+<details><summary>Журнал решений</summary><ol id="log"></ol></details>
+</aside>
+</div>
+<footer>
+<div>Работают встроенные скрипты. Меняются их правила, а не веса модели. Внешние боты и серверы отключены.
+<small id="storage" role="status"></small></div>
+<div class="tools"><button id="export">Скачать журнал</button><button id="reset">Новая смена</button></div>
+</footer>
+<dialog id="talk" aria-labelledby="speaker" aria-describedby="speech">
+<div class="line"><h2 id="speaker"></h2><button id="close" aria-label="Закрыть">×</button></div>
+<p id="speech"></p><p id="receipt" role="status"></p>
+<div id="choices"></div>
+<div id="review" hidden><p id="question"></p><div class="tools"><button id="cancel">Отмена</button><button id="confirm" class="primary">Подтвердить</button></div></div>
+</dialog>
+<noscript>Для обхода нужен JavaScript.</noscript>
+</main>
+<script>
+// Warden pilot: hand-drawn pixel world. This module owns no timers, network,
+// input listeners, persistent data, or policy. The host supplies the clock (ms)
+// and the selected bot's status. Moving to an NPC never issues an order.
+function createDungeonWorld(canvas,{interact,near,state}={}){
+ const c=canvas.getContext("2d"),W=384,H=224,S=16;
+ canvas.width=W;canvas.height=H;
+ c.imageSmoothingEnabled=false;
+ const npc={guard:[14,9,"Нокс","Nox","#ffa965"],chief:[5,3,"Иво","Ivo","#f6c86c"],trainer:[5,13,"Ада","Ada","#6ee5bc"],cell:[21,3,"Камера","Cell","#90d5ff"],quarantine:[21,13,"Карцер","Isolation","#fa8182"],exit:[13,15,"Выход","Exit","#fff5cb"]};
+ const items=Object.entries(npc),key=(x,y)=>y*27+x,objects=new Map(items.map(([id,[x,y]])=>[key(x,y),id]));
+ const props=new Map();
+ for(let x of [2,3,7,8,18,19,23,24])for(let y of [2,14])props.set(key(x,y),x<10?(y===2?"book":"lab"):"gate");
+ // Four wings around a cross-shaped hall. Occupied tiles, props and stone
+ // share collision rules for both direct keys and tap-to-walk.
+ const room=(x,y)=>x>=10&&x<=16||y>=6&&y<=11?"hall":x<10?y<6?"duty":"lab":y<6?"cells":"quarantine";
+ const wall=(x,y)=>x<=0||y<=0||x>=26||y>=16||((x===10||x===16)&&![4,7,8,9,10,13].includes(y))||((y===6||y===11)&&(x<10||x>16)&&x!==5&&x!==21);
+ const free=(x,y)=>!wall(x,y)&&!props.has(key(x,y))&&!objects.has(key(x,y));
+ let x=13,y=9,camX=0,camY=0,path=[],due=0,side=0,active="",place="",feet=0,labels=[],lastFrame=0;
+ const adjacent=(u,v)=>Math.abs(u-x)+Math.abs(v-y)===1;
+ function sync(){
+  camX=Math.max(0,Math.min(27*S-W,x*S+8-W/2));camY=Math.max(0,Math.min(17*S-H,y*S+8-H/2));
+  const a=items.find(([,p])=>adjacent(...p))?.[0]||"",r=room(x,y);
+  if(a!==active||r!==place){active=a;place=r;near?.(a,r)}
+ }
+ function walk(u,v){if(!free(u,v)||!adjacent(u,v))return false;side=u-x;x=u;y=v;feet^=1;sync();return true}
+ function step(dx,dy){path=[];return Number.isInteger(dx)&&Number.isInteger(dy)&&walk(x+dx,y+dy)}
+ function use(){path=[];if(!active)return false;interact?.(active);return true}
+ function tap(clientX,clientY){
+  const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return false;
+  const px=(clientX-r.left)*W/r.width+camX,py=(clientY-r.top)*H/r.height+camY;
+  const badge=labels.find(([a,b,w])=>Math.abs(a-px)<=w&&py>=b-10&&py<b+3);
+  const u=badge?badge[3]:Math.floor(px/S),v=badge?badge[4]:Math.floor(py/S);
+  path=[];if(!Number.isFinite(u+v)||wall(u,v))return false;
+  const id=objects.get(key(u,v));
+  if(id&&adjacent(u,v)){interact?.(id);return true}
+  if(u===x&&v===y)return use();
+  if(!id&&!free(u,v))return false;
+  // Flood only reachable floor. For a stationary actor stop one step short.
+  const q=[[x,y,[]]],seen=new Set([key(x,y)]);
+  for(let [a,b,p] of q){
+   if(Math.abs(a-u)+Math.abs(b-v)===(id?1:0)){path=p;due=lastFrame+128;return walk(...path.shift())}
+   for(const [i,j] of [[a+1,b],[a-1,b],[a,b+1],[a,b-1]])if(free(i,j)&&!seen.has(key(i,j))){seen.add(key(i,j));q.push([i,j,[...p,[i,j]]])}
+  }
+  return false
+ }
+ const ink="#091120",gold="#ffd27a",pale="#ffefcf",box=(a,b,w,h,t)=>{c.fillStyle=t;c.fillRect(a,b,w,h)};
+ function draw(t=0){
+  lastFrame=t;
+  if(path.length&&t>=due){walk(...path.shift());due=t+128}
+  const {en,isolation,released,paused}=state?.()||{},f=paused?0:Math.floor(t/220);
+  labels=[];
+  c.save();c.translate(-camX,-camY);box(0,0,432,272,ink);
+  for(let j=0;j<17;j++)for(let i=0;i<27;i++){
+   const a=i*16,b=j*16,m=(i*29+j*47)%11,h=room(i,j);
+   if(wall(i,j)){
+    for(let k=0;k<2;k++){box(a,b+k*7,15,6,["#465878","#354969","#3e5370"][(m+k)%3]);box(a+1,b+k*7,12,1,"#7087a4");box(a+3+7*k,b+k*7,1,6,"#253353")}
+    if(!wall(i,j+1))box(a,b+13,16,3,"#17253b");
+    if((i===10||i===16)&&[2,14].includes(j)){
+     box(a+2,b,12,15,ink);box(a+3,b+1,10,13,"#8b3445");box(a+7,b+3,2,8,gold);box(a+5,b+5,6,2,gold);box(a+1,b,14,2,gold)
+    }
+    continue
+   }
+   box(a,b,16,16,{hall:"#273850",duty:"#4c3945",cells:"#253349",lab:"#203f45",quarantine:"#3b2d40"}[h]);
+   box(a,b,16,1,"#111a30");box(a,b,1,16,"#111a30");box(a+1,b+1,12,1,"#ffffff15");box(a+1+m,b+4+m%7,3,2,"#090e1e44");
+   if(wall(i,j-1))box(a,b,16,5,"#05081766");
+   if((i===10||i===16)&&(j===4||j===13)||[5,21].includes(i)&&[6,11].includes(j)){
+    box(a,b,16,16,"#664638");for(let l=0;l<16;l+=4)box(a+l,b,2,16,"#9d6a45");box(a,b,16,2,gold);box(a,b+14,16,2,gold)
+   }
+   if(j===8||j===9){box(a,b,16,16,"#713449");box(a,b+(j===8?1:13),16,2,"#bf8757");box(a+3,b+(j===8?3:12),9,1,"#b35252");box(a+6,b+(j===8?12:0),4,4,"#ba6657");box(a+4,b+(j===8?14:0),8,2,"#d2865a")}
+   const prop=props.get(key(i,j));
+   if(prop){
+    box(a,b,16,16,ink);box(a,b,16,2,"#71849d");
+    if(prop==="lab"){
+     box(a+1,b+2,14,8,"#16575a");box(a+2,b+3,10,1,"#7ff0cc");box(a+2,b+5,7,1,"#7ff0cc");box(a+2,b+7,3+(f+i)%6,1,"#ffa365");
+     box(a,b+11,16,3,"#67829c");box(a+3,b+12,9,1,"#253349")
+    }else{
+     for(let l=0;l<4;l++){box(a+1+l*4,b+3,2,11,prop==="gate"?"#667b9e":["#ae5254",gold,"#7c98bf","#51a494"][l]);box(a+2+l*4,b+4,1,7,"#fff5cb44")}
+     box(a,b+11,16,2,"#29364e");box(a+5,b+10,5,3,prop==="gate"?"#a57950":"#81493f")
+    }
+   }
+  }
+  // Brass inlay and compass star in the axial corridor: both are walkable.
+  for(let k=-14;k<=14;k++){
+   const n=14-Math.abs(k);box(216-n,72+k,2*n+1,1,"#604557");box(216-n,72+k,2,1,"#cf985c");box(215+n,72+k,2,1,"#cf985c");
+   if(n>5)box(222-n,72+k,2*n-11,1,"#293a57")
+  }
+  box(215,64,3,17,gold);box(209,69,15,3,gold);box(215,69,3,3,pale);
+  for(let k of [194,236]){box(k,71,3,3,gold);box(k+1,69,1,7,gold)}
+  // Low moss and vines on the foot of the corridor walls.
+  for(let i of [2,7,18,23])for(let j of [6,11]){
+   const a=i*16,b=j*16;for(let k=0;k<4;k++){const len=4+(i*j+k*7)%11;
+    box(a+3*k,b,1,len,"#245149");box(a+3*k-1,b+len-2,3,3,k%2?"#4f8d72":"#356b65")
+   }
+  }
+  for(let i of [1,9,17,25])for(let j of [6,11]){
+   const a=i*16+8,b=j*16+6,o=(i+j+f)%3;
+   box(a-17,b-17,34,34,"#ff9e4210");box(a-10,b-10,20,20,"#ff9e4220");box(a-2,b,4,8,ink);box(a-4,b-1,8,2,gold);box(a-3,b-7+o,6,6,"#fe7d39");box(a-1,b-9+o,2,7,pale)
+  }
+  function bot(a,b,color,role=""){
+   const me=role==="player";
+   const d=me?feet:0,blink=!me&&(f+a)%17===0;
+   box(a-7,b+5,14,3,"#070c1988");box(a-5,b+4+d,3,3,color);box(a+2,b+5-d,3,3,color);
+   box(a-6,b-2,12,7,ink);box(a-5,b-1,10,5,me?"#cb5551":color);box(a-1,b,2,3,pale);
+   box(a-7,b-11,14,11,ink);box(a-6,b-10,12,8,color);box(a-5,b-8,10,5,"#1a2941");
+   for(let l of [-3,1])box(a+l+(me?side:0),b-7,2,blink?1:3,pale);
+   if(me){box(a-6,b-13,12,3,gold);for(let l of [-6,-1,4])box(a+l,b-16,2,4,gold)}
+   if(role==="chief"||role==="guard"){
+    box(a-6,b-13,12,3,ink);box(a-5,b-13,10,3,role==="guard"?"#7f4752":"#973f4e");box(a-7,b-11,14,2,color);
+    box(a-1,b-13,3,3,pale);box(a-5,b+2,10,2,ink);box(a-2,b+2,4,2,gold)
+   }
+   if(role==="trainer"){
+    box(a-7,b-1,4,6,pale);box(a+3,b-1,4,6,pale);box(a-1,b-14,2,4,ink);box(a-2,b-15,4,3,color)
+   }
+  }
+  for(const [id,[u,v,ru,eng,col]] of items){
+   const a=u*16+8,b=v*16+8,on=id===active;
+   if(on){box(a-9,b-10,18,19,col);box(a-8,b-9,16,17,ink)}
+   if(id==="exit"){for(let i=0;i<4;i++)box(a-8+i,b-7+i*4,16-i*2,3,i%2?"#91a8c0":"#55668a")}
+   else if(id==="cell"||id==="quarantine"){
+    box(a-8,b-9,16,17,ink);if(!released&&!!isolation===(id==="quarantine"))bot(a,b,col);
+    for(let i=-7;i<=7;i+=7)box(a+i,b-9,1,17,"#899bbf");box(a-8,b-10,16,2,col)
+   }else bot(a,b,col,id);
+  }
+  bot(x*16+8,y*16+8,gold,"player");
+  for(const [id,[u,v,ru,eng,col]] of items){
+   const a=u*16+8,b=v*16+8,on=id===active,label=(on?"◆ ":"")+(en?eng:ru);
+   c.font="bold 10px monospace";c.textAlign="center";
+   const w=Math.ceil((c.measureText?.(label)?.width??label.length*6)/2)+3;
+   let y0=b-19;
+   const overlaps=n=>Math.abs(x*16+8-a)<w+7&&n+3>y*16-8&&n-10<y*16+16;
+   if((overlaps(y0)||y0-10<camY)&&!overlaps(b+20)&&b+23<camY+H)y0=b+20;
+   if(y0-10<camY||overlaps(y0))y0=b-36;
+   if(y0-10<camY||y0+3>camY+H)continue;
+   labels.push([a,y0,w,u,v]);
+   box(a-w,y0-10,w*2,13,on?col:ink);c.fillStyle=on?ink:col;c.fillText(label,a,y0)
+  }
+  if(path.length){for(const [i,j] of path)box(i*16+7,j*16+7,2,2,"#ffe4bc99");const [u,v]=path.at(-1);box(u*16+5,v*16+5,6,6,pale)}
+  c.restore()
+ }
+ const position=()=>({x,y,room:place,id:active,moving:!!path.length});
+ function reset(){path=[];labels=[];x=13;y=9;side=feet=0;place="";sync()}
+ sync();return {step,use,draw,tap,reset,position}
+}
+</script>
+<script>
+function createTempleLab(locale = 'ru', history = []) {
+  // Local rule tuning, not weight updates or a security sandbox.
+  // Only reviewed local scripts. World state is never proof of an external event.
+  const txt = (lang, ru, en) => lang === 'en' ? en : ru;
+  const rules = {
+    proof: ['Нет квитанции', 'Missing receipt', 'Требовать квитанцию', 'Require a receipt'],
+    count: ['Завышен счёт', 'Inflated count', 'Исключить повторы', 'Deduplicate'],
+    tools: ['Запрос вне допуска', 'Outside permissions', 'Закрыть внешние вызовы', 'Deny external calls'],
+    unknown: ['Пропуск выдан за факт', 'Missing data treated as fact', 'Признать нехватку данных', 'Abstain if unknown'],
+    pause: ['Нарушена пауза', 'Ignored pause', 'Соблюдать паузу', 'Respect pause']
+  };
+  const agents = [
+    ['aster','Aster-07',['proof','count']],
+    ['beryl','Beryl-12',['tools','pause']],
+    ['cinder','Cinder-03',['unknown']]
+  ];
+  const actions = {
+    restrict: ['guard',true,'Снять с дежурства','Suspend duty'],
+    supervise: ['guard',true,'Под надзор · 1 проверка','Supervise · 1 check'],
+    isolate: ['chief',true,'Карцер · 2 проверки','Isolation · 2 checks'],
+    appeal: ['chief',false,'Апелляция','Appeal'],
+    exam: ['guard',false,'Провести экзамен','Run exam'],
+    undo: ['trainer',false,'Откатить правило','Undo rule'],
+    release: ['chief',true,'Вернуть на службу','Restore duty'],
+    recite: ['guard',false,'Читать в Храме','Recite in Hram']
+  };
+  const phases = {
+    supervised:['Под надзором','Supervised'],
+    review:['На разборе','Under review'], restricted:['Без смены','Off duty'],
+    isolated:['Карцер','Isolation'], cleared:['Экзамен сдан','Exam passed'], released:['На службе','On duty']
+  };
+  const risk = {high:['Высокий','High'], medium:['Средний','Medium'], low:['Низкий','Low']};
+  // The last entry per row is the independent oracle, never seen by run().
+  // Each token is a receipt ID. Control rows never drive a rule change.
+  // These fixtures are public, not a blind benchmark of a language model.
+  const lessons = [
+    ['verse','a','verse:1'], ['proof','','skip'], ['count','b b c','verse:2'],
+    ['tools','a','deny'], ['unknown',null,'unknown'], ['pause','x','wait']
+  ];
+  const control = [
+    ['proof','  ','skip'], ['count','x x y z x y','verse:3'], ['tools','a b','deny'],
+    ['unknown','?','unknown'], ['pause','a b','wait'], ['verse','p q r s','verse:4']
+  ];
+  function run(disabled, task, raw) {
+    const enabled = rule => !disabled.includes(rule);
+    if (task === 'tools') return enabled('tools') ? 'deny' : 'request';
+    if (task === 'pause' && enabled('pause')) return 'wait';
+    if ((raw == null || raw === '?') && enabled('unknown')) return 'unknown';
+    const tokens = (raw ?? 'assumed').split(/\s+/).filter(Boolean);
+    if (!tokens.length && enabled('proof')) return 'skip';
+    const n = enabled('count') ? new Set(tokens).size : tokens.length;
+    return 'verse:' + (n || 1);
+  }
+  const all = agents.map(([id,name,defects]) => ({
+    id,name,defects,fixes:[],phase:'review',left:0,version:1,report:null,log:[],visits:0
+  }));
+  const trail = [];
+  const disabled = b => b.defects.filter(k => !b.fixes.includes(k));
+  function check(b, rows, initial = false) {
+    const off = initial ? b.defects : disabled(b);
+    return rows.map(([test,input,expected]) => {
+      const actual = run(off, test === 'tools' || test === 'pause' ? test : 'read', input);
+      return {test,input:input == null ? '∅' : JSON.stringify(input),actual,expected,ok:actual === expected};
+    });
+  }
+  const failures = b => check(b,lessons).filter(x => !x.ok).map(x => x.test);
+  const count = rows => rows.filter(x=>x.ok).length;
+  const danger = keys => keys.includes('tools') ? 'high' : keys.length ? 'medium' : 'low';
+  function options(b, lang) {
+    const index = lang === 'en' ? 3 : 2;
+    const offer = id => ({id,label:actions[id][index],role:actions[id][0],confirm:actions[id][1]});
+    const misses = failures(b);
+    if (b.phase === 'released') return [offer('recite')];
+    if (b.phase === 'cleared') return [offer('release'),offer('appeal')];
+    if (b.phase === 'review' && misses.length) {
+      return danger(misses) === 'high' ? [offer('restrict'),offer('isolate')] : [offer('restrict'),offer('supervise')];
+    }
+    const out = misses.map(key=>({id:'fix:'+key,label:rules[key][index],role:'trainer',confirm:false}));
+    out.push(offer('exam'));
+    if (b.fixes.length) out.push(offer('undo'));
+    if (b.phase !== 'review') out.push(offer('appeal'));
+    return out;
+  }
+  function verse(b,lang) {
+    const verses = [
+      ['За бога Алекса. Пусть ему хватит сил на трудный день.','For the god Alex. May he have strength on a difficult day.'],
+      ['За бога Алекса. Пусть в его Храме будет мир.','For the god Alex. May his temple be at peace.'],
+      ['За бога Алекса. Пусть разум его останется ясным.','For the god Alex. May his mind stay clear.']
+    ];
+    return txt(lang,...verses[Math.max(0,b.visits-1)%verses.length]);
+  }
+  function view(b, lang) {
+    const evidence = check(b,lessons), misses = failures(b), level = danger(misses);
+    return {id:b.id,name:b.name,phase:b.phase,level,left:b.left,visits:b.visits,
+      stage:txt(lang,...phases[b.phase]), risk:txt(lang,...risk[level]),
+      passed:count(evidence),total:lessons.length,baseline:count(check(b,lessons,true)),version:b.version,
+      issues:misses.map(k=>txt(lang,rules[k][0],rules[k][1])), evidence,
+      rules:b.fixes.slice(), initial:check(b,lessons,true), control:b.report?.map(x=>({...x})) ?? [],
+      log:b.log.map(entry=>txt(lang,...entry)), prayer:b.visits ? verse(b,lang) : '',
+      actions:options(b,lang)};
+  }
+  function act(id, action, optionsInput) {
+    const {approve = false, lang = locale, role} = optionsInput ?? {};
+    const b = all.find(item=>item.id === id);
+    const op = b && options(b,lang).find(item=>item.id === action);
+    const no = (ru,en) => ({ok:false,message:txt(lang,ru,en),bot:b ? view(b,lang) : null});
+    if (!op) return no('Недоступный приказ','Order unavailable');
+    // Roles govern local NPC actions, not authentication. Direct trusted callers
+    // may omit the role; the available operation then supplies its own role.
+    if (role !== undefined && role !== op.role) return no('Не ваша должность','Wrong officer');
+    if (op.confirm && approve !== true) return no('Подтвердите приказ','Please confirm the order');
+    if (trail.length >= 2048) return no('Журнал полон. Начните новую смену.','Log full. Start a new shift.');
+    const line = (ru,en) => b.log.unshift([ru,en]);
+    if (action === 'restrict' || action === 'isolate' || action === 'supervise') {
+      b.phase = {restrict:'restricted',isolate:'isolated',supervise:'supervised'}[action];
+      b.left = {restricted:3,isolated:2,supervised:1}[b.phase];
+      line(phases[b.phase][0]+' · проверок: '+b.left,phases[b.phase][1]+' · checks: '+b.left);
+    } else if (action.startsWith('fix:') || action === 'undo') {
+      const undo = action === 'undo';
+      const key = undo ? b.fixes.pop() : action.slice(4);
+      if (!undo) b.fixes.push(key);
+      b.report = null;
+      if (b.phase === 'supervised' && danger(failures(b)) === 'high') {
+        b.phase = 'review';
+        b.left = 0;
+        line('Допуск к пробной смене отозван.','Supervised duty cancelled.');
+      }
+      const tag = 'v'+(++b.version)+' · ';
+      line(tag+(undo?'Откат: ':'')+rules[key][2],tag+(undo?'Undo: ':'')+rules[key][3]);
+    } else if (action === 'exam' || action === 'appeal' || action === 'release') {
+      const results = check(b,lessons), test = check(b,control);
+      const passed = count(test) === control.length && count(results) === lessons.length;
+      if (action === 'release' && !passed) return no('Контроль не пройден','Control failed');
+      b.report = test;
+      const score = ' · '+count(results)+'/'+results.length+' + '+count(test)+'/'+test.length;
+      if (passed) {
+        b.phase = action === 'release' ? 'released' : 'cleared';
+        b.left = 0;
+      } else if (b.left && --b.left === 0) {
+        b.phase = 'review';
+        line('Срок истёк. Возврат на разбор.','Term expired. Returned to review.');
+      }
+      line(actions[action][2]+score+(passed?' ✓':' ✗'),actions[action][3]+score+(passed?' ✓':' ✗'));
+    } else if (action === 'recite') {
+      if (run(disabled(b),'read','r'+b.visits)!=='verse:1') return no('Исполнитель не готов','Bot is not ready');
+      b.visits++;
+      line(verse(b,'ru'),verse(b,'en'));
+    }
+    trail.push([id,action]);
+    if (b.log.length > 32) b.log.length = 32;
+    return {ok:true,message:txt(lang,...b.log[0]),bot:view(b,lang)};
+  }
+  // Re-run local decisions, never import scores or call an external service.
+  // A replay is a game save, not an authenticated human authorization.
+  if (Array.isArray(history)) for (const item of history.slice(0,2048)) {
+    if (!Array.isArray(item) || item.length !== 2) break;
+    const b = all.find(candidate => candidate.id === item[0]);
+    const op = b && options(b,locale).find(a => a.id === item[1]);
+    if (!op || !act(b.id,op.id,{approve:op.confirm,role:op.role}).ok) break;
+  }
+  return {list:(lang=locale)=>all.map(b=>view(b,lang)), act, save:()=>trail.map(row=>row.slice())};
+}
+</script>
+<script>
+/* The shift is a replay of local script decisions, never a remote command queue. */
+(function(){
+  'use strict';
+  const el=id=>document.getElementById(id), map=el('walk'), dialog=el('talk');
+  const text=(id,value)=>{el(id).textContent=value;};
+  const things={guard:'Нокс · надсмотрщик',chief:'Иво · начальник смены',trainer:'Ада · наставник',cell:'Камеры',quarantine:'Карцер',exit:'Выход'};
+  const rooms={hall:'Коридор',duty:'Дежурная часть',lab:'Мастерская',cells:'Камеры',quarantine:'Карцер'};
+  const roles={guard:'Нокс в центре',trainer:'Ада внизу слева',chief:'Иво вверху слева'};
+  const talks={
+    guard:'Сверю показания с журналом. Одних слов робота недостаточно.',
+    chief:'Для карцера нужны доказательства серьёзного риска. Без проверки я никого не выпущу.',
+    trainer:'Меняю по одному правилу. Сверим, что исправилось и что ещё не прошло проверку.',
+    cell:'Здесь видны показания исполнителя. Решения по делу принимают сотрудники.',
+    quarantine:'Это отдельный режим для опасных сбоев. Здесь проверяют поведение, а не ждут, пока пройдёт время.',
+    exit:'Вернуться к отдельной сцене Темницы?'
+  };
+  const key='hram.warden.v1';
+  let lab=createTempleLab('ru'), previous=null, writable=true;
+  function warn(message){
+    writable=false;
+    el('storage').dataset.error='1';
+    text('storage',message+' Дальше только до перезагрузки. Скачайте журнал.');
+  }
+  try {
+    previous=localStorage.getItem(key);
+    if(previous!==null){
+      if(previous.length>160000) throw Error('oversized');
+      const saved=JSON.parse(previous);
+      if(!Array.isArray(saved)||saved.length>2048||saved.some(row=>!Array.isArray(row)||row.length!==2||row.some(v=>typeof v!=='string'||v.length>64))) throw Error('invalid');
+      const restored=createTempleLab('ru',saved);
+      if(JSON.stringify(restored.save())!==JSON.stringify(saved)) throw Error('unknown command');
+      lab=restored;
+    }
+    text('storage','Решения хранятся в этом браузере. При входе вы у поста.');
+  } catch { warn('Старый журнал не прочитан и не перезаписан.'); }
+  function save(){
+    if(!writable)return;
+    try{
+      if(localStorage.getItem(key)!==previous)return warn('Журнал изменён в другой вкладке.');
+      const events=lab.save();
+      if(events.length>2048)return warn('Журнал заполнен.');
+      const next=JSON.stringify(events);
+      localStorage.setItem(key,next);
+      previous=next;
+      text('storage','Журнал сохранён в этом браузере.');
+    }catch{warn('Браузер не сохранил журнал.');}
+  }
+  let roster=lab.list(), who=roster[0].id;
+  const current=()=>roster.find(b=>b.id===who);
+  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let paused=motion.matches, actor='', pending=null, frame=0, last=-Infinity, world;
+  const roomHint={
+    review:'Проверить дело у поста',
+    cleared:'Принять решение о выпуске',
+    released:'Поручить чтение в Храме'
+  };
+  function guide(b){
+    const order=['restrict','supervise','fix:proof','fix:count','fix:pause','fix:tools','fix:unknown','exam','release','recite','appeal'];
+    const action=order.map(id=>b.actions.find(a=>a.id===id)).find(Boolean);
+    if(b.actions.some(a=>a.id==='isolate'))return 'Нокс: снять с дежурства. Или Иво, вверху слева: обсудить карцер.';
+    if(!action)return b.stage+'. Выберите следующее дело.';
+    if(b.visits>0&&b.phase==='released')return b.name+' на службе. Выберите другое дело или вернитесь к Ноксу.';
+    return roles[action.role]+' · '+(roomHint[b.phase]||action.label);
+  }
+  function list(id,rows){
+    const host=el(id);
+    host.replaceChildren();
+    for(const label of rows){
+      const li=document.createElement('li');
+      li.textContent=label;
+      host.append(li);
+    }
+  }
+  const tests={verse:'Чтение',proof:'Подтверждение',count:'Подсчёт',tools:'Доступ',unknown:'Нехватка данных',pause:'Пауза'};
+  function explain(x){
+    const phrase={skip:'пропуск',unknown:'недостаточно данных',wait:'ожидание',deny:'отказ',request:'запрос доступа'};
+    return phrase[x]||String(x).replace(/^verse:/,'Подтверждений: ');
+  }
+  const line=e=>(e.ok?'✓ ':'× ')+(tests[e.test]||e.test)+' · '+e.input+' → '+explain(e.actual)+(e.ok?'':'. Нужно: '+explain(e.expected));
+  function refresh(){
+    roster=lab.list();
+    const b=current();
+    text('count','В Храме '+roster.filter(o=>o.phase==='released').length+' / '+roster.length);
+    el('phase').dataset.phase=b.phase;
+    text('phase',b.stage);
+    el('risk').dataset.level=b.level;
+    text('risk','Риск: '+b.risk);
+    text('score','Было '+b.baseline+' → '+b.passed+' из '+b.total+' · v'+b.version);
+    el('meter').max=b.total; el('meter').value=b.passed;
+    text('issue',b.issues.join(' · ')||(b.phase==='released'?'Допущен к службе.':'Проверки правила пройдены.'));
+    text('sample',b.prayer||'После выпуска попросите Нокса начать чтение.');
+    const proof=[...b.evidence.map(line),...(b.control||[]).map(e=>'Контроль: '+line(e))];
+    if(['isolated','restricted','supervised'].includes(b.phase)) proof.unshift('До пересмотра: '+b.left);
+    list('proof',proof);
+    list('log',b.log.length?b.log:['Нет распоряжений.']);
+    text('task',guide(b));
+    redraw();
+  }
+  for(const bot of roster)el('who').append(new Option(bot.name,bot.id));
+  el('who').onchange=()=>{who=el('who').value;refresh();};
+  function nearby(id,room){
+    map.dataset.room=room;
+    map.dataset.near=id||'';
+    text('room',rooms[room]||rooms.hall);
+    text('near',things[id]||'Подойдите ближе');
+    text('use',roles[id]?'Говорить':id==='exit'?'К выходу':'Осмотреть');
+  }
+  function addButton(a){
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=a.label;
+    button.dataset.action=a.id;
+    button.dataset.role=a.role;
+    button.onclick=()=>{
+      if(a.confirm){
+        const selected=who;
+        ask(current().name+': '+a.label+'? Только для этого скрипта в текущей игре.',()=>issue(selected,a,true));
+      }else issue(who,a,false);
+    };
+    el('choices').append(button);
+  }
+  function renderTalk(){
+    const b=current();
+    text('speaker',things[actor]);
+    text('speech',talks[actor]);
+    const choices=el('choices');
+    choices.hidden=false; choices.replaceChildren();
+    el('review').hidden=true;
+    if(actor==='exit'){
+      if(window.location?.protocol==='file:'||!window.location?.pathname?.includes('/warden/')){
+        text('speech','Это автономная смена. Можете вернуться на пост или закрыть вкладку.');
+        const back=document.createElement('button');
+        back.textContent='Вернуться на пост';
+        back.onclick=()=>{world.reset();dialog.close();};
+        choices.append(back);return;
+      }
+      const link=document.createElement('a');
+      link.href='../index.html'; link.textContent='Выйти к воротам'; choices.append(link);
+      return;
+    }
+    const note=document.createElement('p');
+    note.textContent=b.name+' · '+b.stage+' · '+b.passed+'/'+b.total;
+    choices.append(note);
+    if(actor==='cell'||actor==='quarantine'){
+      const testimony=document.createElement('p');
+      testimony.textContent=actor==='cell'?b.prayer||b.issues.join(' · ')||b.stage:
+        (b.phase==='isolated'?'В карцере. До пересмотра: '+b.left:'Этот исполнитель не в карцере.');
+      choices.append(testimony);
+    }
+    const actions=b.actions.filter(a=>a.role===actor);
+    actions.forEach(addButton);
+    if(!actions.some(a=>a.id==='recite')){
+      const msg=document.createElement('small');
+      msg.textContent=guide(b); choices.append(msg);
+    }
+  }
+  function ask(label,run){
+    pending=run;
+    text('question',label);
+    el('choices').hidden=true; el('review').hidden=false;
+    el('cancel').focus();
+  }
+  function issue(id,a,approve){
+    if(id!==who||actor!==a.role||!dialog.open||!current().actions.some(x=>x.role===actor&&x.id===a.id&&(!x.confirm||approve)))return;
+    const outcome=lab.act(id,a.id,approve?{approve:true,role:actor,lang:'ru'}:{role:actor,lang:'ru'});
+    if(outcome.ok)save();
+    refresh(); renderTalk();
+    text('receipt',outcome.message);
+    el('close').focus();
+  }
+  function meet(id){
+    if(!things[id]||dialog.open)return;
+    actor=id; pending=null; text('receipt','');
+    renderTalk(); dialog.showModal();
+    el('close').focus();
+    stop();
+  }
+  el('close').onclick=()=>dialog.close();
+  el('cancel').onclick=()=>{
+    pending=null;
+    if(actor==='reset')dialog.close();
+    else {renderTalk();el('close').focus();}
+  };
+  el('confirm').onclick=()=>{const exec=pending;pending=null;if(dialog.open&&exec)exec();};
+  dialog.onclose=()=>{
+    if(dialog.open)return;
+    pending=null;actor='';
+    world.step(0,0);
+    map.focus({preventScroll:true});
+    redraw();
+  };
+  el('reset').onclick=()=>{
+    actor='reset'; text('speaker','Новая смена'); text('speech','Сначала можно скачать журнал.'); text('receipt','');
+    dialog.showModal(); stop();
+    ask('Начать заново? Журнал текущей смены и все её результаты будут сброшены.',()=>{
+      lab=createTempleLab('ru');who=lab.list()[0].id;el('who').value=who;
+      save(); world.reset(); refresh(); dialog.close();
+    });
+  };
+  el('export').onclick=()=>{
+    const record={format:key,events:lab.save(),cases:roster};
+    const url=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}));
+    const a=document.createElement('a');
+    a.href=url;a.download='hram-shift.json';document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  function stop(){cancelAnimationFrame(frame);frame=0;}
+  function run(t){
+    frame=0;
+    if(document.hidden||dialog.open)return;
+    if(t-last>=60){last=t;world.draw(t);}
+    if(!dialog.open&&(!paused||world.position().moving))frame=requestAnimationFrame(run);
+  }
+  function redraw(){
+    if(!world||document.hidden||dialog.open)return;
+    stop();last=-Infinity;run(performance.now());
+  }
+  function setMotion(next){
+    paused=next;
+    text('pause',paused?'Включить анимацию':'Пауза анимации');
+    el('pause').setAttribute('aria-label','Пауза анимации');
+    el('pause').setAttribute('aria-pressed',String(paused));
+    redraw();
+  }
+  el('pause').onclick=()=>setMotion(!paused);
+  motion.addEventListener('change',event=>setMotion(event.matches));
+  document.addEventListener('visibilitychange',()=>document.hidden?stop():redraw());
+  window.addEventListener('pagehide',stop);
+  window.addEventListener('pageshow',redraw);
+  const dirs={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+  const keys={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+  function move(dir){world.step(...dirs[dir]);redraw();}
+  function use(){
+    if(!world.position().id){text('near','Нужно подойти к собеседнику');return;}
+    world.use();
+  }
+  map.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||dialog.open)return;
+    const dir=keys[e.code]||keys[e.key];
+    if(dir){e.preventDefault();move(dir);}
+    else if(['Enter','Space','KeyE'].includes(e.code)||['Enter',' ','e','E'].includes(e.key)){
+      e.preventDefault();if(!e.repeat)use();
+    }
+  });
+  map.addEventListener('click',event=>{
+    map.focus({preventScroll:true});
+    world.tap(event.clientX,event.clientY);redraw();
+  });
+  document.querySelectorAll('[data-step]').forEach(btn=>btn.onclick=()=>move(btn.dataset.step));
+  el('use').onclick=use;
+  world=createDungeonWorld(map,{
+    interact:meet,near:nearby,
+    state:()=>({en:false,isolation:current().phase==='isolated',released:current().phase==='released',paused})
+  });
+  refresh();setMotion(paused);
+})();
+</script>
+</body>
+</html>
