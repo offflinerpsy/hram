@@ -52,9 +52,9 @@ function createShiftWorld(canvas, hooks) {
   const postAt = new Map(names.map(id => [tile(...posts[id]), id]));
   let shutter = false;
   const gate = (x,y) => (x===24 || x===25) && y===6;
-  const pass = (x, y) => Number.isInteger(x) && Number.isInteger(y) &&
+  const pass = (x, y, sealed = shutter) => Number.isInteger(x) && Number.isInteger(y) &&
     x > 0 && y > 0 && x < cols - 1 && y < rows - 1 &&
-    floor[y][x] === '.' && !(shutter && gate(x,y)) && !postAt.has(tile(x, y));
+    floor[y][x] === '.' && !(sealed && gate(x,y)) && !postAt.has(tile(x, y));
   const idOf = id => typeof id === 'string' && names.includes(id) ? id : null;
   function zone(x, y) {
     if (y < 6) return x < 9 ? 'chief' : x > 19 ? 'cell' : 'altar';
@@ -89,14 +89,22 @@ function createShiftWorld(canvas, hooks) {
   // an actual patrolling officer instead intercepts them in the corridor.
   const home = tile(15, 9);
   let player = home, previous = home, stamp = -1000, now = 0, last = null;
-  let facing = -1, east = 1, move = [], nextAt = 0, intent = null, contact = null;
+  let facing = 1, east = 1, move = [], nextAt = 0, intent = null, contact = null;
   let active = null, room = '', scene = {}, crew = new Map(), badges = [];
   const stride = 115;
-  const calm = () => !!(scene.reduced || scene.paused);
+  const calm = () => !!scene.reduced;
   function sync(prefer = null) {
     const title = chambers[zone(tx(player), ty(player))][scene.locale === 'en' ? 1 : 0];
     const beside = names.filter(id => manhattan(tile(...posts[id]), player) === 1);
+    if (contact?.actor && !scene.paused) {
+      const officer = crew.get(contact.actor);
+      if (!officer || officer.p !== contact.p || officer.station !== contact.station) contact = null;
+    }
     if (contact && manhattan(contact.p, player) === 1) beside.push(contact.id);
+    // Walking up by keyboard also permits talking to an officer in motion.
+    for (const [id,a] of crew) {
+      if (a.slot < 0 && manhattan(a.p,player) === 1) beside.push(id);
+    }
     const newId = beside.includes(prefer) ? prefer : beside[0] || null;
     if (newId !== active || room !== title) {
       active = newId;
@@ -108,6 +116,10 @@ function createShiftWorld(canvas, hooks) {
     move = [];
     intent = null;
     nextAt = 0;
+  }
+  function leave() {
+    contact = null;
+    sync();
   }
   function walk(p) {
     if (!pass(tx(p), ty(p)) || manhattan(player, p) !== 1) return false;
@@ -129,6 +141,10 @@ function createShiftWorld(canvas, hooks) {
     stop();
     sync(active);
     if (!active) return false;
+    const officer = crew.get(active);
+    if (officer && manhattan(officer.p,player)===1) {
+      contact = {p:officer.p, id:active, actor:active, station:officer.station};
+    }
     interact?.(active);
     return true;
   }
@@ -145,7 +161,7 @@ function createShiftWorld(canvas, hooks) {
     if (!plan) return false;
     stop();
     move = plan;
-    intent = id ? {p, id, actor} : null;
+    intent = id ? {p,id,actor,station:crew.get(actor)?.station} : null;
     nextAt = now;
     if (!move.length) arrive();
     return true;
@@ -175,12 +191,15 @@ function createShiftWorld(canvas, hooks) {
     return p === player ? use() : travel(p);
   }
   function restore(pos) {
-    if (!pos || !pass(pos.x, pos.y)) return false;
+    const snapshot = state?.() || {};
+    const closed = snapshot.doors?.quarantine === false;
+    if (!pos || !pass(pos.x, pos.y, closed)) return false;
+    shutter = closed;
     stop();
     previous = player = tile(pos.x, pos.y);
     stamp = -1000;
     contact = null;
-    scene = state?.() || {};
+    scene = snapshot;
     sync();
     return true;
   }
@@ -191,7 +210,12 @@ function createShiftWorld(canvas, hooks) {
     room = '';
     restore({x: tx(home), y: ty(home)});
   }
-  const position = () => ({x: tx(player), y: ty(player), id: active, near: active, room, moving: !!move.length || !!intent});
+  function position() {
+    const person = crew.get(active);
+    return {x:tx(player), y:ty(player), id:active, near:active, room,
+      moving:!!move.length || !!intent,
+      viaBell:staff.includes(active) && (!person || manhattan(person.p,player)>1)};
+  }
   const stations = () => Object.fromEntries(names.map(id => [id, {x: posts[id][0], y: posts[id][1]}]));
   const actors = () => Object.fromEntries(Array.from(crew, ([id, a]) =>
     [id, {x: tx(a.p), y: ty(a.p), station: a.station, moving: !!a.path.length, stage: a.stage}]));
@@ -199,7 +223,7 @@ function createShiftWorld(canvas, hooks) {
   const staff = ['guard', 'chief', 'trainer'];
   const assignments = {
     guard: { guard:[18,9], cell:[26,5], archive:[6,9], quarantine:[23,9], altar:[17,5] },
-    chief: { chief:[3,4], cell:[22,5], archive:[3,10] },
+    chief: { chief:[3,4], cell:[22,5], archive:[3,10], altar:[15,5], quarantine:[24,8] },
     trainer: { trainer:[6,14], altar:[11,5] }
   };
   const bunks = {
@@ -233,7 +257,9 @@ function createShiftWorld(canvas, hooks) {
       a.effect = -5000;
       return;
     }
-    if (intent?.actor === key || (contact?.actor === key && active === contact.id)) {
+    if (scene.paused) return;
+    if (intent?.actor === key || (contact?.actor === key && active === contact.id &&
+        contact.station === station && a.p === contact.p)) {
       a.due = now + 420;
       return;
     }
@@ -1015,5 +1041,5 @@ function createShiftWorld(canvas, hooks) {
     guide(f);
     occupants(f);
   }
-  return {draw,step,use,tap,stop,reset,restore,position,stations,actors,walkTo};
+  return {draw,step,use,tap,stop,leave,reset,restore,position,stations,actors,walkTo};
 }
