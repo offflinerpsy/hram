@@ -55,6 +55,12 @@ async function serve(req,env){
  if(!['GET','HEAD'].includes(req.method))return reply('Read only',405);
  const finish=(data,type=json)=>reply(req.method==='HEAD'?null:data,200,type);
  const path=url.pathname;
+ if(path==='/dungeon'||path==='/dungeon/'){
+  const dungeon=await env.DATA.prepare('SELECT body FROM current WHERE name=?').bind('dungeon').first();
+  if(!dungeon)return reply('Dungeon unavailable',503);
+  const html=await unpack(dungeon.body);
+  return finish(html,'text/html; charset=utf-8');
+ }
  if(path==='/api/voice'){try{return await recording(req,env,url)}catch{return reply('Recording unavailable',503)}}
  const page=path==='/'||path==='/index.html';
  const endpoint=path.slice(5);

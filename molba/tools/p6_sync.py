@@ -175,8 +175,11 @@ if __name__=='__main__':
         try:
             if '--page' in sys.argv:
                 html=(ROOT.parent/'electronic-church/public/index.html').read_text()
+                dungeon=(ROOT.parent/'dungeon/index.html').read_text()
                 assert '<title>Храм' in html and 'p6-state' in html and not re.search('мольб|церк|молитв',html,re.I)
-                print(push([(WRITE,['ui',now(),body(html)])]))
+                assert '<title>Храм · Темница</title>' in dungeon and 'Демо-счётчик, реальные платежи не подключены.' in dungeon
+                at=now()
+                print(push([(WRITE,['ui',at,body(html)]),(WRITE,['dungeon',at,body(dungeon)])]))
             else:publish()
         except Exception as e:
             save(S/'hram-error.json',dict(at=now(),error=type(e).__name__,line=__import__('traceback').extract_tb(e.__traceback__)[-1].lineno))

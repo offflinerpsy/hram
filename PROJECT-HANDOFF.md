@@ -68,3 +68,11 @@ The main page is live on the existing protected `hram` Worker through the single
 Post-merge validation: 55 JS tests, 28 Python tests, 4 Deft build tests; Deft check reports `main: up to date` and `dungeon: up to date`. No runtime CDN/script/style requests.
 
 `dungeon/index.html` is updated but remains a separate demo, not integrated into the main city. GitHub Pages workflow cannot run because the GitHub Actions account is locked due to a billing issue (run 49300807149). Alternative publication without bypassing Access is tracked in issue #6. Do not claim that the standalone Dungeon is already live.
+
+## Manual Dungeon deployment · 14 Dec 2026
+
+The Dungeon page is now live at `https://hram.offflinerpsy.workers.dev/dungeon`, behind the same Cloudflare Access application as `/`. No GitHub Actions or GitHub Pages workflow was used. Deployment was performed manually through the Cloudflare API: a compressed static HTML snapshot was added as the D1 `current.dungeon` row, and the existing `hram` Worker was updated to serve `/dungeon` from that row. Existing D1 `ui`, API endpoints, player/audio data, bindings, domain and Access authorization were preserved.
+
+The unauthenticated `/dungeon` request was verified to redirect to the existing Cloudflare Access login with `/dungeon` as its return path. The D1 HTML was decompressed and verified against `dungeon/index.html` (SHA-256 `4822fdae7a076dc56c5e63417ac2a1b0f71009386aef0f0f8480cce8714ee084`).
+
+For repeatable manual sync, `molba/tools/p6_sync.py --page` now writes both `ui` and `dungeon` snapshots to D1. The Worker source `molba/deploy/cloudflare/p6-domain-20261214/main.mjs` serves the protected `/dungeon` path. GitHub issue #6 is closed as completed. The Dungeon remains a separate demo route, not yet a building inside the main city scene; trials, appeals and donations are still demo-only.
