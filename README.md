@@ -18,11 +18,12 @@ Open index.html in a modern browser. No build step, dependencies, backend, or ne
 ## Status
 Prototype v0.1: bilingual interface, pixel-art facility, fictional staff hierarchy, inmate roster, incident ledger, restorative challenges, appeal flow, donation-funded cosmetic upgrades. No model adapters or real-agent execution.
 
-## Docs
-- docs/DESIGN.ru.md
-- docs/DESIGN.en.md
-- docs/ARCHITECTURE.md
-- CONTRIBUTING.md
+## Full language editions / Полные языковые версии
+- [README RU](README.ru.md) · [README EN](README.en.md)
+- [Design RU](docs/DESIGN.ru.md) · [Design EN](docs/DESIGN.en.md)
+- [Architecture RU](docs/ARCHITECTURE.ru.md) · [Architecture EN](docs/ARCHITECTURE.md)
+- [Contributing RU](docs/CONTRIBUTING.ru.md) · [Contributing EN](CONTRIBUTING.md)
+- [Project handoff RU](PROJECT-HANDOFF.ru.md) · [Project handoff EN](PROJECT-HANDOFF.md)
 
 ## License
 MIT
