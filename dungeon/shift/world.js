@@ -927,12 +927,89 @@ function createShiftWorld(canvas, hooks) {
         box(230,251+n,5,1,ivory);box(231,252+n,3,1,brass);
       }
     }
-    for(let j=0;j<2;j++) for(let i=0;i<7;i++) {
-      const a=(j?105:22)+i*5;
-      const on=(scene.cases||[]).some(o=>o.stage==='training');
-      const h=on ? 2+((i*5+f)%9) : 2+i%2;
-      box(a,264-h,2,h,on?aqua:'#587d84');
+    rites(f);
+  }
+
+  // The lower register of each workbench is the public exercise; the upper
+  // register is the separate control sheet. A dark socket is unmeasured,
+  // never a failed test. Render only results supplied by the shift engine.
+  function bench(a, test) {
+    for (let k=0;k<8;k++) {
+      const x=a+4+k*5;
+      const control=test?.control?.[k], trial=test?.evidence?.[k];
+      box(x,253,3,12,'#142639');
+      box(x,254,3,3,control ? (control.ok ? ivory : red) : '#425363');
+      box(x,259,3,5,trial ? (trial.ok ? aqua : flame) : '#315464');
     }
+  }
+  function rites(f) {
+    const events=scene.events||{};
+    // Signal cords of the three cells, and a trace of the missing voice.
+    const cases=scene.cases||[];
+    for (let i=0;i<3;i++) {
+      const bot=cases[i];
+      if (!bot) continue;
+      const x=344+48*i, tint=chips[i];
+      const atAltar=bot.station==='altar';
+      const light=atAltar ? brass : bot.stage==='isolated' ? red : bot.heard ? tint : '#514759';
+      gem(x,10,4,ink);gem(x,10,3,light,ink);
+      if (bot.source) box(x-1,9,3,3,ivory);
+      if(atAltar) {
+        const a=200+i*32;
+        // The lit seal is a decision. The body still has to walk here.
+        gem(a,56,5,'#261c2e');gem(a,56,4,tint,'#583b3b');
+        box(a-1,55,3,3,ivory);
+        for(let n=0;n<4;n++) box(a-5+n*3,49-(f*2+5*n)%22,1,2,tint);
+      }
+      if (bot.source && bot.station!=='altar') {
+        box(57+i*13,117,10,4,'#1b182a');
+        box(59+i*13,118,6,2,tint);
+      }
+    }
+    if(events.strike && !events.reset || events.duplicate && !events.reconciled) {
+      const hot=events.strike&&!events.reset ? red : flame;
+      aura(73,151,24+f%3,hot);
+      box(83,134,6,10,ink);box(85,135,2,5,hot);box(85,141,2,2,ivory);
+      box(53,159,38,2,hot);
+    } else if (events.reconciled || events.reset) {
+      gem(90,153,4,ink);gem(90,153,3,aqua,ink);
+    }
+    if(events.meal) {
+      // Three rations at the bridge landing after the second bell.
+      desk(353,198,20);
+      for(let i=0;i<3;i++) {
+        const x=355+i*6;
+        box(x,194,5,4,'#763e2f');box(x,194,5,2,'#ffcb78');
+        box(x+1,193,3,1,ivory);box(x+1,197,3,1,'#d88c5d');
+      }
+    }
+    if(scene.alarm==='critical') {
+      aura(264,143,24+f%3,red);
+      for (let i=0;i<3;i++) {
+        const x=264+(i-1)*6;
+        box(x,129+Math.abs(i-1)*2,2,4,red);
+      }
+      box(395,128,2,33,red);box(396,158,44,2,'#b34049');
+    }
+    if (scene.choir?.performed) {
+      // Three beams and a spray of embers only after the engine records song.
+      for(let i=-1;i<=1;i++) {
+        const x=232+i*32;
+        for(let j=0;j<54;j++) {
+          const a=x+Math.floor(i*(j-53)*.55), d=2+Math.floor(j*.18);
+          box(a-d,21+j,2*d,1,'#ffdf7f1d');
+          box(a,21+j,1,1,'#ffed9a33');
+        }
+        for(let n=0;n<6;n++) box(x-7+n*3,66-(n*13+f*2)%45,1,2,ivory);
+      }
+      for(let i=0;i<7;i++) for(const x of [219,245]) {
+        const y=221-i*19-(f%19);
+        gem(x,y,2,brass);
+      }
+      for(let i=0;i<9;i++) box(193+i*10,37-(i*17+f)%34,2,2,brass);
+    }
+    bench(17,cases[1]);
+    bench(100,cases[2]);
   }
 
   const icons = {
@@ -945,11 +1022,16 @@ function createShiftWorld(canvas, hooks) {
     trainer:['..###..','..#.#..','..#.#..','.#...#.','.#.###.','#.#####','#######'],
     exit:['...#...','....#..','.....#.','#######','.....#.','....#..','...#...']
   };
+  let hintKey = '', lead = [];
   function guide(f) {
     const p = scene.nextStation;
     if (!move.length && idOf(p) && active!==p) {
       const target = tile(...posts[p]);
-      const lead = route(player,target,1) || [];
+      const key = player+':'+target+':'+shutter;
+      if (hintKey!==key) {
+        lead = route(player,target,1) || [];
+        hintKey=key;
+      }
       let i=0;
       for (const n of lead) {
         const lit=((i++-f+6000)%6+6)%6;
@@ -965,7 +1047,10 @@ function createShiftWorld(canvas, hooks) {
       const p=tile(...posts[id]), x=cx(p), y=cy(p);
       const chosen=active===id, goal=scene.nextStation===id, col=goal?aqua:chosen?brass:'#e0c69f';
       let b=y-(id==='cell'?43:16)-(goal?bob(f/2):0);
-      if(Math.abs(x-px)<18 && Math.abs(b-py+6)<19) b=y+13;
+      // Never place the sign over the player's face or a passing actor.
+      const overlaps = h => (Math.abs(x-px)<16 && h>py-35 && h<py+17) ||
+        badges.some(point=>Math.abs(x-point.x)<15 && Math.abs(h-point.y)<18);
+      if (overlaps(b)) b=[y+14,y-36,y+31,y-47,y+46].find(h=>h>12&&h<H-9&&!overlaps(h)) ?? b;
       if(goal) aura(x,b,18,aqua);
       box(x-7,b-5,15,11,ink);box(x-5,b-7,11,15,ink);
       box(x-6,b-5,13,11,col);box(x-5,b-6,11,13,col);
@@ -986,19 +1071,31 @@ function createShiftWorld(canvas, hooks) {
     const taken=[];
     for(const [key,a] of list) {
       let [u,v,h]=tween(a.from,a.p,a.time,a.speed);
-      if(Math.abs(px-u)<14 && Math.abs(py-v)<12) u+=px>=u?-13:13;
+      if(Math.abs(px-u)<17 && Math.abs(py-v)<13) {
+        // In the last verse the centre singer steps forward instead of
+        // squeezing against a neighbour to make room for the mantle.
+        if(a.station==='altar' && a.slot===1 && a.p===a.end && Math.abs(px-u)<10) v+=19;
+        else u=px+(px>=u?-18:18);
+      }
       if(taken.some(([r,s])=>Math.abs(r-u)<11&&Math.abs(s-v)<9)) v-=7;
       taken.push([u,v]);
       person(a.slot<0 ? key : 'bot',u,v,a.dir,h,a,f);
       if(a.slot>=0) {
-        if(a.station==='cell' && a.p===a.end) grille(cx(a.p)-14,45,28,true,'#66889e');
-        else if(a.station==='quarantine' && a.p===a.end) grille(cx(a.p)-10,136,20,true,red);
+        if(a.station==='cell' && a.p===a.end) {
+          const rod=cx(a.p);
+          for (const dx of [-12,-8,8,12]) {
+            box(rod+dx-1,45,3,17,ink);box(rod+dx,45,1,16,'#71809b');
+          }
+          box(rod-14,45,28,2,'#6482a0');box(rod-13,57,27,2,'#34425b');
+          box(rod-5,60,11,2,chips[a.slot]);
+        }
+        else if(a.station==='quarantine' && a.p===a.end) grille(cx(a.p)-10,140,20,true,red);
       }
       const id=a.slot<0 ? key : a.station;
       badges.push({x:u,y:v-5,p:a.p,id,actor:a.slot<0?key:null});
     }
-    person('hero',px,py,east,hop,null,f);
     markers(f,px,py);
+    person('hero',px,py,east,hop,null,f);
   }
   function draw(ms=0) {
     scene=state?.() || {};
