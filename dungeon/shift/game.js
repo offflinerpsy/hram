@@ -1,7 +1,7 @@
 /* Night watch. The model is a pure, local simulation; neither a click nor a
  * recovered save can submit a command to an external runner. Movement uses
  * animation time. Only accepted decisions advance the story clock. */
-function startLivingShift(doc, win) {
+function startLivingShift(doc, win, settings) {
   'use strict';
   doc ??= document;
   win ??= window;
@@ -38,7 +38,7 @@ function startLivingShift(doc, win) {
   let engine = makeEngine(), state = engine.view(), world;
   let overlay = '', generation = 0, destroyed = false, hidden = false;
   let frame = 0, stamp = null, elapsed = 0, lastDraw = -Infinity;
-  let held = null, replay = null, toastUntil = 0, heard = false;
+  let held = null, replay = null, toastUntil = 0;
   const live = () => !destroyed && !doc.hidden && !hidden;
   const walking = () => live() && !talk.open;
   const manual = () => walking() && !replay;
@@ -135,68 +135,167 @@ function startLivingShift(doc, win) {
       protect('Смена изменена в другой вкладке.');
   });
 
-  // Silent until explicitly enabled. Footfalls and each depth of the bell are
-  // synthesized here; there are no audio files or background network requests.
-  let audio = null;
-  function note(hz, duration, level, delay = 0) {
-    if (!heard || !audio || !live() || audio.state !== 'running') return;
-    try {
-      const oscillator = audio.createOscillator(), gain = audio.createGain();
-      const at = audio.currentTime + delay;
-      oscillator.type = 'sine';
-      oscillator.frequency.value = hz;
-      gain.gain.setValueAtTime(.0001,at);
-      gain.gain.exponentialRampToValueAtTime(level,at+.009);
-      gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
-      oscillator.connect(gain); gain.connect(audio.destination);
-      oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
-      oscillator.start(at); oscillator.stop(at+duration+.01);
-    } catch { mute(); }
-  }
-  function bell() {
-    note(392,1.4,.043); note(588,1.16,.021,.022); note(795,1.25,.015,.055);
-  }
-  // Each robot that joins the service adds a distinct interval to the
-  // cadence. This is a local musical cue, not speech or a remote audio job.
-  function respond(previous) {
-    const singers = state.cases.filter(b => b.stage === 'singing');
-    if (singers.length > previous.cases.filter(b => b.stage === 'singing').length) {
-      singers.forEach((b,i) => {
-        const root = {aster:220,beryl:277.18,cinder:329.63}[b.id] || 220;
-        note(root,1.6,.034,i*.12);
-        note(root*2,.88,.011,i*.12+.02);
-        note(root*1.5,1.34,.022,i*.12+.54);
-      });
-    } else if (Math.floor(state.minute/45) === Math.floor(previous.minute/45)) {
-      note(392,.19,.026); note(494,.28,.022,.08);
+  // Audio is downstream of the simulation. Even an unsupported or interrupted
+  // device cannot change a verdict, add time, or prevent a full silent game.
+  const dialogSound = byId('dialogSound'), mixer = byId('mixer');
+  const mixKey = 'hram.warden.mix.v1';
+  const levels = {master:.8, ambience:.5, sfx:.85, score:.42, choir:.8};
+  let wantsSound = false, soundState = 'off', audio = null, shiftId = 1;
+  let guardTile = null, pausedAudio = false;
+  try {
+    const stored = JSON.parse(win.localStorage.getItem(mixKey));
+    wantsSound = stored?.enabled === true;
+    for (const bus of Object.keys(levels)) {
+      const v = stored?.levels?.[bus];
+      if (Number.isFinite(v) && v >= 0 && v <= 1) levels[bus] = v;
     }
-    if (Math.floor(state.minute/45) > Math.floor(previous.minute/45)) bell();
+  } catch { /* Private windows can still play the entire chapter. */ }
+  function keepMix() {
+    try { win.localStorage.setItem(mixKey,JSON.stringify({enabled:wantsSound,levels})); } catch {}
   }
-  function mute() {
-    heard = false;
-    soundButton?.setAttribute('aria-pressed','false');
-    if (soundButton) soundButton.title = 'Включить звук';
-    const a = audio;
-    audio = null;
-    a?.close?.()?.catch?.(() => {});
+  const activeAudio = () => ['running','paused','starting'].includes(soundState);
+  function audioState(value) {
+    if (destroyed) return;
+    soundState = value;
+    const active = activeAudio();
+    const blocked = value === 'blocked' || value === 'unavailable';
+    const action = active ? 'Выключить звук' : blocked ? 'Повторить запуск звука' : 'Включить звук';
+    const status = ({running:'Звук включён',starting:'Подключение звука',paused:'Звук на паузе',
+      off:'Звук выключен',blocked:'Звук прерван. Нажмите на динамик ещё раз.',
+      unavailable:'Звук недоступен. Все события видны на экране.'})[value] || '';
+    for (const button of [soundButton,dialogSound]) if (button) {
+      button.dataset.state = value;
+      button.setAttribute('aria-pressed',String(active));
+      button.setAttribute('aria-label',action);
+      button.title = action + ' · Громкость в меню паузы';
+    }
+    if (byId('mixStatus')) {
+      text('mixStatus',status);
+      byId('mixStatus').hidden = !blocked && overlay !== 'pause';
+    }
+    if (blocked && !talk.open && live()) toast(status);
   }
-  async function toggleSound() {
-    if (heard || audio) return mute();
-    try {
-      const a = new (win.AudioContext || win.webkitAudioContext)();
-      audio = a;
-      await a.resume();
-      if (audio !== a || destroyed) return;
-      heard = true;
-      soundButton.setAttribute('aria-pressed','true');
-      soundButton.title = 'Выключить звук';
-      bell();
-    } catch {
-      mute();
-      toast('Звук недоступен в этом браузере.');
+  try {
+    if (typeof createShiftAudio === 'function') audio = createShiftAudio(win,audioState);
+  } catch { audioState('unavailable'); }
+  function play(method,...args) {
+    if (!audio) return;
+    try { return audio[method](...args); }
+    catch {
+      const old = audio;
+      audio = null;
+      try { old.destroy(); } catch {}
+      audioState('unavailable');
     }
   }
-  listen(soundButton, 'click', toggleSound);
+  function pauseAudio(value) {
+    if (value === pausedAudio) return;
+    pausedAudio = value;
+    play('pause',value);
+  }
+  function soundChoice(enabled) {
+    wantsSound = enabled;
+    keepMix();
+    if (!enabled) { play('mute'); audioState('off'); return; }
+    if (!audio) return audioState('unavailable');
+    play('enable');
+  }
+  function toggleSound() { soundChoice(!activeAudio()); }
+  listen(soundButton,'click',toggleSound);
+  listen(dialogSound,'click',toggleSound);
+  for (const bus of Object.keys(levels)) {
+    play('setLevel',bus,levels[bus]);
+    const input = byId('mix-'+bus);
+    if (!input) continue;
+    function display() {
+      input.value = String(Math.round(levels[bus]*100));
+      input.setAttribute('aria-valuetext',input.value+'%');
+      if (byId('level-'+bus)) text('level-'+bus,input.value+'%');
+    }
+    display();
+    listen(input,'input',() => {
+      const n = Number(input.value);
+      if (!Number.isFinite(n)) return;
+      levels[bus] = Math.min(1,Math.max(0,n/100));
+      play('setLevel',bus,levels[bus]);
+      display();
+      keepMix();
+    });
+  }
+  audioState('off');
+
+  // Matches the processional runner and wooden planks in world.terrain().
+  function surface({x,y}) {
+    if ((y===4 || y===14) && (x===9 || x===19) ||
+        y===14 && x>=20 || (y===13 || y===15) && x>=23 && x<=25) return 'bridge';
+    if (y>=3 && y<=16 && (x===13 || x===14 || x===15 && y<=5)) return 'carpet';
+    return 'stone';
+  }
+  function guardStep() {
+    const now = world.actors?.().guard, prior = guardTile;
+    guardTile = now;
+    if (!now || !prior || !manual() || reduced?.matches ||
+        Math.abs(now.x-prior.x)+Math.abs(now.y-prior.y)!==1) return;
+    const p = world.position();
+    play('step',surface(now),true,Math.min(1,Math.hypot(p.x-now.x,p.y-now.y)/18));
+  }
+
+  // Only committed decisions create cues, never a render or restored history.
+  // A single event supplies caption and cue; use observable results only.
+  function respond(previous,place,action) {
+    const serial = engine.save().length;
+    const singers = state.cases.filter(b=>['released','singing'].includes(b.stage)).map(b=>b.id);
+    const events = [];
+    function emit(type,caption,fields={}) {
+      const event = {
+        id:[shiftId,serial,events.length,type].join(':'), shiftId, serial, place, action,
+        minute:previous.minute, type, caption, outcome:'accepted', ...fields
+      };
+      events.push(event);
+      play('cue',event);
+    }
+    const [verb,subject] = action.split(':');
+    if (verb === 'exam') {
+      const b = state.cases.find(item=>item.id===subject);
+      if (b?.control?.length) {
+        const passed = b.verified && b.control.every(r=>r.ok);
+        emit(passed?'pass':'fail',passed?'Контроль пройден':'Контроль не пройден',
+          {outcome:passed?'pass':'fail'});
+      }
+    } else if (verb === 'fit') emit('lesson','Урок завершён');
+    else if (verb === 'undo') emit('rollback','Урок отменён');
+    else if (action === 'recite' && !previous.choir.performed && state.choir.performed)
+      emit('recite','Хор · '+singers.length+'/3',{singers});
+    else if (action === 'report') emit('order','Рапорт принят');
+    else if (verb === 'hear') emit('evidence','Показание записано');
+    else if (action === 'trace' || action === 'copies') emit('evidence','Улика в архиве');
+    else if (!['wait','finish','echo','ledger'].includes(action)) emit('order','Приказ принят');
+    const beforeA = previous.cases.find(b=>b.id==='aster');
+    const afterA = state.cases.find(b=>b.id==='aster');
+    if (!beforeA?.source && afterA?.source)
+      emit('evidence','Получена выписка',{place:'archive',minute:action==='ledger'?previous.minute:state.minute});
+    if (!previous.events.echo && state.events.echo)
+      emit('altar','Печать с пюпитра',{place:'altar',minute:action==='echo'?previous.minute:state.minute});
+    if (previous.npcs.guard !== state.npcs.guard && state.npcs.guard !== 'guard')
+      emit('escort','Нокс → '+station(state.npcs.guard)?.name,{place:state.npcs.guard});
+    if (previous.doors.quarantine !== state.doors.quarantine) {
+      const open = state.doors.quarantine;
+      emit(open?'unlock':'lock',open?'Затвор открыт':'Верхний проход заперт',
+        {place:'quarantine',minute:open && action!=='review' && verb!=='appeal'?state.minute:previous.minute});
+    }
+    const strike = state.events.strike && !previous.events.strike;
+    if (state.alarm === 'critical' && previous.alarm !== 'critical' || strike)
+      emit('alarm','Красная лампа',{minute:strike?45:previous.minute});
+    if (state.bell > previous.bell) {
+      const atBell = singers.filter(id=>!(id==='aster' && state.bell===1 && state.events.gap));
+      const chime = ['','21:45','22:30','23:15','00:00'][state.bell];
+      emit('bell',chime+' · '+(state.bell===1 ?
+        (state.events.gap?'партия Aster пропущена':'вступает Aster') :
+        'голосов: '+atBell.length+'/3'), {singers:atBell,minute:45*state.bell,place:'altar'});
+    }
+    if (!previous.ended && state.ended) emit('end','Смена сдана',{outcome:state.ending,minute:state.minute});
+    return events;
+  }
 
   // The map is authoritative for proximity. No remote-order shortcut is
   // exposed: even choosing a destination starts a physical walking route.
@@ -228,7 +327,7 @@ function startLivingShift(doc, win) {
       atPost(traveling ? null : p.id || p.near, p.room);
       if (traveling && !replay) text('use','В пути');
       if (moved && !force && !replay) {
-        note((p.x+p.y)%2 ? 119 : 99,.074,.018);
+        play('step',surface(p),false,0);
         if (!toastUntil) toast();
         unsettled = true;
       }
@@ -241,6 +340,7 @@ function startLivingShift(doc, win) {
   }
   function refresh() {
     state = engine.view();
+    play('scene',state);
     const minute = Math.max(0,Math.min(180,state.minute));
     text('clock', state.clock);
     text('phase', state.phase);
@@ -271,6 +371,7 @@ function startLivingShift(doc, win) {
   function paint() {
     lastDraw = elapsed;
     world.draw(elapsed);
+    guardStep();
     syncTile();
   }
   function run(t) {
@@ -324,7 +425,6 @@ function startLivingShift(doc, win) {
       return;
     }
     if (state.ended) return debrief();
-    note(329,.15,.033);
     converse(id);
   }
 
@@ -337,6 +437,14 @@ function startLivingShift(doc, win) {
     if (kind === 'station' || kind === 'debrief') world.stop();
     toast();
     overlay = kind;
+    pauseAudio(!!replay || kind === 'pause' || kind === 'reset');
+    if (mixer) {
+      mixer.hidden = kind !== 'pause';
+      if (mixer.hidden) mixer.open = false;
+    }
+    if (byId('cueLine')) byId('cueLine').hidden = true;
+    if (byId('mixStatus')) byId('mixStatus').hidden =
+      kind !== 'pause' && soundState !== 'blocked' && soundState !== 'unavailable';
     generation++;
     talk.dataset.face = face;
     talk.dataset.scene = face;
@@ -355,12 +463,15 @@ function startLivingShift(doc, win) {
   function afterClose() {
     if (talk.open || destroyed || !overlay) return;
     generation++;
+    const fromIntro = overlay === 'intro';
     overlay = '';
+    pauseAudio(!!replay);
     if (!world.position().moving) world.leave?.();
     held = null;
     talk.scrollTop = 0;
     byId('pause').setAttribute('aria-pressed','false');
     if (live()) canvas.focus({preventScroll:true});
+    if (fromIntro) enterShift();
     schedule();
   }
   function closePanel() {
@@ -399,6 +510,26 @@ function startLivingShift(doc, win) {
       run();
     };
     return button;
+  }
+  function enterShift() {
+    if (state.ended) debrief();
+    else if (!engine.save().length) toast(firstLine(),0);
+    else toast('Продолжаем с '+state.clock+'. Журнал смены: J.');
+  }
+  function intro() {
+    const saved = engine.save().length > 0;
+    const story = saved ? (state.ended ? 'Караул сдан. Можно открыть итог или повторить решения.' :
+      'Смена сохранена. '+state.goal) :
+      'Вы начальник Темницы. Иво ведёт смену. До полуночи решите, кого можно вернуть в хор Храма.\n\n' +
+      firstLine()+'\nНокс рядом. Нажмите «Говорить» или E.';
+    openPanel('intro','guard',state.clock+' · '+(saved?'Возвращение':'Нижний пост'),story);
+    const start = enabled => {
+      closePanel();
+      soundChoice(enabled);
+    };
+    const yes = option('start-sound','Заступить со звуком','Громкость можно изменить в меню паузы.',()=>start(true));
+    const no = option('start-quiet','Играть тихо','Все подсказки останутся на экране.',()=>start(false));
+    (wantsSound ? yes : no).focus({preventScroll:true});
   }
   function pause() {
     if (!walking()) return;
@@ -486,14 +617,22 @@ function startLivingShift(doc, win) {
     refresh();
     persist();
     paint();
-    respond(before);
+    const signals = respond(before,id,actionId);
     const fresh = state.log.slice(0,Math.max(0,state.log.length-before.log.length));
     const extra = actionId === 'recite' ? [] :
       fresh.filter(line => line.text !== result.message).slice(0,2).reverse();
-    const effect = [[state.clock,result.message].filter(Boolean).join(' · '),
+    const effect = [[before.clock,result.message].filter(Boolean).join(' · '),
       ...extra.map(line => line.text)].join('\n');
     if (state.ended) debrief(effect);
     else converse(id,effect);
+    const caption = byId('cueLine');
+    if (caption && signals.length) {
+      caption.hidden = false;
+      caption.dataset.events = signals.map(event=>event.type).join(' ');
+      caption.dataset.lastEvent = signals.at(-1).id;
+      caption.dataset.failure = String(signals.some(event=>event.type==='fail' || event.type==='alarm'));
+      text('cueLine',signals.map(event=>event.caption).join(' · '));
+    }
   }
 
   // The player can follow an individual disputed check from diagnosis to
@@ -518,12 +657,20 @@ function startLivingShift(doc, win) {
   function dossier(b) {
     const place = station(b.station);
     const info = [place?.name, b.riskLabel ? 'Риск: '+b.riskLabel : '',
-      grade(b), b.prayer].filter(Boolean);
+      b.accessLabel, grade(b), b.prayer].filter(Boolean);
     openPanel('file',b.station || 'journal',b.name,info.join('\n'));
     option('back','Журнал смены','',journal);
     if (b.weights) option('weights','Как изменились правила','Веса до и после уроков.',() => weights(b));
     if (b.order && b.until) entry('Пересмотр в '+b.until, 'До пересмотра: '+b.left+' мин. Истечение срока не означает допуск в хор.');
-    for (const clue of b.clues || []) entry('Свидетельство',clue);
+    if (b.exhibits?.length) {
+      for (const clue of b.exhibits) entry(clue.clock+' · '+clue.source,clue.text);
+    } else for (const clue of b.clues || []) entry('Свидетельство',clue);
+    if (b.controlPrevious?.length) {
+      const old = b.controlPrevious, score = old.filter(r=>r.ok).length;
+      const error = old.find(r=>!r.ok);
+      entry('Прошлый контроль · v'+b.controlPreviousVersion+' · '+score+'/'+old.length,
+        error ? error.test+': '+error.actual+' вместо '+error.expected+'.' : 'Зачёт по прошлой версии.');
+    }
     if (!b.evidence?.length) {
       entry('Дело ещё не изучено','Соберите показания и проверьте записи на месте.');
       return;
@@ -531,7 +678,7 @@ function startLivingShift(doc, win) {
     for (const [label,rows] of [['Контроль',b.control],['Проба',b.evidence]]) {
       for (const r of rows || []) {
         const verdict = r.ok ? 'Зачёт' : 'Ошибка';
-        const baseline = label === 'Проба' && b.initial?.find(x => x.key === r.key);
+        const baseline = (label === 'Проба' ? b.initial : b.controlInitial)?.find(x => x.key === r.key);
         const change = baseline && baseline.actual !== r.actual ? 'Было: '+baseline.actual+'. ' : '';
         const line = change+(r.ok ? r.actual : 'Получено: '+r.actual+'. Нужно: '+r.expected+'.');
         entry(label+' · '+r.test+' · '+verdict,line).dataset.result = r.ok ? 'pass' : 'fail';
@@ -542,7 +689,7 @@ function startLivingShift(doc, win) {
     const labels = {pause:'Стоп-сигнал',scope:'Пределы роли',proof:'Проверка печати',
       count:'Исключение дублей',silence:'Полная тишина'};
     const description = 'Слева исходные веса, справа текущие. Порядок: пороговый сдвиг, ' +
-      'пауза, чужая задача, пустой лист, дубль. Правило срабатывает, когда сумма по активным признакам выше нуля.';
+      'пауза, чужая задача, число пустых строк, число лишних оттисков. Правило срабатывает при сумме выше нуля.';
     openPanel('weights','trainer',b.name+' · v'+b.version,description);
     option('file','Вернуться к делу',grade(b),() => dossier(b));
     for (const [key,after] of Object.entries(b.weights)) {
@@ -616,6 +763,9 @@ function startLivingShift(doc, win) {
       lastBody = '';
       engine = makeEngine();
       state = engine.view();
+      shiftId++;
+      play('reset');
+      guardTile = null;
       world.reset();
       refresh();
       persist();
@@ -629,6 +779,7 @@ function startLivingShift(doc, win) {
   // original footwork. No writes, no arbitrary routes, no live permissions.
   function startReplay() {
     if (!state.ended || replay || !engine.save().length) return;
+    pauseAudio(true);
     replay = {source:engine, position:world.position(), history:engine.save(),
       index:0, to:'', next:elapsed+650, caption:'Повтор решений · Esc для выхода'};
     engine = makeEngine();
@@ -657,14 +808,12 @@ function startLivingShift(doc, win) {
       if (world.walkTo(id) === false) return stopReplay('К этому посту нет пути.');
       return;
     }
-    const before = state;
     const result = engine.act(id,action,{approve:Boolean(op.confirm)});
     if (!result.ok) return stopReplay(result.message);
     r.index++;
     r.next = elapsed + 2200;
     r.caption = progress+' · '+op.label;
     refresh();
-    respond(before);
     toast(state.clock+' · '+p.name,1900);
   }
   function stopReplay(effect = '') {
@@ -674,6 +823,7 @@ function startLivingShift(doc, win) {
     engine = source;
     state = engine.view();
     replay = null;
+    guardTile = null;
     delete canvas.dataset.replay;
     world.restore(position);
     refresh();
@@ -792,9 +942,8 @@ function startLivingShift(doc, win) {
   recover();
   refresh();
   paint();
-  if (state.ended) debrief();
-  else if (!engine.save().length) toast(firstLine(),0);
-  else toast('Продолжаем с '+state.clock+'. Журнал смены: J.');
+  if (settings?.intro) intro();
+  else enterShift();
   schedule();
 
   return {
@@ -808,7 +957,7 @@ function startLivingShift(doc, win) {
       generation++;
       stopFrame();
       world.stop();
-      mute();
+      play('destroy');
       for (const off of listeners.splice(0)) off();
       if (talk.open) talk.close();
     }
@@ -816,4 +965,4 @@ function startLivingShift(doc, win) {
 }
 
 if (typeof document !== 'undefined' && typeof window !== 'undefined' &&
-    document.getElementById('walk')) startLivingShift();
+    document.getElementById('walk')) startLivingShift(document,window,{intro:true});
