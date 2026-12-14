@@ -373,9 +373,24 @@ async function browserChecks() {
         must(overflow.every(x=>x<=1),'horizontal clipping: '+JSON.stringify(overflow));
         if(await dialog.isVisible()) must(await dialog.evaluate(d=>d.contains(document.activeElement)), 'dialog lost focus');
       };
+      const enter = async(cold=false) => {
+        const intro=el('#talk[open][data-panel="intro"]');
+        await map.waitFor();
+        await intro.waitFor();
+        const sound=el('#choices [data-action="start-sound"]'),quiet=el('#choices [data-action="start-quiet"]');
+        must(await sound.isVisible()&&await quiet.isVisible(),'missing equal audio/silent entrances');
+        const before=await el('#clock').textContent();
+        await check();
+        if(cold)await capture('intro');
+        const listen=cold && !phone;
+        await hit(listen ? sound : quiet);
+        await intro.waitFor({state:'hidden'});
+        await el('#sound[aria-pressed="'+listen+'"]').waitFor();
+        must(await el('#clock').textContent()===before,'entering spent a turn');
+      };
       try {
         await p.goto(home);
-        await map.waitFor();
+        await enter(true);
         const metrics = await map.evaluate(c=>{
           const box=c.getBoundingClientRect();
           return {width:box.width,height:box.height,left:box.left,right:box.right,
@@ -397,6 +412,11 @@ async function browserChecks() {
           await p.keyboard.press('e');
         }
         await dialog.waitFor(); await check();
+        if(!phone) {
+          await hit(el('#dialogSound'));
+          await el('#sound[aria-pressed="false"]').waitFor();
+          must(await dialog.isVisible(),'dialog mute dismissed an order');
+        }
         await close();
         must(time===await el('#clock').textContent() && !(await history()).length,'walk spent turn');
         if(!phone)must(await map.evaluate(c=>c===document.activeElement),'keyboard focus not restored');
@@ -439,7 +459,7 @@ async function browserChecks() {
           await check();
           if(['chief/isolate:beryl','guard/exam:cinder','altar/recite','exit/finish'].includes(item)) await capture('step-'+i);
           if(item==='chief/isolate:beryl'){
-            await p.reload(); await map.waitFor();
+            await p.reload(); await enter();
             must(same(await history(),replay.save()) && await map.getAttribute('data-near')===s,'lost shift on reload');
           } else if(i<trace.length-1) await close();
         }
@@ -453,11 +473,11 @@ async function browserChecks() {
         await hit(el('#choices [data-action="cancel"]'));
         must(await raw()===prior,'reset cancel lost decisions');
         await p.evaluate(k=>localStorage.setItem(k,'broken-save'),key);
-        await p.reload(); await el('#save[data-error="1"]').waitFor();
+        await p.reload(); await enter(); await el('#save[data-error="1"]').waitFor();
         await hit(el('#use')); await hit(el('#choices [data-action="report"]')); await close();
         must(await raw()==='broken-save','corrupted history silently replaced');
         await p.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('unavailable')}}));
-        await p.reload(); await el('#save[data-error="1"]').waitFor();
+        await p.reload(); await enter(); await el('#save[data-error="1"]').waitFor();
         await hit(el('#use')); await hit(el('#choices [data-action="report"]'));
         must(await el('#clock').textContent()!==time,'cannot play without storage');
         must(!errors.length,errors.join('; '));
