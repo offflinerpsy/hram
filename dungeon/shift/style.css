@@ -1,0 +1,748 @@
+/* Used components only, extracted from the licensed local Hram Deft build in dungeon/index.html.
+   Tiny5 subsets are embedded: the shift works offline without a font request. */
+/*! daisyui
+MIT License
+
+Copyright (c) 2020 Pouya Saadeghi
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+/*! tailwindcss
+MIT License
+
+Copyright (c) Tailwind Labs, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+/*! @fontsource/tiny5
+Copyright 2026 The Tiny5 Project Authors (https://github.com/Gissio/font_tiny5) Tiny5-Italic[BLED,JITT,ROND,wdth,wght].ttf: Copyright 2026 The Tiny5 Project Authors (https://github.com/Gissio/font_tiny5)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+*/
+/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
+@font-face{font-family:HramPixel;font-weight:400;font-style:normal;font-display:swap;src:url(data:font/woff2;base64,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) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:HramPixel;font-weight:400;font-style:normal;font-display:swap;src:url(data:font/woff2;base64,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) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+.pixel-title{font-family:HramPixel,ui-monospace,monospace;font-weight:400;letter-spacing:0;font-synthesis:none}
+@layer deft {
+.btn{--size:calc(var(--size-field,.25rem) * 10);--btn-p:1rem;--btn-fg:var(--color-base-content);cursor:pointer;text-align:center;vertical-align:middle;outline-offset:2px;webkit-user-select:none;-webkit-user-select:none;user-select:none;border-width:var(--border);touch-action:manipulation;--btn-bg:var(--btn-color,var(--color-base-200));--btn-border:var(--btn-color,var(--color-base-200));border-start-start-radius:var(--join-ss,var(--radius-field));border-start-end-radius:var(--join-se,var(--radius-field));border-end-end-radius:var(--join-ee,var(--radius-field));border-end-start-radius:var(--join-es,var(--radius-field));flex-wrap:nowrap;flex-shrink:0;justify-content:center;align-items:center;gap:.375rem;font-weight:600;transition-property:color,background-color,border-color,box-shadow,transform;transition-duration:.2s;transition-timing-function:cubic-bezier(0,0,.2,1);display:inline-flex}@supports (color:color-mix(in lab, red, red)){.btn{--btn-border:color-mix(in oklab, var(--btn-color,var(--color-base-200)), #000 calc(var(--depth) * 5%))}}.btn{--btn-soft-bg:initial;--btn-shadow:0 3px 2px -2px var(--btn-bg), 0 4px 3px -2px var(--btn-bg)}@supports (color:color-mix(in lab, red, red)){.btn{--btn-shadow:0 3px 2px -2px color-mix(in oklab, var(--btn-bg) calc(var(--depth) * 30%), #0000), 0 4px 3px -2px color-mix(in oklab, var(--btn-bg) calc(var(--depth) * 30%), #0000)}}.btn{--btn-inset:0 .5px 0 .5px oklch(100% 0 0 / calc(var(--depth) * 6%));height:var(--size);padding-inline:var(--btn-p);font-size:var(--fontsize,.875rem);background-color:var(--btn-bg);color:var(--btn-fg);border-color:var(--btn-border);border-style:var(--btn-border-style,solid);outline-color:var(--btn-color,var(--color-base-content));--tw-prose-links:var(--btn-fg);background-image:none, var(--fx-noise);background-size:auto, calc(var(--noise,0) * 100%);text-shadow:0 .5px oklch(100% 0 0 / calc(var(--depth) * .15));box-shadow:var(--btn-inset) inset, var(--btn-shadow)}
+.avatar{vertical-align:middle;display:inline-flex;position:relative}
+.navbar{align-items:center;width:100%;min-height:4rem;padding:.5rem;display:flex}
+.btn-square{width:var(--size);height:var(--size);padding-inline:0}
+.btn-primary{--btn-color:var(--color-primary);--btn-fg:var(--color-primary-content);--btn-soft-bg:initial}
+.sr-only{clip-path:inset(50%);white-space:nowrap;border-width:0;width:1px;height:1px;margin:-1px;padding:0;position:absolute;overflow:hidden}
+.modal-box{background-color:var(--color-base-100);grid-row-start:1;grid-column-start:1;width:91.6667%;max-width:32rem;max-height:100vh;padding:1.5rem}
+}
+
+
+/* Night watch. The stage is one continuous scene, not an administrative grid. */
+:root {
+  color-scheme: dark;
+  --void: #090b15;
+  --ink: #10111f;
+  --slate: #343149;
+  --stone: #5a617b;
+  --paper: #fff1ce;
+  --muted: #bcbdd0;
+  --gold: #e5ae62;
+  --spark: #ff8e46;
+  --trace: #72e5d2;
+  --alarm: #ff9284;
+  --color-base-100: var(--ink);
+  --color-base-200: #24263a;
+  --color-base-content: var(--paper);
+  --color-primary: var(--gold);
+  --color-primary-content: #231925;
+  --size-field: 4.4px;
+  --radius-field: 0;
+  --border: 1px;
+  --depth: 0;
+  --ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  --pixel: HramPixel, var(--mono);
+}
+*, ::before, ::after { box-sizing: border-box; }
+html { background: var(--void); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  padding: 6px 12px;
+  padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+           max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  color: var(--paper);
+  background:
+    linear-gradient(180deg, #090b1522, transparent 50%, var(--void) 92%),
+    radial-gradient(ellipse at 50% 37%, #383448 0%, #171827 52%, var(--void) 85%);
+  font: 16px/1.4 var(--ui);
+  -webkit-text-size-adjust: 100%;
+}
+body::before {
+  position: fixed;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 94px, #050712 94px) 0 0/96px 36px repeat-x,
+    repeating-linear-gradient(0deg, #040616 0 2px, transparent 2px 36px),
+    repeating-linear-gradient(90deg, transparent 0 94px, #040616 94px 96px);
+  opacity: .13;
+}
+main {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 1188px);
+  width: min(100%, clamp(720px, calc(166.667svh - 330px), 1208px));
+  min-width: 0;
+  margin: auto;
+}
+h1,h2,p { margin: 0; }
+svg { display: block; flex: none; shape-rendering: crispEdges; }
+.symbols { position: absolute; width: 0; height: 0; pointer-events: none; }
+[hidden] { display: none !important; }
+::selection { background: #70403b; color: #fff; }
+button {
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  font: 650 15px/1.25 var(--ui);
+  touch-action: manipulation;
+  cursor: pointer;
+  color: inherit;
+  background: var(--color-base-200);
+  min-width: 0;
+  min-height: 44px;
+  height: auto;
+  padding: 8px 12px;
+  border: 1px solid var(--stone);
+  border-radius: 0;
+  box-shadow: inset 0 2px #9193bd30, inset 0 -3px #06071270, 0 2px #050610;
+  transition: color 90ms linear, border-color 90ms linear, background 90ms linear;
+}
+button:disabled { cursor: not-allowed; color: #a6a7ba; background: #171925; border-color: var(--slate); }
+button:not(:disabled):active { transform: translateY(1px); box-shadow: inset 0 2px #06071588; }
+button svg { width: 21px; height: 21px; }
+.btn-square { width: 44px; height: 44px; padding: 0; }
+:focus-visible { outline: 3px solid var(--trace); outline-offset: 2px; z-index: 1; }
+@media (hover:hover) {
+  button:not(:disabled):hover { border-color: var(--gold); background-color: #373750; color: var(--paper); }
+}
+
+/* Flanking masonry disappears before it can crowd the playable area. */
+.pillars { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
+.pillars svg {
+  position: absolute;
+  top: 17%;
+  width: clamp(0px, calc((100vw - 100%) / 2 - 56px), 144px);
+  height: auto;
+  opacity: .7;
+  background: radial-gradient(circle at 50% 45%, #fb773429, transparent 55%);
+}
+.pillars svg:first-child { right: calc(100% + clamp(0px, (100vw - 100%) / 4 - 8px, 18px)); }
+.pillars svg:last-child { left: calc(100% + clamp(0px, (100vw - 100%) / 4 - 8px, 18px)); transform: scaleX(-1); }
+@media (max-width: 890px) { .pillars { display: none; } }
+
+/* The four notches correspond to bells, not elapsed real time. */
+.navbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: clamp(18px, 3vw, 50px);
+  padding: 4px 3px 11px;
+  min-height: 0;
+}
+.nameplate,#watch,.switches,.tools { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.nameplate > svg { width: 36px; height: 42px; filter: drop-shadow(0 2px #070817); }
+.nameplate h1,#clock { font: 400 34px/.98 var(--pixel); text-shadow: 0 3px #050611; }
+.nameplate p,#phase {
+  margin-top: 3px;
+  font: 650 12px/1.15 var(--ui);
+  color: var(--gold);
+  letter-spacing: .065em;
+  text-transform: uppercase;
+}
+#watch { --tint: var(--gold); --time: 0deg; }
+#watch[data-alarm="warning"] { --tint: var(--spark); }
+#watch[data-alarm="critical"] { --tint: var(--alarm); }
+#watch[data-alarm="clear"] { --tint: var(--trace); }
+#clock { color: var(--tint); font-size: 30px; font-variant-numeric: tabular-nums; }
+#phase { color: var(--muted); letter-spacing: .025em; text-transform: none; }
+.dial {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: conic-gradient(var(--tint) var(--time), #535068 var(--time));
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #10111f;
+}
+.dial::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  background: var(--ink);
+  border-radius: 50%;
+}
+.dial::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  position: absolute;
+  color: var(--tint);
+  box-shadow: 0 -20px, 20px 0, 0 20px, -20px 0;
+}
+.dial svg { width: 22px; height: 22px; z-index: 1; }
+.switches { gap: 6px; }
+.switches button { color: #ddd7c5; background: #181a2b; border-color: #45465d; }
+#sound[aria-pressed="true"] { border-color: var(--trace); color: var(--trace); }
+#sound[aria-pressed="false"] use[href="#sound-on"],
+#sound[aria-pressed="true"] use[href="#sound-off"] { display: none; }
+
+/* Central vault */
+.cabinet {
+  position: relative;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px #0a0a15, 0 8px 0 -3px #06060f, 0 22px 68px #03030bcc;
+}
+.scene { position: relative; border: 4px solid #665044; background: #0e1020; }
+.scene::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  pointer-events: none;
+  box-shadow: inset 0 1px #d09a5a, inset 0 -1px #a27352, inset 0 0 0 2px #776055;
+}
+#walk {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5/3;
+  image-rendering: pixelated;
+  cursor: crosshair;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#walk:focus-visible { outline-offset: -3px; }
+.corner {
+  position: absolute;
+  width: 21px; height: 21px;
+  pointer-events: none;
+  background:
+    linear-gradient(#fff1ce,#fff1ce) 3px 3px/3px 3px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) 0 0/100% 4px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) 0 0/4px 100% no-repeat,
+    linear-gradient(#b67545,#b67545) 0 0/9px 9px no-repeat;
+}
+.tl { top: -4px; left: -4px; }
+.tr { top: -4px; right: -4px; transform: scaleX(-1); }
+.bl { bottom: -4px; left: -4px; transform: scaleY(-1); }
+.br { bottom: -4px; right: -4px; transform: scale(-1); }
+
+
+/* Dispatch and objective share one reserved line. Neither covers the world. */
+.objective {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 10px;
+  min-height: 44px;
+  padding: 9px 16px;
+  font-size: 15px;
+  font-weight: 580;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+  background: #1b1a2a;
+  border-bottom: 1px solid #393749;
+  color: var(--paper);
+}
+.objective svg { width: 18px; height: 18px; grid-area: 1/1; color: var(--gold); }
+#task,#toast { grid-area: 1/2; }
+#toast { color: #a4f5e3; }
+#toast:not([hidden]):not(:empty) ~ #task { opacity: 0; pointer-events: none; user-select: none; }
+#toast:not([hidden]):not(:empty) ~ svg { color: var(--trace); }
+.commands {
+  padding: 10px 14px 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(146px, 24%) auto;
+  grid-template-areas: "place use tools";
+  align-items: center;
+  gap: 12px;
+  border: solid #393749;
+  border-width: 0 1px 2px;
+  background: linear-gradient(180deg, #161724 0%, #10111e 100%);
+}
+.where {
+  grid-area: place;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  grid-template-areas: "face room" "face near";
+  column-gap: 10px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+#room { grid-area: room; color: var(--muted); font-size: 13px; line-height: 1.25; }
+#near { grid-area: near; color: var(--paper); font-size: 16px; font-weight: 680; line-height: 1.23; }
+.where .portrait { grid-area: face; width: 46px; }
+#use {
+  grid-area: use;
+  min-height: 46px;
+  background: var(--gold);
+  border: 1px solid #e8bb74;
+  color: #221421;
+  font: 700 16px/1.2 var(--ui);
+  box-shadow: inset 0 3px #ffdd94, inset 0 -4px #aa683f, 0 2px #080911;
+}
+#use:active { box-shadow: inset 0 3px #aa683f; }
+@media (hover:hover) { #use:not(:disabled):hover { background-color: #ffd28d; color: #170d17; border-color: #ffebba; } }
+.tools { grid-area: tools; gap: 7px; }
+.tools button { min-height: 46px; }
+.tools svg { width: 24px; height: 24px; }
+.pad {
+  --step: 44px;
+  display: none;
+  grid-area: pad;
+  position: relative;
+  grid-template-columns: repeat(3,var(--step));
+  grid-template-rows: repeat(3,var(--step));
+  gap: 2px;
+  align-content: center;
+  justify-content: center;
+}
+.pad::before {
+  content: "";
+  place-self: center;
+  grid-area: 2/2;
+  width: 14px; height: 14px;
+  transform: rotate(45deg);
+  border: 3px solid #67657a;
+  box-shadow: 0 0 0 3px #10111f, 0 0 0 4px #494458;
+}
+.pad button { width: var(--step); height: var(--step); touch-action: none; color: #e4e4d0; }
+.pad svg { width: 19px; height: 19px; pointer-events: none; }
+[data-step="up"] { grid-area: 1/2; }
+[data-step="left"] { grid-area: 2/1; }
+[data-step="down"] { grid-area: 3/2; }
+[data-step="right"] { grid-area: 2/3; }
+[data-step="left"] svg { transform: rotate(-90deg); }
+[data-step="down"] svg { transform: rotate(180deg); }
+[data-step="right"] svg { transform: rotate(90deg); }
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 2px 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.directions { overflow-wrap: anywhere; }
+.directions p + p { margin-top: 3px; }
+kbd {
+  font: 600 12px/1.25 var(--mono);
+  padding: 1px 4px;
+  color: var(--paper);
+  background: #1f2131;
+  border-bottom: 2px solid #4a4960;
+}
+#save[data-error] { color: var(--alarm); }
+#reset { padding: 6px 8px; font-size: 14px; color: var(--muted); border-color: #38394b; background: #11121e; box-shadow: none; }
+#reset svg { width: 16px; height: 16px; }
+
+/* Portrait choice follows the person at your feet, never a hard-coded room. */
+.portrait {
+  color: var(--trace);
+  width: 68px;
+  height: auto;
+  aspect-ratio: 1;
+  background: #171a2b;
+  box-shadow: 0 0 0 1px #6c5a54, 0 0 0 3px #0a0c17;
+}
+.portrait use { display: none; }
+#near:is([data-face=""],:not([data-face])) + .portrait use[href="#crest"],
+#near[data-face="guard"] + .portrait use[href="#face-guard"],
+#near[data-face="chief"] + .portrait use[href="#face-chief"],
+#near[data-face="trainer"] + .portrait use[href="#face-trainer"],
+#near:is([data-face="cell"],[data-face="quarantine"]) + .portrait use[href="#face-cell"],
+#near[data-face="altar"] + .portrait use[href="#face-altar"],
+#near[data-face="exit"] + .portrait use[href="#face-exit"],
+#near[data-face="archive"] + .portrait use[href="#book"],
+#talk[data-face="guard"] .portrait use[href="#face-guard"],
+#talk[data-face="chief"] .portrait use[href="#face-chief"],
+#talk[data-face="trainer"] .portrait use[href="#face-trainer"],
+#talk:is([data-face="cell"],[data-face="quarantine"]) .portrait use[href="#face-cell"],
+#talk[data-face="altar"] .portrait use[href="#face-altar"],
+#talk[data-face="exit"] .portrait use[href="#face-exit"],
+#talk:is([data-face="archive"],[data-face="journal"]) .portrait use[href="#book"],
+#talk[data-face="routes"] .portrait use[href="#plan"],
+#talk[data-face="pause"] .portrait use[href="#rest"] { display: block; }
+#near[data-face="quarantine"] + .portrait,
+#talk[data-face="quarantine"] .portrait { color: var(--alarm); }
+
+/* Native modal: the close key remains reachable in long case files. */
+html:has(#talk[open]) { overflow: hidden; }
+#talk {
+  --gap: clamp(14px, 3vw, 22px);
+  --trim: var(--gold);
+  margin: auto;
+  width: min(610px, calc(100vw - 28px));
+  max-width: none;
+  max-height: calc(100vh - 44px);
+  max-height: min(92dvh, calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  padding: 0 var(--gap) var(--gap);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 112px 12px;
+  color: var(--paper);
+  background: #171826;
+  border: 2px solid #8d654c;
+  box-shadow: 0 0 0 3px #070811, inset 0 0 0 2px #302c38, 0 12px 46px #000a;
+  overflow-wrap: anywhere;
+  scrollbar-color: #75748d #121322;
+}
+#talk::backdrop { background: #040511b8; }
+#talk[data-face="trainer"],#talk[data-panel="debrief"] { --trim: var(--trace); }
+#talk[data-face="quarantine"],#talk[data-panel="reset"],#talk[data-panel="confirm"] { --trim: var(--alarm); }
+.dialog-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) 44px;
+  align-items: center;
+  gap: 15px;
+  background: #202133;
+  padding: 14px var(--gap);
+  margin-inline: calc(-1 * var(--gap));
+  border-bottom: 2px solid #4c3f41;
+  box-shadow: 0 5px 0 #0c0c1622;
+}
+#speaker { font: 400 clamp(24px, 4vw, 32px)/1.08 var(--pixel); color: var(--trim); text-shadow: 0 3px #0d0e1b; }
+#close { background: #181928; }
+#close svg { width: 16px; height: 16px; }
+#speech,#effect { white-space: pre-line; }
+#speech { line-height: 1.55; margin-top: var(--gap); }
+#effect:not(:empty) {
+  margin-top: 14px;
+  border-left: 3px solid var(--trim);
+  padding: 9px 12px;
+  color: var(--trim);
+  background: #10121f;
+  line-height: 1.45;
+}
+#choices {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 9px;
+  margin-top: var(--gap);
+}
+#choices:empty { display: none; }
+#choices > * { min-width: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+#choices button {
+  position: relative;
+  display: block;
+  padding: 12px 12px 13px 32px;
+  min-height: 48px;
+  line-height: 1.3;
+  scroll-margin-block: 4px;
+}
+#choices button::before {
+  content: "";
+  position: absolute;
+  top: 17px; left: 13px;
+  width: 9px; height: 9px;
+  border: 2px solid var(--gold);
+  transform: rotate(45deg);
+}
+#choices button:is(:hover,:focus-visible)::before { background: var(--gold); }
+#choices strong,#choices small { display: block; }
+#choices strong { font: 670 16px/1.35 var(--ui); }
+#choices small {
+  margin-top: 4px;
+  white-space: pre-line;
+  color: #cbccd9;
+  font: 400 14px/1.45 var(--ui);
+}
+#choices [data-danger="true"] { background: #462533; border-color: #db7f78; color: #ffccba; }
+#choices [data-danger="true"]::before { border-color: var(--alarm); }
+#choices [data-danger="true"]:hover { background: #622d3d; }
+#choices [data-danger="true"] small { color: #ffe4d8; }
+#choices [data-action="resume"] { border-color: var(--trace); color: var(--trace); }
+#choices .entry { padding: 10px 4px; border-bottom: 1px solid #424152; }
+#choices .entry strong { color: var(--gold); font-size: 15px; }
+#choices [data-result="pass"] strong { color: var(--trace); }
+#choices [data-result="fail"] strong { color: var(--alarm); }
+#talk[data-panel="journal"] .entry {
+  display: grid;
+  grid-template-columns: 6ch minmax(0,1fr);
+  gap: 10px;
+  align-items: baseline;
+}
+#talk[data-panel="journal"] .entry strong { font-family: var(--mono); }
+#talk[data-panel="journal"] .entry small { margin: 0; }
+#talk[data-panel="debrief"] #speech::first-line { color: var(--trace); font-weight: 700; }
+@media (min-width: 580px) {
+  #talk[data-panel="routes"] #choices { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+
+
+/* Tablets and touch laptops keep the D-pad even when a mouse is attached. */
+@media (min-width: 721px) and (any-pointer: coarse) {
+  .commands {
+    grid-template-areas: "pad place tools" "pad use tools";
+    grid-template-columns: auto minmax(0,1fr) minmax(165px,25%);
+    grid-template-rows: auto auto;
+    column-gap: 20px;
+    row-gap: 7px;
+  }
+  .pad { display: grid; }
+  .tools { display: grid; align-self: stretch; padding-block: 8px; }
+  #help span { display: none; }
+}
+@media (max-width: 720px) {
+  body {
+    padding: 6px 8px;
+    padding: max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right))
+             max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  }
+  .navbar { grid-template-columns: 1fr minmax(0,1fr) auto; gap: 8px; padding: 4px 0 10px; }
+  .nameplate,#watch { gap: 7px; }
+  .nameplate > svg { width: 26px; height: 32px; }
+  .nameplate h1 { font-size: 27px; }
+  .nameplate p,#phase { font-size: 12px; letter-spacing: 0; }
+  .nameplate p { text-transform: none; color: #e5bc88; }
+  .nameplate p span { display: none; }
+  #clock { font-size: 25px; }
+  .dial { width: 32px; height: 32px; }
+  .dial svg { width: 18px; height: 18px; }
+  .dial::after { box-shadow: 0 -15px, 15px 0, 0 15px, -15px 0; }
+  .switches { gap: 4px; }
+  .objective {
+    min-height: 4.05em;
+    padding: 10px 12px;
+    gap: 8px;
+    grid-template-columns: 17px minmax(0,1fr);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .commands {
+    grid-template-areas: "pad place" "pad use" "tools tools";
+    grid-template-columns: auto minmax(0,1fr);
+    grid-template-rows: minmax(54px,auto) minmax(58px,auto) auto;
+    gap: 10px 14px;
+    padding: 12px;
+  }
+  .pad { display: grid; --step: clamp(44px, 12vw, 54px); }
+  .where { align-self: end; }
+  #use { align-self: start; min-height: 56px; }
+  .tools { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-top: 4px; }
+  .tools button { padding-inline: 5px; }
+  .tools svg { width: 21px; height: 21px; }
+  footer { font-size: 13px; gap: 9px; flex-wrap: wrap; }
+  .directions { flex: 1 1 275px; }
+  #help span { display: none; }
+  #reset { margin-left: auto; }
+  .dialog-head { gap: 10px; padding-block: 11px; }
+  .dialog-head .portrait { width: 52px; }
+  #talk { scroll-padding-top: 118px; }
+}
+@media (max-width: 460px) {
+  .where { grid-template-columns: minmax(0,1fr); grid-template-areas: "room" "near"; gap: 4px; }
+  .where .portrait { display: none; }
+  #near { font-size: 15px; }
+  #room { font-size: 13px; }
+  #talk { width: calc(100vw - 16px); }
+  .commands { padding: 10px; gap: 8px 12px; }
+  .corner { width: 14px; height: 14px; }
+  .dialog-head .portrait { width: 44px; }
+  .dialog-head { gap: 10px; }
+  #choices button { padding-left: 27px; }
+  #choices button::before { left: 10px; width: 8px; height: 8px; }
+}
+@media (max-width: 374px) {
+  body { padding-inline: max(2px, env(safe-area-inset-left)) max(2px, env(safe-area-inset-right)); }
+  .nameplate > svg { display: none; }
+  .navbar { gap: 5px; padding-inline: 4px; }
+  .nameplate h1 { font-size: 24px; }
+  .dial { display: none; }
+  .commands { padding: 8px; gap: 7px; }
+  .tools button { font-size: 14px; }
+  .objective { padding: 8px; }
+  #use { padding-inline: 4px; font-size: 15px; }
+  footer { padding-inline: 8px; }
+}
+
+/* Landscape phones: play on the left; touch and order by the right thumb. */
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 620px) {
+  main { width: min(100%, 1040px); }
+  .pillars { display: none; }
+  .navbar { grid-template-columns: minmax(0,1fr) auto auto; gap: 18px; padding: 0 0 6px; }
+  .nameplate h1,#clock { font-size: 24px; }
+  .nameplate p,#phase { margin: 0; font-size: 12px; }
+  .nameplate > svg { width: 30px; height: 34px; }
+  .dial { display: none; }
+  .cabinet { display: grid; grid-template-columns: minmax(0,1fr) clamp(270px,34vw,320px); }
+  .scene { align-self: center; }
+  .console { align-self: center; }
+  .objective { padding: 7px 9px; min-height: 48px; font-size: 14px; grid-template-columns: 16px minmax(0,1fr); gap: 6px; }
+  .objective svg { width: 16px; height: 16px; }
+  .commands {
+    grid-template-areas: "pad place" "pad use" "tools tools";
+    grid-template-columns: 136px minmax(0,1fr);
+    grid-template-rows: auto auto auto;
+    padding: 7px;
+    gap: 7px;
+  }
+  .where { grid-template-columns: minmax(0,1fr); grid-template-areas: "room" "near"; align-self: end; }
+  .where .portrait { display: none; }
+  #room { font-size: 12px; }
+  #near { font-size: 14px; }
+  #use { padding-inline: 3px; font-size: 14px; align-self: start; min-height: 46px; }
+  .pad { display: grid; --step: 44px; }
+  .tools { display: grid; grid-template-columns: 1fr 1fr; margin: 0; padding: 0; }
+  .tools button { padding: 5px; font-size: 14px; }
+  .tools svg { width: 18px; height: 18px; }
+  footer { padding-top: 8px; }
+  #help span { display: none; }
+}
+@media (max-height: 450px) {
+  .dialog-head { position: static; padding-block: 8px; }
+  .dialog-head .portrait { width: 40px; }
+  #speaker { font-size: 24px; }
+  #talk { scroll-padding-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none; }
+  button:not(:disabled):active { transform: none; }
+}
+@media (forced-colors: active) {
+  button, #talk, .scene { border: 2px solid ButtonText; }
+  button:focus-visible,#walk:focus-visible { outline: 3px solid Highlight; }
+  .portrait,.nameplate>svg,.tools svg,.objective svg,.dial { forced-color-adjust: none; }
+  #choices button::before { border-color: ButtonText; }
+}
