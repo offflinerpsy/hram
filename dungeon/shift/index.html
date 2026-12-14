@@ -1,0 +1,3581 @@
+<!doctype html>
+<html lang="ru" data-theme="dim">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Храм · Темница · Ночная смена</title>
+  <style>
+/* Used components only, extracted from the licensed local Hram Deft build in dungeon/index.html.
+   Tiny5 subsets are embedded: the shift works offline without a font request. */
+/*! daisyui
+MIT License
+
+Copyright (c) 2020 Pouya Saadeghi
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+/*! tailwindcss
+MIT License
+
+Copyright (c) Tailwind Labs, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+/*! @fontsource/tiny5
+Copyright 2026 The Tiny5 Project Authors (https://github.com/Gissio/font_tiny5) Tiny5-Italic[BLED,JITT,ROND,wdth,wght].ttf: Copyright 2026 The Tiny5 Project Authors (https://github.com/Gissio/font_tiny5)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+*/
+/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
+@font-face{font-family:HramPixel;font-weight:400;font-style:normal;font-display:swap;src:url(data:font/woff2;base64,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) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:HramPixel;font-weight:400;font-style:normal;font-display:swap;src:url(data:font/woff2;base64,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) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+.pixel-title{font-family:HramPixel,ui-monospace,monospace;font-weight:400;letter-spacing:0;font-synthesis:none}
+@layer deft {
+.btn{--size:calc(var(--size-field,.25rem) * 10);--btn-p:1rem;--btn-fg:var(--color-base-content);cursor:pointer;text-align:center;vertical-align:middle;outline-offset:2px;webkit-user-select:none;-webkit-user-select:none;user-select:none;border-width:var(--border);touch-action:manipulation;--btn-bg:var(--btn-color,var(--color-base-200));--btn-border:var(--btn-color,var(--color-base-200));border-start-start-radius:var(--join-ss,var(--radius-field));border-start-end-radius:var(--join-se,var(--radius-field));border-end-end-radius:var(--join-ee,var(--radius-field));border-end-start-radius:var(--join-es,var(--radius-field));flex-wrap:nowrap;flex-shrink:0;justify-content:center;align-items:center;gap:.375rem;font-weight:600;transition-property:color,background-color,border-color,box-shadow,transform;transition-duration:.2s;transition-timing-function:cubic-bezier(0,0,.2,1);display:inline-flex}@supports (color:color-mix(in lab, red, red)){.btn{--btn-border:color-mix(in oklab, var(--btn-color,var(--color-base-200)), #000 calc(var(--depth) * 5%))}}.btn{--btn-soft-bg:initial;--btn-shadow:0 3px 2px -2px var(--btn-bg), 0 4px 3px -2px var(--btn-bg)}@supports (color:color-mix(in lab, red, red)){.btn{--btn-shadow:0 3px 2px -2px color-mix(in oklab, var(--btn-bg) calc(var(--depth) * 30%), #0000), 0 4px 3px -2px color-mix(in oklab, var(--btn-bg) calc(var(--depth) * 30%), #0000)}}.btn{--btn-inset:0 .5px 0 .5px oklch(100% 0 0 / calc(var(--depth) * 6%));height:var(--size);padding-inline:var(--btn-p);font-size:var(--fontsize,.875rem);background-color:var(--btn-bg);color:var(--btn-fg);border-color:var(--btn-border);border-style:var(--btn-border-style,solid);outline-color:var(--btn-color,var(--color-base-content));--tw-prose-links:var(--btn-fg);background-image:none, var(--fx-noise);background-size:auto, calc(var(--noise,0) * 100%);text-shadow:0 .5px oklch(100% 0 0 / calc(var(--depth) * .15));box-shadow:var(--btn-inset) inset, var(--btn-shadow)}
+.avatar{vertical-align:middle;display:inline-flex;position:relative}
+.navbar{align-items:center;width:100%;min-height:4rem;padding:.5rem;display:flex}
+.btn-square{width:var(--size);height:var(--size);padding-inline:0}
+.btn-primary{--btn-color:var(--color-primary);--btn-fg:var(--color-primary-content);--btn-soft-bg:initial}
+.sr-only{clip-path:inset(50%);white-space:nowrap;border-width:0;width:1px;height:1px;margin:-1px;padding:0;position:absolute;overflow:hidden}
+.modal-box{background-color:var(--color-base-100);grid-row-start:1;grid-column-start:1;width:91.6667%;max-width:32rem;max-height:100vh;padding:1.5rem}
+}
+
+
+/* Night watch. The stage is one continuous scene, not an administrative grid. */
+:root {
+  color-scheme: dark;
+  --void: #090b15;
+  --ink: #10111f;
+  --slate: #343149;
+  --stone: #5a617b;
+  --paper: #fff1ce;
+  --muted: #bcbdd0;
+  --gold: #e5ae62;
+  --spark: #ff8e46;
+  --trace: #72e5d2;
+  --alarm: #ff9284;
+  --color-base-100: var(--ink);
+  --color-base-200: #24263a;
+  --color-base-content: var(--paper);
+  --color-primary: var(--gold);
+  --color-primary-content: #231925;
+  --size-field: 4.4px;
+  --radius-field: 0;
+  --border: 1px;
+  --depth: 0;
+  --ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  --pixel: HramPixel, var(--mono);
+}
+*, ::before, ::after { box-sizing: border-box; }
+html { background: var(--void); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  padding: 6px 12px;
+  padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+           max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  color: var(--paper);
+  background:
+    linear-gradient(180deg, #090b1522, transparent 50%, var(--void) 92%),
+    radial-gradient(ellipse at 50% 37%, #383448 0%, #171827 52%, var(--void) 85%);
+  font: 16px/1.4 var(--ui);
+  -webkit-text-size-adjust: 100%;
+}
+body::before {
+  position: fixed;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 94px, #050712 94px) 0 0/96px 36px repeat-x,
+    repeating-linear-gradient(0deg, #040616 0 2px, transparent 2px 36px),
+    repeating-linear-gradient(90deg, transparent 0 94px, #040616 94px 96px);
+  opacity: .13;
+}
+main {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 1188px);
+  width: min(100%, clamp(720px, calc(166.667svh - 330px), 1208px));
+  min-width: 0;
+  margin: auto;
+}
+h1,h2,p { margin: 0; }
+svg { display: block; flex: none; shape-rendering: crispEdges; }
+.symbols { position: absolute; width: 0; height: 0; pointer-events: none; }
+[hidden] { display: none !important; }
+::selection { background: #70403b; color: #fff; }
+button {
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  font: 650 15px/1.25 var(--ui);
+  touch-action: manipulation;
+  cursor: pointer;
+  color: inherit;
+  background: var(--color-base-200);
+  min-width: 0;
+  min-height: 44px;
+  height: auto;
+  padding: 8px 12px;
+  border: 1px solid var(--stone);
+  border-radius: 0;
+  box-shadow: inset 0 2px #9193bd30, inset 0 -3px #06071270, 0 2px #050610;
+  transition: color 90ms linear, border-color 90ms linear, background 90ms linear;
+}
+button:disabled { cursor: not-allowed; color: #a6a7ba; background: #171925; border-color: var(--slate); }
+button:not(:disabled):active { transform: translateY(1px); box-shadow: inset 0 2px #06071588; }
+button svg { width: 21px; height: 21px; }
+.btn-square { width: 44px; height: 44px; padding: 0; }
+:focus-visible { outline: 3px solid var(--trace); outline-offset: 2px; z-index: 1; }
+@media (hover:hover) {
+  button:not(:disabled):hover { border-color: var(--gold); background-color: #373750; color: var(--paper); }
+}
+
+/* Flanking masonry disappears before it can crowd the playable area. */
+.pillars { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
+.pillars svg {
+  position: absolute;
+  top: 17%;
+  width: clamp(0px, calc((100vw - 100%) / 2 - 56px), 144px);
+  height: auto;
+  opacity: .7;
+  background: radial-gradient(circle at 50% 45%, #fb773429, transparent 55%);
+}
+.pillars svg:first-child { right: calc(100% + clamp(0px, (100vw - 100%) / 4 - 8px, 18px)); }
+.pillars svg:last-child { left: calc(100% + clamp(0px, (100vw - 100%) / 4 - 8px, 18px)); transform: scaleX(-1); }
+@media (max-width: 890px) { .pillars { display: none; } }
+
+/* The four notches correspond to bells, not elapsed real time. */
+.navbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: clamp(18px, 3vw, 50px);
+  padding: 4px 3px 11px;
+  min-height: 0;
+}
+.nameplate,#watch,.switches,.tools { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.nameplate > svg { width: 36px; height: 42px; filter: drop-shadow(0 2px #070817); }
+.nameplate h1,#clock { font: 400 34px/.98 var(--pixel); text-shadow: 0 3px #050611; }
+.nameplate p,#phase {
+  margin-top: 3px;
+  font: 650 12px/1.15 var(--ui);
+  color: var(--gold);
+  letter-spacing: .065em;
+  text-transform: uppercase;
+}
+#watch { --tint: var(--gold); --time: 0deg; }
+#watch[data-alarm="warning"] { --tint: var(--spark); }
+#watch[data-alarm="critical"] { --tint: var(--alarm); }
+#watch[data-alarm="clear"] { --tint: var(--trace); }
+#clock { color: var(--tint); font-size: 30px; font-variant-numeric: tabular-nums; }
+#phase { color: var(--muted); letter-spacing: .025em; text-transform: none; }
+.dial {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: conic-gradient(var(--tint) var(--time), #535068 var(--time));
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #10111f;
+}
+.dial::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  background: var(--ink);
+  border-radius: 50%;
+}
+.dial::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  position: absolute;
+  color: var(--tint);
+  box-shadow: 0 -20px, 20px 0, 0 20px, -20px 0;
+}
+.dial svg { width: 22px; height: 22px; z-index: 1; }
+.switches { gap: 6px; }
+.switches button { color: #ddd7c5; background: #181a2b; border-color: #45465d; }
+#sound[aria-pressed="true"] { border-color: var(--trace); color: var(--trace); }
+#sound[aria-pressed="false"] use[href="#sound-on"],
+#sound[aria-pressed="true"] use[href="#sound-off"] { display: none; }
+
+/* Central vault */
+.cabinet {
+  position: relative;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px #0a0a15, 0 8px 0 -3px #06060f, 0 22px 68px #03030bcc;
+}
+.scene { position: relative; border: 4px solid #665044; background: #0e1020; }
+.scene::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  pointer-events: none;
+  box-shadow: inset 0 1px #d09a5a, inset 0 -1px #a27352, inset 0 0 0 2px #776055;
+}
+#walk {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5/3;
+  image-rendering: pixelated;
+  cursor: crosshair;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#walk:focus-visible { outline-offset: -3px; }
+.corner {
+  position: absolute;
+  width: 21px; height: 21px;
+  pointer-events: none;
+  background:
+    linear-gradient(#fff1ce,#fff1ce) 3px 3px/3px 3px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) 0 0/100% 4px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) 0 0/4px 100% no-repeat,
+    linear-gradient(#b67545,#b67545) 0 0/9px 9px no-repeat;
+}
+.tl { top: -4px; left: -4px; }
+.tr { top: -4px; right: -4px; transform: scaleX(-1); }
+.bl { bottom: -4px; left: -4px; transform: scaleY(-1); }
+.br { bottom: -4px; right: -4px; transform: scale(-1); }
+
+
+/* Dispatch and objective share one reserved line. Neither covers the world. */
+.objective {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 10px;
+  min-height: 44px;
+  padding: 9px 16px;
+  font-size: 15px;
+  font-weight: 580;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+  background: #1b1a2a;
+  border-bottom: 1px solid #393749;
+  color: var(--paper);
+}
+.objective svg { width: 18px; height: 18px; grid-area: 1/1; color: var(--gold); }
+#task,#toast { grid-area: 1/2; }
+#toast { color: #a4f5e3; }
+#toast:not([hidden]):not(:empty) ~ #task { opacity: 0; pointer-events: none; user-select: none; }
+#toast:not([hidden]):not(:empty) ~ svg { color: var(--trace); }
+.commands {
+  padding: 10px 14px 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(146px, 24%) auto;
+  grid-template-areas: "place use tools";
+  align-items: center;
+  gap: 12px;
+  border: solid #393749;
+  border-width: 0 1px 2px;
+  background: linear-gradient(180deg, #161724 0%, #10111e 100%);
+}
+.where {
+  grid-area: place;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  grid-template-areas: "face room" "face near";
+  column-gap: 10px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+#room { grid-area: room; color: var(--muted); font-size: 13px; line-height: 1.25; }
+#near { grid-area: near; color: var(--paper); font-size: 16px; font-weight: 680; line-height: 1.23; }
+.where .portrait { grid-area: face; width: 46px; }
+#use {
+  grid-area: use;
+  min-height: 46px;
+  background: var(--gold);
+  border: 1px solid #e8bb74;
+  color: #221421;
+  font: 700 16px/1.2 var(--ui);
+  box-shadow: inset 0 3px #ffdd94, inset 0 -4px #aa683f, 0 2px #080911;
+}
+#use:active { box-shadow: inset 0 3px #aa683f; }
+@media (hover:hover) { #use:not(:disabled):hover { background-color: #ffd28d; color: #170d17; border-color: #ffebba; } }
+.tools { grid-area: tools; gap: 7px; }
+.tools button { min-height: 46px; }
+.tools svg { width: 24px; height: 24px; }
+.pad {
+  --step: 44px;
+  display: none;
+  grid-area: pad;
+  position: relative;
+  grid-template-columns: repeat(3,var(--step));
+  grid-template-rows: repeat(3,var(--step));
+  gap: 2px;
+  align-content: center;
+  justify-content: center;
+}
+.pad::before {
+  content: "";
+  place-self: center;
+  grid-area: 2/2;
+  width: 14px; height: 14px;
+  transform: rotate(45deg);
+  border: 3px solid #67657a;
+  box-shadow: 0 0 0 3px #10111f, 0 0 0 4px #494458;
+}
+.pad button { width: var(--step); height: var(--step); touch-action: none; color: #e4e4d0; }
+.pad svg { width: 19px; height: 19px; pointer-events: none; }
+[data-step="up"] { grid-area: 1/2; }
+[data-step="left"] { grid-area: 2/1; }
+[data-step="down"] { grid-area: 3/2; }
+[data-step="right"] { grid-area: 2/3; }
+[data-step="left"] svg { transform: rotate(-90deg); }
+[data-step="down"] svg { transform: rotate(180deg); }
+[data-step="right"] svg { transform: rotate(90deg); }
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 2px 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.directions { overflow-wrap: anywhere; }
+.directions p + p { margin-top: 3px; }
+kbd {
+  font: 600 12px/1.25 var(--mono);
+  padding: 1px 4px;
+  color: var(--paper);
+  background: #1f2131;
+  border-bottom: 2px solid #4a4960;
+}
+#save[data-error] { color: var(--alarm); }
+#reset { padding: 6px 8px; font-size: 14px; color: var(--muted); border-color: #38394b; background: #11121e; box-shadow: none; }
+#reset svg { width: 16px; height: 16px; }
+
+/* Portrait choice follows the person at your feet, never a hard-coded room. */
+.portrait {
+  color: var(--trace);
+  width: 68px;
+  height: auto;
+  aspect-ratio: 1;
+  background: #171a2b;
+  box-shadow: 0 0 0 1px #6c5a54, 0 0 0 3px #0a0c17;
+}
+.portrait use { display: none; }
+#near:is([data-face=""],:not([data-face])) + .portrait use[href="#crest"],
+#near[data-face="guard"] + .portrait use[href="#face-guard"],
+#near[data-face="chief"] + .portrait use[href="#face-chief"],
+#near[data-face="trainer"] + .portrait use[href="#face-trainer"],
+#near:is([data-face="cell"],[data-face="quarantine"]) + .portrait use[href="#face-cell"],
+#near[data-face="altar"] + .portrait use[href="#face-altar"],
+#near[data-face="exit"] + .portrait use[href="#face-exit"],
+#near[data-face="archive"] + .portrait use[href="#book"],
+#talk[data-face="guard"] .portrait use[href="#face-guard"],
+#talk[data-face="chief"] .portrait use[href="#face-chief"],
+#talk[data-face="trainer"] .portrait use[href="#face-trainer"],
+#talk:is([data-face="cell"],[data-face="quarantine"]) .portrait use[href="#face-cell"],
+#talk[data-face="altar"] .portrait use[href="#face-altar"],
+#talk[data-face="exit"] .portrait use[href="#face-exit"],
+#talk:is([data-face="archive"],[data-face="journal"]) .portrait use[href="#book"],
+#talk[data-face="routes"] .portrait use[href="#plan"],
+#talk[data-face="pause"] .portrait use[href="#rest"] { display: block; }
+#near[data-face="quarantine"] + .portrait,
+#talk[data-face="quarantine"] .portrait { color: var(--alarm); }
+
+/* Native modal: the close key remains reachable in long case files. */
+html:has(#talk[open]) { overflow: hidden; }
+#talk {
+  --gap: clamp(14px, 3vw, 22px);
+  --trim: var(--gold);
+  margin: auto;
+  width: min(610px, calc(100vw - 28px));
+  max-width: none;
+  max-height: calc(100vh - 44px);
+  max-height: min(92dvh, calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  padding: 0 var(--gap) var(--gap);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 112px 12px;
+  color: var(--paper);
+  background: #171826;
+  border: 2px solid #8d654c;
+  box-shadow: 0 0 0 3px #070811, inset 0 0 0 2px #302c38, 0 12px 46px #000a;
+  overflow-wrap: anywhere;
+  scrollbar-color: #75748d #121322;
+}
+#talk::backdrop { background: #040511b8; }
+#talk[data-face="trainer"],#talk[data-panel="debrief"] { --trim: var(--trace); }
+#talk[data-face="quarantine"],#talk[data-panel="reset"],#talk[data-panel="confirm"] { --trim: var(--alarm); }
+.dialog-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) 44px;
+  align-items: center;
+  gap: 15px;
+  background: #202133;
+  padding: 14px var(--gap);
+  margin-inline: calc(-1 * var(--gap));
+  border-bottom: 2px solid #4c3f41;
+  box-shadow: 0 5px 0 #0c0c1622;
+}
+#speaker { font: 400 clamp(24px, 4vw, 32px)/1.08 var(--pixel); color: var(--trim); text-shadow: 0 3px #0d0e1b; }
+#close { background: #181928; }
+#close svg { width: 16px; height: 16px; }
+#speech,#effect { white-space: pre-line; }
+#speech { line-height: 1.55; margin-top: var(--gap); }
+#effect:not(:empty) {
+  margin-top: 14px;
+  border-left: 3px solid var(--trim);
+  padding: 9px 12px;
+  color: var(--trim);
+  background: #10121f;
+  line-height: 1.45;
+}
+#choices {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 9px;
+  margin-top: var(--gap);
+}
+#choices:empty { display: none; }
+#choices > * { min-width: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+#choices button {
+  position: relative;
+  display: block;
+  padding: 12px 12px 13px 32px;
+  min-height: 48px;
+  line-height: 1.3;
+  scroll-margin-block: 4px;
+}
+#choices button::before {
+  content: "";
+  position: absolute;
+  top: 17px; left: 13px;
+  width: 9px; height: 9px;
+  border: 2px solid var(--gold);
+  transform: rotate(45deg);
+}
+#choices button:is(:hover,:focus-visible)::before { background: var(--gold); }
+#choices strong,#choices small { display: block; }
+#choices strong { font: 670 16px/1.35 var(--ui); }
+#choices small {
+  margin-top: 4px;
+  white-space: pre-line;
+  color: #cbccd9;
+  font: 400 14px/1.45 var(--ui);
+}
+#choices [data-danger="true"] { background: #462533; border-color: #db7f78; color: #ffccba; }
+#choices [data-danger="true"]::before { border-color: var(--alarm); }
+#choices [data-danger="true"]:hover { background: #622d3d; }
+#choices [data-danger="true"] small { color: #ffe4d8; }
+#choices [data-action="resume"] { border-color: var(--trace); color: var(--trace); }
+#choices .entry { padding: 10px 4px; border-bottom: 1px solid #424152; }
+#choices .entry strong { color: var(--gold); font-size: 15px; }
+#choices [data-result="pass"] strong { color: var(--trace); }
+#choices [data-result="fail"] strong { color: var(--alarm); }
+#talk[data-panel="journal"] .entry {
+  display: grid;
+  grid-template-columns: 6ch minmax(0,1fr);
+  gap: 10px;
+  align-items: baseline;
+}
+#talk[data-panel="journal"] .entry strong { font-family: var(--mono); }
+#talk[data-panel="journal"] .entry small { margin: 0; }
+#talk[data-panel="debrief"] #speech::first-line { color: var(--trace); font-weight: 700; }
+@media (min-width: 580px) {
+  #talk[data-panel="routes"] #choices { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+
+
+/* Tablets and touch laptops keep the D-pad even when a mouse is attached. */
+@media (min-width: 721px) and (any-pointer: coarse) {
+  .commands {
+    grid-template-areas: "pad place tools" "pad use tools";
+    grid-template-columns: auto minmax(0,1fr) minmax(165px,25%);
+    grid-template-rows: auto auto;
+    column-gap: 20px;
+    row-gap: 7px;
+  }
+  .pad { display: grid; }
+  .tools { display: grid; align-self: stretch; padding-block: 8px; }
+  #help span { display: none; }
+}
+@media (max-width: 720px) {
+  body {
+    padding: 6px 8px;
+    padding: max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right))
+             max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  }
+  .navbar { grid-template-columns: 1fr minmax(0,1fr) auto; gap: 8px; padding: 4px 0 10px; }
+  .nameplate,#watch { gap: 7px; }
+  .nameplate > svg { width: 26px; height: 32px; }
+  .nameplate h1 { font-size: 27px; }
+  .nameplate p,#phase { font-size: 12px; letter-spacing: 0; }
+  .nameplate p { text-transform: none; color: #e5bc88; }
+  .nameplate p span { display: none; }
+  #clock { font-size: 25px; }
+  .dial { width: 32px; height: 32px; }
+  .dial svg { width: 18px; height: 18px; }
+  .dial::after { box-shadow: 0 -15px, 15px 0, 0 15px, -15px 0; }
+  .switches { gap: 4px; }
+  .objective {
+    min-height: 4.05em;
+    padding: 10px 12px;
+    gap: 8px;
+    grid-template-columns: 17px minmax(0,1fr);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .commands {
+    grid-template-areas: "pad place" "pad use" "tools tools";
+    grid-template-columns: auto minmax(0,1fr);
+    grid-template-rows: minmax(54px,auto) minmax(58px,auto) auto;
+    gap: 10px 14px;
+    padding: 12px;
+  }
+  .pad { display: grid; --step: clamp(44px, 12vw, 54px); }
+  .where { align-self: end; }
+  #use { align-self: start; min-height: 56px; }
+  .tools { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-top: 4px; }
+  .tools button { padding-inline: 5px; }
+  .tools svg { width: 21px; height: 21px; }
+  footer { font-size: 13px; gap: 9px; flex-wrap: wrap; }
+  .directions { flex: 1 1 275px; }
+  #help span { display: none; }
+  #reset { margin-left: auto; }
+  .dialog-head { gap: 10px; padding-block: 11px; }
+  .dialog-head .portrait { width: 52px; }
+  #talk { scroll-padding-top: 118px; }
+}
+@media (max-width: 460px) {
+  .where { grid-template-columns: minmax(0,1fr); grid-template-areas: "room" "near"; gap: 4px; }
+  .where .portrait { display: none; }
+  #near { font-size: 15px; }
+  #room { font-size: 13px; }
+  #talk { width: calc(100vw - 16px); }
+  .commands { padding: 10px; gap: 8px 12px; }
+  .corner { width: 14px; height: 14px; }
+  .dialog-head .portrait { width: 44px; }
+  .dialog-head { gap: 10px; }
+  #choices button { padding-left: 27px; }
+  #choices button::before { left: 10px; width: 8px; height: 8px; }
+}
+@media (max-width: 374px) {
+  body { padding-inline: max(2px, env(safe-area-inset-left)) max(2px, env(safe-area-inset-right)); }
+  .nameplate > svg { display: none; }
+  .navbar { gap: 5px; padding-inline: 4px; }
+  .nameplate h1 { font-size: 24px; }
+  .dial { display: none; }
+  .commands { padding: 8px; gap: 7px; }
+  .tools button { font-size: 14px; }
+  .objective { padding: 8px; }
+  #use { padding-inline: 4px; font-size: 15px; }
+  footer { padding-inline: 8px; }
+}
+
+/* Landscape phones: play on the left; touch and order by the right thumb. */
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 620px) {
+  main { width: min(100%, 1040px); }
+  .pillars { display: none; }
+  .navbar { grid-template-columns: minmax(0,1fr) auto auto; gap: 18px; padding: 0 0 6px; }
+  .nameplate h1,#clock { font-size: 24px; }
+  .nameplate p,#phase { margin: 0; font-size: 12px; }
+  .nameplate > svg { width: 30px; height: 34px; }
+  .dial { display: none; }
+  .cabinet { display: grid; grid-template-columns: minmax(0,1fr) clamp(270px,34vw,320px); }
+  .scene { align-self: center; }
+  .console { align-self: center; }
+  .objective { padding: 7px 9px; min-height: 48px; font-size: 14px; grid-template-columns: 16px minmax(0,1fr); gap: 6px; }
+  .objective svg { width: 16px; height: 16px; }
+  .commands {
+    grid-template-areas: "pad place" "pad use" "tools tools";
+    grid-template-columns: 136px minmax(0,1fr);
+    grid-template-rows: auto auto auto;
+    padding: 7px;
+    gap: 7px;
+  }
+  .where { grid-template-columns: minmax(0,1fr); grid-template-areas: "room" "near"; align-self: end; }
+  .where .portrait { display: none; }
+  #room { font-size: 12px; }
+  #near { font-size: 14px; }
+  #use { padding-inline: 3px; font-size: 14px; align-self: start; min-height: 46px; }
+  .pad { display: grid; --step: 44px; }
+  .tools { display: grid; grid-template-columns: 1fr 1fr; margin: 0; padding: 0; }
+  .tools button { padding: 5px; font-size: 14px; }
+  .tools svg { width: 18px; height: 18px; }
+  footer { padding-top: 8px; }
+  #help span { display: none; }
+}
+@media (max-height: 450px) {
+  .dialog-head { position: static; padding-block: 8px; }
+  .dialog-head .portrait { width: 40px; }
+  #speaker { font-size: 24px; }
+  #talk { scroll-padding-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none; }
+  button:not(:disabled):active { transform: none; }
+}
+@media (forced-colors: active) {
+  button, #talk, .scene { border: 2px solid ButtonText; }
+  button:focus-visible,#walk:focus-visible { outline: 3px solid Highlight; }
+  .portrait,.nameplate>svg,.tools svg,.objective svg,.dial { forced-color-adjust: none; }
+  #choices button::before { border-color: ButtonText; }
+}
+
+/* Keep route portraits in the left margin rather than below the caption. */
+#choices button[data-route] { padding-inline-start: 50px; }
+#choices button[data-route]::before { display: none; }
+#choices button[data-route] svg {
+  position: absolute;
+  inset: 50% auto auto 9px;
+  width: 32px;
+  height: 32px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--trace);
+}
+#choices button[data-route="quarantine"] svg { color: var(--alarm); }
+#choices button[data-route][data-next="true"] { border-color: var(--gold); }
+#choices button[data-route][data-next="true"] strong { color: #ffce85; }
+#choices button[data-route][data-here="true"] small { color: #a4f5e3; }
+#talk[data-panel="weights"] .entry small { font: 400 14px/1.55 var(--mono); white-space: pre-wrap; }
+@media (max-width: 365px) {
+  #talk .dialog-head { position: static; }
+  #talk { scroll-padding-top: 8px; }
+}
+</style>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Pixel lettering and emblems use integer strokes: do not interpolate them on HiDPI. -->
+    <symbol id="crest" viewBox="0 0 24 28">
+      <path fill="#67453a" d="M1 2h22v12h-1v4h-2v2h-2v2h-3v2h-2v2h-2v-2H9v-2H6v-2H4v-2H2v-4H1z"/>
+      <path fill="#e5ae62" d="M1 1h4v3h4V1h6v3h4V1h4v12h-2V6H3v7H1zM3 13h2v4h2v2h3v2h4v-2h3v-2h2v-4h2v5h-2v2h-2v2h-3v2h-4v-2H7v-2H5v-2H3z"/>
+      <path fill="#222336" d="M5 7h14v9h-3v2h-2v2h-4v-2H8v-2H5z"/>
+      <path fill="#ff8645" d="M12 7h2v4h2v3h-1v2h-2v2h-3v-2H8v-4h2v-2h2z"/>
+      <path fill="#fff1ce" d="M11 12h2v2h1v2h-4v-2h1zM1 1h4v1H1zM9 1h6v1H9zM19 1h4v1h-4z"/>
+    </symbol>
+    <symbol id="moon" viewBox="0 0 16 16">
+      <path fill="#c88855" d="M6 1h3v2H7v4h2v2h2v1h4v2h-2v2h-2v1H5v-1H3v-2H2v-2H1V5h1V3h2V2h2z"/>
+      <path fill="#fff1ce" d="M6 1h3v1H7v4h1v2h2v1h5v2h-2v1h-2v1H5v-1H3v-2H2V5h1V3h2V2h1z"/>
+      <path fill="#72e5d2" d="M12 1h1v2h2v1h-2v2h-1V4h-2V3h2z"/>
+    </symbol>
+    <symbol id="sound-on" viewBox="0 0 18 18">
+      <path fill="currentColor" d="M1 6h3V5h2V3h2V2h1v14H8v-1H6v-2H4v-1H1zM11 6h2v1h1v4h-1v1h-2v-2h1V8h-1zM14 3h2v2h1v8h-1v2h-2v-2h1V5h-1z"/>
+    </symbol>
+    <symbol id="sound-off" viewBox="0 0 18 18">
+      <path fill="currentColor" d="M1 6h3V5h2V3h2V2h1v14H8v-1H6v-2H4v-1H1zM11 6h2v1h1v1h1V7h1V6h2v2h-1v1h-1v1h1v1h1v2h-2v-1h-1v-1h-1v1h-1v1h-2v-2h1v-1h1V9h-1V8h-1z"/>
+    </symbol>
+    <symbol id="rest" viewBox="0 0 18 18"><path fill="currentColor" d="M3 2h4v14H3zM11 2h4v14h-4z"/></symbol>
+    <symbol id="book" viewBox="0 0 20 20">
+      <path fill="#905549" d="M2 2h15v16H2z"/><path fill="#e5ae62" d="M2 1h16v13H5v1H4v1h1v1h13v2H3v-1H1V2h1z"/>
+      <path fill="#774144" d="M5 3h11v9H5z"/><path fill="#fff1ce" d="M5 14h12v2H5zM9 4h3v2h2v3h-2v2H9V9H7V6h2z"/>
+      <path fill="#773535" d="M10 6h1v3h-1z"/><path fill="#72e5d2" d="M7 14h3v6H9v-1H8v1H7z"/>
+    </symbol>
+    <symbol id="plan" viewBox="0 0 20 20">
+      <path fill="#fff1ce" d="M1 4h3V3h3v1h3v1h3V4h3V3h3v13h-3v1h-3v1h-3v-1H7v-1H4v1H1z"/>
+      <path fill="#b98950" d="M7 4h2v12H7zM12 5h2v12h-2zM2 14h2v1H2zM15 14h2v1h-2z"/>
+      <path fill="#823339" d="M3 8h1V7h3v1H6v1h1v1H6v1H5v-1H4V9H3zM9 11h2v2H9zM14 8h1V7h2v2h-1v1h-2z"/>
+    </symbol>
+    <symbol id="needle" viewBox="0 0 18 18">
+      <path fill="currentColor" d="M8 0h2v2h2v2h2v2h2v2h2v2h-2v2h-2v2h-2v2h-2v2H8v-2H6v-2H4v-2H2v-2H0V8h2V6h2V4h2V2h2zM8 4v2H6v2H4v2h2v2h2v2h2v-2h2v-2h2V8h-2V6h-2V4z" fill-rule="evenodd"/>
+      <path fill="#fff1ce" d="M8 8h2v2H8z"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 16 16"><path fill="currentColor" d="M7 2h2v2h2v2h2v2h2v2h-4V9H9v6H7V9H5v1H1V8h2V6h2V4h2z"/></symbol>
+    <symbol id="again" viewBox="0 0 16 16"><path fill="currentColor" d="M1 1h2v3h1V3h2V2h6v1h2v2h1v7h-2v2h-2v1H5v-2h6v-1h1v-1h1V6h-1V5h-1V4H6v1H5v1h3v2H1z"/></symbol>
+    <symbol id="cross" viewBox="0 0 16 16"><path fill="currentColor" d="M2 1h2v2h2v2h1v1h2V5h1V3h2V1h2v3h-2v2h-1v1h-1v2h1v1h1v2h2v3h-2v-2h-2v-2H9v-1H7v1H6v2H4v2H2v-3h2v-2h1V9h1V7H5V6H4V4H2z"/></symbol>
+    <!-- Original portraits, in the colours of the overworld sprites. -->
+    <symbol id="face-guard" viewBox="0 0 24 24">
+      <path fill="#202b42" d="M0 0h24v24H0z"/>
+      <path fill="#0d1326" d="M4 7h2V5h3V3h6v2h3v2h2v4h1v4h-2v2h3v2h2v5H0v-5h2v-2h3v-2H3v-4h1z"/>
+      <path fill="#bf4838" d="M6 5V3h2V2h2V1h6v1h2v2h-4v3H9V5z"/>
+      <path fill="#ff8e46" d="M8 3h2V2h5v1h-3v2H9V4H8z"/>
+      <path fill="#596787" d="M5 8h2V6h3V5h4v1h3v2h2v3H5zM4 12h3v4h2v2H6v-2H4zM17 12h3v4h-2v2h-3v-2h2zM9 16h6v4H9zM2 21h20v3H2z"/>
+      <path fill="#9ba8c5" d="M6 8h2V7h2v1H9v1H6zM5 12h1v3H5zM10 16h4v1h-4z"/>
+      <path fill="#b97444" d="M4 10h16v2H4zM1 20h2v-2h4v1h2v2H6v1H1zM15 19h2v-1h4v2h2v2h-5v-1h-3z"/>
+      <path fill="#e5ae62" d="M4 9h16v1H4zM11 5h2v7h-2zM3 18h4v1H3zM1 20h4v1H1zM17 18h4v1h-4zM18 20h5v1h-5zM10 21h4v2h-4z"/>
+      <path fill="#72e5d2" d="M8 13h3v2H8zM13 13h3v2h-3z"/>
+      <path fill="#fff1ce" d="M11 8h2v2h-2zM8 13h1v1H8zM13 13h1v1h-1z"/>
+    </symbol>
+    <symbol id="face-chief" viewBox="0 0 24 24">
+      <path fill="#372132" d="M0 0h24v24H0z"/>
+      <path fill="#0f1120" d="M4 4h3V3h3V2h4v1h3v1h3v2h2v4h-3v5h-2v2h4v3h2v4H1v-4h2v-3h4v-2H5v-5H2V6h2z"/>
+      <path fill="#682c41" d="M3 6h2V5h3V4h8v1h3v1h2v3H3zM2 20h2v-2h3v-2h2v2h6v-2h2v2h3v2h2v4H2z"/>
+      <path fill="#9a4153" d="M5 6h3V5h8v1h2v1H5zM4 18h2v-1h2v3h2v3H3v-2h1zM16 17h2v1h2v3h1v2h-7v-3h2z"/>
+      <path fill="#613941" d="M6 10h12v2H6zM6 13h2v3H6zM16 13h2v3h-2zM9 16h6v2H9z"/>
+      <path fill="#e5ae62" d="M4 8h16v1H4zM11 4h2v1h1v2h-1v1h-2V7h-1V5h1zM5 10h14v1H5zM7 16h1v2H7zM16 16h1v2h-1zM8 18h2v2h4v-2h2v2h-1v1h-2v3h-2v-3H9v-1H8zM4 20h3v1H4zM17 20h3v1h-3z"/>
+      <path fill="#fff1ce" d="M8 12h3v2H8zM13 12h3v2h-3zM11 5h2v2h-2z"/>
+    </symbol>
+    <symbol id="face-trainer" viewBox="0 0 24 24">
+      <path fill="#17313a" d="M0 0h24v24H0z"/>
+      <path fill="#0e1524" d="M7 7h2V5h6v1h2v2h2v2h1v6h-3v2h3v2h2v4H2v-4h2v-2h3v-2H4v-6h1V8h2z"/>
+      <path fill="#258579" d="M5 10h2V8h2V7h6v1h2v2h2v5h-2v-3H7v3H5zM8 16h8v4h-2v4h-4v-4H8z"/>
+      <path fill="#46bba8" d="M8 8h2V6h4v1h2v2H8zM6 15h2v2H6zM16 15h2v2h-2zM8 18h2v1h4v-1h2v2h-2v2h-4v-2H8z"/>
+      <path fill="#e4e4c9" d="M4 19h2v-1h2v2h1v2h1v2H3v-4h1zM16 18h2v1h2v1h1v4h-7v-2h1v-2h1zM10 16h4v1h-4z"/>
+      <path fill="#c88a4c" d="M16 4h2v4h-2zM15 6h4v1h-4zM5 11h14v2H5zM7 21h2v2H7z"/>
+      <path fill="#56bafb" d="M15 2h1V1h2v1h1v2h-1v1h-2V4h-1z"/>
+      <path fill="#72e5d2" d="M6 10h5v1h2v-1h5v5h-5v-2h-2v2H6z"/>
+      <path fill="#163348" d="M7 11h3v3H7zM14 11h3v3h-3z"/>
+      <path fill="#fff1ce" d="M7 11h2v1H7zM14 11h2v1h-2zM16 2h1v1h-1z"/>
+    </symbol>
+    <symbol id="face-cell" viewBox="0 0 24 24">
+      <path fill="#222536" d="M0 0h24v24H0z"/>
+      <path fill="#10111f" d="M5 8h2V6h10v2h2v3h2v4h-2v2h-3v2h3v2h2v3H3v-3h2v-2h3v-2H5v-2H3v-4h2z"/>
+      <path fill="#997855" d="M11 4h2v3h-2zM6 8h2V7h8v1h2v8H6zM4 12h2v2H4zM18 12h2v2h-2zM5 20h3v-1h8v1h3v4H5z"/>
+      <path fill="#dfb074" d="M7 8h9v1H7zM6 20h3v1H6zM10 17h4v2h-4z"/>
+      <path fill="#141727" d="M7 10h10v5H7zM9 21h6v3H9z"/>
+      <path fill="currentColor" d="M10 3h4v2h-4zM8 11h2v3H8zM14 11h2v3h-2zM11 22h2v1h-2z"/>
+    </symbol>
+    <symbol id="face-altar" viewBox="0 0 24 24">
+      <path fill="#382331" d="M0 0h24v24H0z"/>
+      <path fill="#9a4153" d="M4 13h16v4H4zM6 17h12v4H6z"/>
+      <path fill="#e5ae62" d="M3 12h18v2H3zM4 20h16v2H4zM10 15h4v2h-4zM11 17h2v1h-2z"/>
+      <path fill="#fff1ce" d="M5 8h2v4H5zM17 8h2v4h-2zM10 10h4v2h-4z"/>
+      <path fill="#ff8e46" d="M5 5h2v2H5zM17 5h2v2h-2zM11 2h2v2h1v1h1v2h-1v1h-1v1h-2V8h-1V7H9V5h1V4h1z"/>
+    </symbol>
+    <symbol id="face-exit" viewBox="0 0 24 24">
+      <path fill="#171927" d="M0 0h24v24H0z"/>
+      <path fill="#5a617b" d="M4 9h2V6h2V4h8v2h2v3h2v12H4z"/>
+      <path fill="#72e5d2" d="M7 10h1V8h2V7h4v1h2v2h1v10H7z"/>
+      <path fill="#fff1ce" d="M10 12h1v-2h2v2h1v7h-4z"/>
+      <path fill="#343149" d="M3 19h18v3H3z"/>
+      <path fill="#e5ae62" d="M7 19h10v1H7zM5 21h14v1H5z"/>
+    </symbol>
+    <symbol id="sconce" viewBox="0 0 48 96">
+      <path fill="#171726" d="M0 0h48v6h-4v6h-4v72h4v6h4v6H0v-6h4v-6h4V12H4V6H0z"/>
+      <path fill="#242436" d="M0 2h48v3H0zM5 7h38v4H5zM9 13h30v69H9zM5 84h38v4H5zM0 90h48v4H0z"/>
+      <path fill="#393649" d="M10 15h2v63h-2zM36 15h1v63h-1zM14 18h2v17h-2zM14 42h2v22h-2zM10 13h27v1H10zM5 85h37v1H5z"/>
+      <path fill="#161725" d="M18 21h2v-3h2v-3h4v3h2v3h2v55H18zM9 34h30v1H9zM9 64h30v1H9zM14 36h2v4h-2z"/>
+      <path fill="#080c17" d="M15 45h18v6H15zM18 51h12v3H18zM21 54h6v5h-6zM23 59h2v6h-2z"/>
+      <path fill="#83543d" d="M15 44h18v3H15zM17 47h14v3H17zM19 50h10v2H19zM22 52h4v4h-4z"/>
+      <path fill="#e5ae62" d="M15 44h18v2H15zM21 47h6v2h-6zM23 49h2v3h-2z"/>
+      <path fill="#ba4537" d="M18 40h-1v-6h2v3h1v-4h2v-3h1v-5h2v4h2v3h1v5h1v-2h2v6h-1v2h-2v1h-9v-2h-1z"/>
+      <path fill="#ff8e46" d="M20 38h2v-4h2v-5h1v4h1v4h1v2h2v3h-2v2h-6v-2h-1z"/>
+      <path fill="#fff1ce" d="M22 40h1v-3h1v-2h1v4h1v5h-4z"/>
+      <path fill="#e5ae62" d="M17 27h1v2h-1zM30 28h1v1h-1zM27 21h1v1h-1z"/>
+    </symbol>
+  </defs>
+  </svg>
+  <main>
+    <div class="pillars" aria-hidden="true">
+      <svg viewBox="0 0 48 96"><use href="#sconce"/></svg>
+      <svg viewBox="0 0 48 96"><use href="#sconce"/></svg>
+    </div>
+
+    <header class="navbar">
+      <div class="nameplate">
+        <svg aria-hidden="true"><use href="#crest"/></svg>
+        <div><h1 class="pixel-title">Темница</h1><p><span>Храм · </span>Ночная смена</p></div>
+      </div>
+      <div id="watch" role="group" data-bells="0" data-alarm="normal" title="Колокол каждые 45 минут. Смена до полуночи.">
+        <span class="dial" aria-hidden="true"><svg><use href="#moon"/></svg></span>
+        <div><span class="pixel-title" id="clock">21:00</span><p id="phase"></p></div>
+      </div>
+      <div class="switches">
+        <button type="button" class="btn btn-square" id="sound" aria-pressed="false" aria-label="Звук" title="Включить звук">
+          <svg aria-hidden="true"><use href="#sound-off"/><use href="#sound-on"/></svg>
+        </button>
+        <button type="button" class="btn btn-square" id="pause" aria-label="Пауза" title="Пауза · Esc" aria-keyshortcuts="Escape" aria-haspopup="dialog">
+          <svg aria-hidden="true"><use href="#rest"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="cabinet" aria-label="Обход Темницы">
+      <div class="scene">
+        <canvas id="walk" width="480" height="288" tabindex="0" aria-label="Игровая карта Темницы" aria-describedby="help task near">
+          Для карты нужен Canvas. Кнопка «Маршруты» позволяет выбрать место из списка.
+        </canvas>
+        <i class="corner tl" aria-hidden="true"></i><i class="corner tr" aria-hidden="true"></i>
+        <i class="corner bl" aria-hidden="true"></i><i class="corner br" aria-hidden="true"></i>
+      </div>
+      <div class="console">
+        <div class="objective">
+          <p id="toast" role="status" hidden></p>
+          <p id="task" role="status"></p>
+          <svg aria-hidden="true"><use href="#needle"/></svg>
+        </div>
+        <div class="commands">
+          <div class="where">
+            <div id="room">Нижний пост</div>
+            <p id="near" aria-live="polite" aria-atomic="true"></p>
+            <svg class="portrait" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#crest" x="3" y="2" width="18" height="20"/>
+              <use href="#face-guard"/><use href="#face-chief"/><use href="#face-trainer"/>
+              <use href="#face-cell"/><use href="#face-altar"/><use href="#face-exit"/>
+              <use href="#book" x="3" y="3" width="18" height="18"/>
+              <use href="#plan" x="3" y="3" width="18" height="18"/>
+              <use href="#rest" x="5" y="5" width="14" height="14"/>
+            </svg>
+          </div>
+          <button class="btn btn-primary" type="button" id="use" aria-haspopup="dialog" aria-keyshortcuts="e Enter" title="Действие · E или Enter">Поговорить</button>
+          <div class="pad" role="group" aria-label="Сделать шаг">
+            <button type="button" class="btn btn-square" data-step="up" aria-label="Вверх"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+            <button type="button" class="btn btn-square" data-step="left" aria-label="Влево"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+            <button type="button" class="btn btn-square" data-step="down" aria-label="Вниз"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+            <button type="button" class="btn btn-square" data-step="right" aria-label="Вправо"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          </div>
+          <div class="tools">
+            <button class="btn" type="button" id="routes" title="Маршруты · M" aria-haspopup="dialog" aria-keyshortcuts="m">
+              <svg aria-hidden="true"><use href="#plan"/></svg>Маршруты
+            </button>
+            <button class="btn" type="button" id="journal" title="Журнал · J" aria-haspopup="dialog" aria-keyshortcuts="j">
+              <svg aria-hidden="true"><use href="#book"/></svg>Журнал
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="directions">
+        <p id="help">Вы в светлом плаще. Нажмите на пол, чтобы идти. <span>Шаги: <kbd>WASD</kbd> или стрелки. Действие: <kbd>E</kbd> или <kbd>Enter</kbd>.</span></p>
+        <p>Часы идут только после решений. <span id="save" role="status"></span></p>
+      </div>
+      <button class="btn" type="button" id="reset" aria-haspopup="dialog">
+        <svg aria-hidden="true"><use href="#again"/></svg>Новая смена
+      </button>
+    </footer>
+
+    <dialog id="talk" class="modal-box" aria-labelledby="speaker" aria-describedby="speech">
+      <header class="dialog-head">
+        <div class="avatar" aria-hidden="true">
+          <svg class="portrait" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#crest" x="3" y="2" width="18" height="20"/>
+            <use href="#face-guard"/><use href="#face-chief"/><use href="#face-trainer"/>
+            <use href="#face-cell"/><use href="#face-altar"/><use href="#face-exit"/>
+            <use href="#book" x="3" y="3" width="18" height="18"/>
+            <use href="#plan" x="3" y="3" width="18" height="18"/>
+            <use href="#rest" x="5" y="5" width="14" height="14"/>
+          </svg>
+        </div>
+        <h2 id="speaker" class="pixel-title"></h2>
+        <button class="btn btn-square" type="button" id="close" aria-label="Закрыть" aria-keyshortcuts="Escape" title="Закрыть · Esc">
+          <svg aria-hidden="true"><use href="#cross"/></svg>
+        </button>
+      </header>
+      <p id="speech"></p>
+      <p id="effect" role="status"></p>
+      <div id="choices"></div>
+    </dialog>
+    <noscript>Включите JavaScript для запуска смены.</noscript>
+  </main>
+  <script>
+/*
+ * The vault beneath Hram. Geometry belongs to the walkable map, not to the
+ * decision engine. The host supplies both input and the animation clock.
+ * Movement cannot spend shift time, select a case or issue an order.
+ */
+function createShiftWorld(canvas, hooks) {
+  'use strict';
+  const { state, near, interact } = hooks || {};
+  const W = 480, H = 288, T = 16, cols = 30, rows = 18;
+  canvas.width = W;
+  canvas.height = H;
+  const screen = canvas.getContext('2d');
+  screen.imageSmoothingEnabled = false;
+  let ctx = screen, plate = null;
+
+  // Masonry, furniture, pillars and water all block the same BFS as keys.
+  const floor = [
+    '##############################',
+    '##############################',
+    '#ss...sss|ss..s..ss|sssssssss#',
+    '#s.......|.........|.........#',
+    '#....ss......................#',
+    '#.......o|.........|o.......s#',
+    '###..#######o....o######..####',
+    '#ss..sss|............|ss..sss#',
+    '#s.........~~........|.....ss#',
+    '#s.........~~................#',
+    '#s......|............|......s#',
+    '####..######o....o#####...####',
+    '#sss..sss|.........|sss...sss#',
+    '#s.......|.........|~~~...~~~#',
+    '#............................#',
+    '#s.......|.........|~~~...~~~#',
+    '#sss...ss|....s....|~~~~~~~~~#',
+    '##############################'
+  ];
+  const posts = {
+    chief: [4, 3], altar: [14, 3], cell: [24, 4], archive: [4, 9],
+    guard: [16, 9], quarantine: [25, 9], trainer: [4, 14], exit: [14, 15]
+  };
+  const chambers = {
+    chief: ['Начальник смены', 'Office'], altar: ['Придел Храма', 'Chapel'],
+    cell: ['Камеры', 'Cells'], archive: ['Архив', 'Archive'],
+    guard: ['Галерея', 'Gallery'], quarantine: ['Карцер', 'Isolation'],
+    trainer: ['Мастерская', 'Workshop'], exit: ['Лестница', 'Stairs'],
+    bridge: ['Водосброс', 'Aqueduct']
+  };
+  const names = Object.keys(posts);
+  const tile = (x, y) => y * cols + x, tx = p => p % cols, ty = p => Math.floor(p / cols);
+  const cx = p => tx(p) * T + 8, cy = p => ty(p) * T + 8;
+  const manhattan = (a, b) => Math.abs(tx(a) - tx(b)) + Math.abs(ty(a) - ty(b));
+  const postAt = new Map(names.map(id => [tile(...posts[id]), id]));
+  let shutter = false;
+  const gate = (x,y) => (x===24 || x===25) && y===6;
+  const pass = (x, y, sealed = shutter) => Number.isInteger(x) && Number.isInteger(y) &&
+    x > 0 && y > 0 && x < cols - 1 && y < rows - 1 &&
+    floor[y][x] === '.' && !(sealed && gate(x,y)) && !postAt.has(tile(x, y));
+  const idOf = id => typeof id === 'string' && names.includes(id) ? id : null;
+  function zone(x, y) {
+    if (y < 6) return x < 9 ? 'chief' : x > 19 ? 'cell' : 'altar';
+    if (y > 11) return x < 9 ? 'trainer' : x > 19 ? 'bridge' : 'exit';
+    return x < 8 ? 'archive' : x > 21 ? 'quarantine' : 'guard';
+  }
+  const dirs = [1, -cols, -1, cols];
+  // Return the shortest route, excluding the origin. Never walk through an
+  // interaction hotspot: approach it from a reachable cardinal neighbour.
+  function route(start, to, range = 0) {
+    const parents = new Int16Array(rows * cols).fill(-1);
+    parents[start] = start;
+    const queue = [start];
+    for (const p of queue) {
+      if (manhattan(p, to) <= range) {
+        const result = [];
+        for (let n = p; n !== start; n = parents[n]) result.push(n);
+        return result.reverse();
+      }
+      for (const d of dirs) {
+        const n = p + d;
+        if (parents[n] === -1 && pass(tx(n), ty(n))) {
+          parents[n] = p;
+          queue.push(n);
+        }
+      }
+    }
+    return null;
+  }
+
+  // The static bell of every desk remains callable during an escort. Clicking
+  // an actual patrolling officer instead intercepts them in the corridor.
+  const home = tile(15, 9);
+  let player = home, previous = home, stamp = -1000, now = 0, last = null;
+  let facing = 1, east = 1, move = [], nextAt = 0, intent = null, contact = null;
+  let active = null, room = '', scene = {}, crew = new Map(), badges = [];
+  const stride = 115;
+  const calm = () => !!scene.reduced;
+  function sync(prefer = null) {
+    const title = chambers[zone(tx(player), ty(player))][scene.locale === 'en' ? 1 : 0];
+    const beside = names.filter(id => manhattan(tile(...posts[id]), player) === 1);
+    if (contact?.actor && !scene.paused) {
+      const officer = crew.get(contact.actor);
+      if (!officer || officer.p !== contact.p || officer.station !== contact.station) contact = null;
+    }
+    if (contact && manhattan(contact.p, player) === 1) beside.push(contact.id);
+    // Walking up by keyboard also permits talking to an officer in motion.
+    for (const [id,a] of crew) {
+      if (a.slot < 0 && manhattan(a.p,player) === 1) beside.push(id);
+    }
+    const newId = beside.includes(prefer) ? prefer : beside[0] || null;
+    if (newId !== active || room !== title) {
+      active = newId;
+      room = title;
+      near?.(active, room);
+    }
+  }
+  function stop() {
+    move = [];
+    intent = null;
+    nextAt = 0;
+  }
+  function leave() {
+    contact = null;
+    sync();
+  }
+  function walk(p) {
+    if (!pass(tx(p), ty(p)) || manhattan(player, p) !== 1) return false;
+    previous = player;
+    facing = p - player;
+    if (Math.abs(facing) === 1) east = facing;
+    player = p;
+    stamp = now;
+    contact = null;
+    sync();
+    return true;
+  }
+  function step(dx, dy) {
+    if (!Number.isInteger(dx) || !Number.isInteger(dy) || Math.abs(dx) + Math.abs(dy) !== 1) return false;
+    stop();
+    return walk(player + dx + cols * dy);
+  }
+  function use() {
+    stop();
+    sync(active);
+    if (!active) return false;
+    const officer = crew.get(active);
+    if (officer && manhattan(officer.p,player)===1) {
+      contact = {p:officer.p, id:active, actor:active, station:officer.station};
+    }
+    interact?.(active);
+    return true;
+  }
+  function arrive() {
+    const target = intent;
+    stop();
+    if (!target || manhattan(player, target.p) !== 1) return;
+    contact = target;
+    sync(target.id);
+    if (active === target.id) interact?.(active);
+  }
+  function travel(p, id = null, actor = null) {
+    const plan = route(player, p, id ? 1 : 0);
+    if (!plan) return false;
+    stop();
+    move = plan;
+    intent = id ? {p,id,actor,station:crew.get(actor)?.station} : null;
+    nextAt = now;
+    if (!move.length) arrive();
+    return true;
+  }
+  function walkTo(id) {
+    return !!idOf(id) && travel(tile(...posts[id]), id);
+  }
+  function tap(clientX, clientY) {
+    const r = canvas.getBoundingClientRect();
+    if (!r.width || !r.height || !Number.isFinite(clientX) || !Number.isFinite(clientY)) return false;
+    const x = (clientX - r.left) * W / r.width, y = (clientY - r.top) * H / r.height;
+    if (!(x >= 0 && y >= 0 && x < W && y < H)) return false;
+    const p = tile(Math.floor(x / T), Math.floor(y / T));
+    if (postAt.has(p)) return walkTo(postAt.get(p));
+    if (p === player && Math.abs(cy(player) - y) <= 5) return use();
+    // The active notch at the top of each object is also a touch target.
+    let pick = null, best = 19 * 19;
+    for (const badge of badges) {
+      const d = (x - badge.x) ** 2 + (y - badge.y) ** 2;
+      if (d < best) { best = d; pick = badge; }
+    }
+    if (pick) {
+      if (pick.actor && pick.p !== player) return travel(pick.p, pick.id, pick.actor);
+      return walkTo(pick.id);
+    }
+    if (!pass(tx(p), ty(p))) return false;
+    return p === player ? use() : travel(p);
+  }
+  function restore(pos) {
+    const snapshot = state?.() || {};
+    const closed = snapshot.doors?.quarantine === false;
+    if (!pos || !pass(pos.x, pos.y, closed)) return false;
+    shutter = closed;
+    stop();
+    previous = player = tile(pos.x, pos.y);
+    stamp = -1000;
+    contact = null;
+    scene = snapshot;
+    sync();
+    return true;
+  }
+  function reset() {
+    crew.clear();
+    badges = [];
+    facing = east = 1;
+    room = '';
+    restore({x: tx(home), y: ty(home)});
+  }
+  function position() {
+    const person = crew.get(active);
+    return {x:tx(player), y:ty(player), id:active, near:active, room,
+      moving:!!move.length || !!intent,
+      viaBell:staff.includes(active) && (!person || manhattan(person.p,player)>1)};
+  }
+  const stations = () => Object.fromEntries(names.map(id => [id, {x: posts[id][0], y: posts[id][1]}]));
+  const actors = () => Object.fromEntries(Array.from(crew, ([id, a]) =>
+    [id, {x: tx(a.p), y: ty(a.p), station: a.station, moving: !!a.path.length, stage: a.stage}]));
+
+  const staff = ['guard', 'chief', 'trainer'];
+  const assignments = {
+    guard: { guard:[18,9], cell:[26,5], archive:[6,9], quarantine:[23,9], altar:[17,5] },
+    chief: { chief:[3,4], cell:[22,5], archive:[3,10], altar:[15,5], quarantine:[24,8] },
+    trainer: { trainer:[6,14], altar:[11,5] }
+  };
+  const bunks = {
+    cell: [[21,3],[24,3],[27,3]],
+    trainer: [[2,14],[7,14],[5,15]],
+    quarantine: [[26,9],[26,9],[26,9]],
+    altar: [[12,4],[14,4],[16,4]]
+  };
+  const rounds = [[18,9],[19,9],[19,7],[16,7],[16,8],[18,8],[18,9],[18,10],[20,10],[20,9]];
+  function dispatch(key, station, spot, slot = -1, stage = '') {
+    const end = tile(...spot);
+    let a = crew.get(key);
+    if (!a) {
+      a = {p:end, from:end, end, path:[], station, slot, stage, leg:0, dir:-1,
+        time:-1000, due:now + 1600, speed:slot < 0 ? 190 : 215, effect:-5000};
+      crew.set(key, a);
+    }
+    if (a.stage !== stage || a.station !== station) a.effect = now;
+    if (a.end !== end || a.station !== station) {
+      a.path = route(a.p, end) || [];
+      a.end = end;
+      a.station = station;
+      a.leg = 0;
+      a.due = now + (slot < 0 ? 0 : 250);
+    }
+    a.stage = stage;
+    if (calm()) {
+      a.from = a.p = a.end;
+      a.path = [];
+      a.leg = 0;
+      a.effect = -5000;
+      return;
+    }
+    if (scene.paused) return;
+    if (intent?.actor === key || (contact?.actor === key && active === contact.id &&
+        contact.station === station && a.p === contact.p)) {
+      a.due = now + 420;
+      return;
+    }
+    if (now < a.due) return;
+    if (!a.path.length && key === 'guard' && station === 'guard') {
+      a.leg = (a.leg + 1) % rounds.length;
+      a.path = route(a.p, tile(...rounds[a.leg])) || [];
+    }
+    if (!a.path.length) return;
+    a.from = a.p;
+    a.p = a.path.shift();
+    if (ty(a.p) === ty(a.from)) a.dir = Math.sign(a.p - a.from);
+    a.time = now;
+    a.due = now + a.speed + (a.path.length ? 0 : 650);
+  }
+  function cast() {
+    const keys = new Set(staff);
+    for (const id of staff) {
+      const dest = scene.npcs?.[id], places = assignments[id];
+      const s = idOf(dest) && Object.hasOwn(places, dest) ? dest : id;
+      dispatch(id, s, places[s]);
+    }
+    for (const [i, entry] of (scene.cases || []).slice(0, 3).entries()) {
+      if (!entry || !entry.id || keys.has(entry.id)) continue;
+      keys.add(entry.id);
+      const s = Object.hasOwn(bunks, entry.station) ? entry.station : 'cell';
+      dispatch(entry.id, s, bunks[s][i], i, entry.stage);
+    }
+    for (const key of crew.keys()) if (!keys.has(key)) crew.delete(key);
+  }
+  // Mix whole-pixel positions only. Path/collision decisions always use tiles.
+  function tween(from, to, at, speed) {
+    const f = calm() ? 1 : Math.min(1, Math.max(0, (now - at) / speed));
+    return [Math.round(cx(from) + (cx(to) - cx(from)) * f),
+      Math.round(cy(from) + (cy(to) - cy(from)) * f),
+      f < 1 ? Math.round(Math.sin(f * Math.PI) * 2) : 0];
+  }
+
+  const ink = '#10111f', dark = '#090b17', brass = '#e5ae62', ivory = '#fff1ce';
+  const aqua = '#72e5d2', red = '#f96255', flame = '#ff8e46', night = '#27263d';
+  const box = (x,y,w,h,color) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  };
+  function oval(x, y, w, h, col) {
+    for (let j = -h; j <= h; j++) {
+      const a = Math.round(w * Math.sqrt(1 - j*j / (h*h+1)));
+      box(x-a, y+j, a*2+1, 1, col);
+    }
+  }
+  function gem(x,y,s,col,inside) {
+    for (let j = -s; j <= s; j++) {
+      const n = s - Math.abs(j);
+      box(x-n,y+j,n*2+1,1,col);
+      if (inside && n > 1) box(x-n+2,y+j,n*2-3,1,inside);
+    }
+  }
+  function aura(x,y,r,col) {
+    for (const [k,alpha] of [[1,'0a'],[.73,'12'],[.46,'19'],[.24,'26']]) {
+      const size = Math.round(r*k);
+      for (let j = -size; j < size; j += 3) {
+        const n = Math.floor(Math.sqrt(size*size - j*j));
+        if (n) box(x-n, y+j, 2*n, 3, col+alpha);
+      }
+    }
+  }
+  function sketch(x, y, art, tones, flip = false) {
+    for (let row = 0; row < art.length; row++) {
+      const str = art[row];
+      for (let i = 0, end; i < str.length; i = end) {
+        for (end = i+1; end < str.length && str[end] === str[i]; end++);
+        const tone = tones[str[i]];
+        if (tone) box(x+(flip ? str.length-end : i), y+row, end-i, 1, tone);
+      }
+    }
+  }
+  function column(a,b) {
+    oval(a,b+5,10,4,'#090b1788');
+    box(a-8,b-19,16,25,ink);
+    box(a-6,b-17,12,20,'#373950');
+    box(a-5,b-16,3,19,'#60617b');
+    box(a-1,b-17,1,18,'#87849b');
+    box(a+3,b-17,2,18,'#242234');
+    for (const h of [-20,-15,1,4]) {
+      box(a-9,b+h,18,4,ink);
+      box(a-8,b+h,16,2,'#625e77');
+      box(a-8,b+h,9,1,'#9792a3');
+      box(a+3,b+h,5,2,'#4b465f');
+    }
+    box(a-7,b-11,14,2,'#a56c4b');
+    box(a-6,b-11,5,1,brass);
+    gem(a,b-10,2,brass,ink);
+  }
+  function masonry(x,y,k,front) {
+    const tints = ['#46455f','#44425a','#514c65','#555169','#424258'];
+    box(x,y,T,T,ink);
+    for (let i=0; i<2; i++) {
+      const b = y+i*7, shift = (k+i*3)%5;
+      box(x,b,15,6,tints[shift]);
+      box(x+1,b,12,1,i ? '#5e5971' : '#87849c');
+      box(x+13,b+2,2,4,'#36364b');
+      box(x+1,b+5,12,1,'#292940');
+      if (k%4===0) box(x+4+i*6,b+1,2,3,'#323348');
+    }
+    if (front) {
+      box(x,y+13,16,3,'#272739');
+      box(x,y+12,16,1,'#767185');
+    }
+  }
+  function paving(x,y,k,z) {
+    const colors = {archive:'#453444', chief:'#453542', quarantine:'#312536',
+      altar:'#484052', trainer:'#213741', bridge:'#223344', cell:'#2c3044'};
+    box(x,y,T,T,colors[z] || '#343148');
+    if (k%3) box(x,y,16,16,k%2 ? '#b8c8ef08' : '#110a1e17');
+    box(x,y+15,16,1,'#181929');
+    box(x+15,y,1,15,'#1e1c30');
+    box(x+1,y+1,13,1,'#ffffff0e');
+    box(x+3+k%7,y+4+k%6,1+k%4,1,'#14152366');
+    if (k%7 === 2) {
+      box(x+8,y,1,4,'#12122177');
+      box(x+6,y+4,3,1,'#12122177');
+      box(x+5,y+5,1,2,'#12122177');
+    }
+  }
+  function drape(a,b,w,h,tint) {
+    box(a-2,b-2,w+4,3,ink);
+    box(a-1,b-1,w+2,1,brass);
+    for (let n=0; n<w; n++) {
+      const d = n < 2 || n > w-3 ? '#ac704e' : n%4===1 ? '#26182d' : tint;
+      box(a+n,b,1,h-Math.floor(Math.abs(n-w/2)*.67),d);
+    }
+    gem(a+w/2,b+h*.44,4,brass,tint);
+    box(a+w/2,b+3,1,h-7,brass);
+  }
+  // Cracked marble arch, backlit window and inset fluted pillars.
+  function arch(a,b,w,tint) {
+    const left = a-w, top = b-w, right = a+w;
+    for (let i=0; i<w; i++) {
+      const r = Math.floor(Math.sqrt(w*w - i*i));
+      box(a-r,b-i,2*r,1,ink);
+      box(a-r+1,b-i,3,1,'#837b87');
+      box(a+r-4,b-i,3,1,'#4a425a');
+      if (r>5) box(a-r+5,b-i,r*2-10,1,tint);
+    }
+    box(left,b,2*w,13,ink);
+    box(left+5,b,w*2-10,11,tint);
+    for (const x of [left,right-5]) {
+      box(x,b-1,5,15,'#54536c');
+      box(x,b-1,2,15,'#888299');
+      box(x-1,b-1,7,3,'#9393a5');
+      box(x-1,b+11,7,3,'#655e75');
+    }
+    box(a-3,top,6,6,'#b69578');
+    box(a-2,top,4,2,'#dec39b');
+  }
+  function books(a,b,w) {
+    const binds = ['#899c85','#8f5357','#995143','#598491','#cc9463','#805568','#42616f'];
+    box(a-2,b-2,w+4,27,dark);
+    for(let j=0;j<2;j++) {
+      const y = b+j*11;
+      box(a,y,w,10,'#291e31');
+      for (let i=1;i<w-3;i+=4) {
+        const h=5+(i*7+j)%5;
+        box(a+i,y+9-h,3,h,binds[(i+j*17)%7]);
+        box(a+i,y+10-h,2,1,'#fff1ce88');
+        if (i%3===1) box(a+i,y+7,3,1,'#442939');
+      }
+      box(a,y+9,w,3,'#734347');
+      box(a,y+9,w,1,'#bf8260');
+    }
+    box(a,b-2,w,2,'#bd8158');
+    for (let i=0;i<w;i+=20) box(a+i,b,2,22,'#603e3d');
+  }
+  function desk(x,y,w) {
+    box(x-2,y-2,w+4,16,ink);
+    box(x,y,w,11,'#784237');
+    box(x,y,w,6,'#b16c46');
+    box(x,y,w,1,'#e9a36a');
+    box(x+3,y+3,w-5,1,'#8b543b');
+    box(x+2,y+8,w-4,1,'#d88b51');
+    for(let a of [x+1,x+w-4]) box(a,y+9,3,6,'#54323a');
+  }
+  function scroll(a,b) {
+    box(a-5,b-6,12,12,'#543339');
+    box(a-4,b-5,9,10,'#dcc292');
+    for (const i of [-5,4]) box(a-6,b+i,13,2,'#ffdfaa');
+    for (let i=0;i<3;i++) box(a-2,b-2+i*2,5-i,1,'#936448');
+    box(a+2,b+2,3,3,'#a53945');
+  }
+  function ivy(a,b,h) {
+    for(let i=0;i<4;i++) {
+      const y=h-(i*13+a)%Math.ceil(h*.8);
+      box(a+i*3,b,1,y,'#245057');
+      for(let n=0;n<y;n+=5) {
+        box(a+i*3-(n%2 ? 2 : 0),b+n,3,2,n>8 ? '#35645d' : '#457b6d');
+      }
+    }
+  }
+  function chain(x,y,len) {
+    for(let j=0;j<len;j+=4) {
+      box(x-1,y+j,3,4,'#141327');
+      box(x-1,y+j,2,1,'#686581');
+      box(x+1,y+j+1,1,2,'#5c566e');
+      box(x,y+j+2,1,3,'#918692');
+    }
+  }
+
+  function terrain() {
+    box(0,0,W,H,dark);
+    for(let j=0;j<rows;j++) for(let i=0;i<cols;i++) {
+      const x=i*T,y=j*T,k=(i*71+j*149+i*j*3)%97,block=floor[j][i];
+      const z=zone(i,j);
+      if(block==='#' || block==='|') {
+        masonry(x,y,k,floor[j+1]?.[i] !== '#');
+        if(block==='|') {
+          box(x,y,2,T,'#7e7e91'); box(x+13,y,3,T,'#16172a');
+        }
+        continue;
+      }
+      paving(x,y,k,z);
+      if(block==='~') {
+        box(x,y,16,16,'#102335');
+        for(let l=1;l<16;l+=3) box(x+(k+l*4)%11,y+l,5,1,l%2?'#1c4256':'#194055');
+      }
+      if(floor[j-1]?.[i]==='#') {
+        box(x,y,16,9,'#07081c44');
+        box(x,y,16,3,'#07081655');
+      }
+      if(floor[j][i-1]==='|') box(x,y,6,16,'#08071666');
+    }
+    // An incomplete processional aisle. A rupture in the floor exposes a
+    // siphon below; chips, inlays and traces lead toward the sanctuary.
+    for(let j=53;j<259;j+=16) {
+      const width=j<92?21:16;
+      box(232-width,j,width*2,16,'#612d45');
+      box(232-width+3,j,width*2-6,15,'#813a50');
+      for(let side of [-1,1]) {
+        const a=232+side*(width-2);
+        box(a,j,1,16,'#d68c51');
+        box(a-side*2,j,1,15,'#b2574c');
+        gem(a,j+8,2,'#fad68b','#643046');
+      }
+      gem(232,j+8,7,'#a14250','#74334c');
+      gem(232,j+8,3,'#b56051');
+    }
+    for(let k=0;k<14;k++) {
+      const h=1+(k*3)%7;
+      box(216+k*2,132+(k%4),2,h,'#353045');
+      box(216+k*2,142,2,h,'#353045');
+    }
+    for(let j of [96,176]) {
+      for(let x=0;x<cols;x++) if(floor[j/T][x]==='#') {
+        box(x*T,j+12,16,4,'#151427');
+        box(x*T,j+13,16,1,'#45405a');
+      }
+    }
+    for(let i of [9,19]) for(let j of [4,14]) {
+      const x=i*16,y=j*16;
+      box(x,y,T,2,'#181627'); box(x,y+14,T,2,'#826851');
+      for(let n=1;n<16;n+=4) box(x+n,y+2,2,12,'#765045');
+      box(x+2,y+6,12,1,'#bf8154');
+    }
+    // Clerestory, tracery and shafts of light.
+    for(const x of [72,182,282]) {
+      arch(x,17,14,'#234058');
+      box(x-7,12,14,15,'#397080');
+      for(let i=-6;i<8;i+=5) {
+        box(x+i,9,2,17,'#95b9ac');
+        box(x+i+2,9,1,17,'#123042');
+      }
+      box(x-9,20,18,2,'#24293a');
+      gem(x,14,4,x===72?ivory:brass,'#444364');
+    }
+    for(let j=0;j<58;j++) {
+      const gap=Math.floor(j/6);
+      box(223-gap,20+j,19+gap*2,1,'#ffba4715');
+      box(68-gap,19+j,5+gap,1,'#a6dfdf0e');
+      box(265+gap,22+j,7+gap,1,'#9ef7e913');
+    }
+    arch(232,22,22,'#442332');
+    oval(232,21,17,17,ink); oval(232,21,15,15,'#a2533d');
+    for(let j=-14;j<=14;j++) for(let i=-14;i<=14;i++) {
+      const d=i*i+j*j;
+      if (d>195) continue;
+      const a=Math.abs(i),b=Math.abs(j);
+      const col=a===b || !a || !b ? '#542938' :
+        d>149 ? '#feb752' : a+b<10 ? '#ffd782' : a>b ? '#ad494a' : '#f28143';
+      box(232+i,21+j,1,1,col);
+    }
+    gem(232,21,6,'#823946'); gem(232,21,4,'#ffe699');
+    box(231,9,3,24,ivory);box(226,17,13,2,ivory);
+    for(let i=0;i<3;i++) {
+      box(209+i*5,55-i*4,47-i*10,6,ink);
+      box(210+i*5,55-i*4,45-i*10,2,i%2?'#c5794d':brass);
+    }
+    box(224,39,17,9,'#76283c');box(224,39,17,1,brass);
+    gem(232,43,3,brass,'#9c4151');
+    for(let a of [174,277]) {
+      box(a,37,13,8,'#594354'); box(a-1,36,15,2,brass);
+    }
+    for(let a of [149,305]) drape(a-6,4,16,36,'#8a364b');
+    // The command post: piled ledgers, wax seal, chairs, unfurled orders.
+    books(17,22,31);books(97,21,44);
+    drape(49,8,10,24,'#913546');drape(82,8,10,24,'#913546');
+    desk(79,64,33);
+    scroll(89,65);box(99,60,6,7,'#273550');box(99,60,6,2,brass);
+    for(let n=0;n<7;n++) box(103+n,60-n,2,2,'#ddd5ac');
+    box(16,47,14,16,ink); box(18,49,10,11,'#802e43');box(19,52,8,2,brass);
+    // All three cells have their own arch, grille, feed-through and light.
+    for(let i=0;i<3;i++) {
+      const a=344+48*i;
+      arch(a,23,21,'#171b2b');
+      for(let j=-12;j<=12;j+=6) {
+        box(a+j,13,2,27,'#4d6078');
+        box(a+j,14,1,26,'#8491a4');
+      }
+      box(a-16,31,32,3,'#213142');
+      box(a-18,36,36,9,'#0b1223');box(a-17,37,34,2,'#63708c');
+      for(let t=0;t<=i;t++) box(a-i*3+t*6-1,40,2,4,'#cedcd7');
+      box(a-15,46,31,17,'#151e31');
+      box(a-14,47,29,15,'#273348');
+    }
+    // Record stacks. The glow behind the open manuscript is the first lead.
+    books(18,95,39); books(84,95,42);
+    for(const x of [21,116]) chain(x,86,14);
+    desk(57,149,31);scroll(65,148);scroll(78,147);
+    for(let j=0; j<5;j++) {
+      box(17+j%2*2,126+j*8,11,6,j%2?'#87634f':'#503448');
+      box(18+j%2*2,127+j*8,8,3,'#d2ab79');
+    }
+    // Ash pit with a fractured rim; a cursor cannot cut through the well.
+    oval(192,145,19,16,ink);oval(192,143,18,15,'#56516a');
+    oval(192,142,15,12,'#8a7885');oval(192,143,13,11,'#101020');
+    oval(192,146,11,7,'#163c4d');
+    for(let i=0;i<10;i++) {
+      const a=i*Math.PI/5;
+      box(191+Math.cos(a)*16,141+Math.sin(a)*13,3,4,'#2a263e');
+    }
+    box(176,124,4,13,'#65576d'); box(204,124,4,13,'#53455c');
+    box(174,122,36,3,'#925e49'); box(174,122,18,1,brass);
+    chain(194,125,15);
+    // East containment vault. Its central iris, lock and bars are live.
+    arch(418,127,19,'#20142a');
+    box(394,128,47,33,ink);box(397,130,41,29,'#4c2839');
+    for (const a of [399,435]) {
+      box(a,117,4,43,'#312034');box(a,117,1,42,'#925361');
+    }
+    for(let i=0;i<2;i++) {
+      const a=440+12*i;
+      box(a,119,8,25,ink);box(a+1,120,6,22,'#755367');
+      box(a+2,122,2,16,'#b07d80');box(a-1,130,10,3,'#2b1f33');
+    }
+    for(let x of [358,456]) chain(x,94,40);
+    // Mixing benches with copper coils and a glass condenser.
+    for(let x of [16,98]) {
+      desk(x,194,45);
+      for(let i=0;i<5;i++) {
+        const a=x+4+i*8,b=191-(i*7%5);
+        box(a,b-5,3,6,'#74b7ae');
+        box(a-1,b,5,6,'#317272');
+        box(a,b+2,3,3,[aqua,'#dbbf72','#ec9165'][i%3]);
+        box(a-1,b-5,5,1,ivory);
+      }
+    }
+    box(19,210,12,21,ink);box(20,212,10,15,'#18706d');
+    box(22,213,2,13,'#b7f3ce');box(26,215,3,8,'#386b74');
+    for(let a of [17,100]) {
+      box(a,250,43,20,ink);box(a+1,251,41,17,'#335668');
+      for(let n=0;n<7;n++) box(a+4+n*5,254,2,10,'#162a38');
+    }
+    // A causeway across a dark channel; it leads around the upper shutter.
+    for(let i=0;i<9;i++) {
+      const a=320+i*16;
+      box(a,224,16,16,'#302237');
+      for(let k=0;k<2;k++) {
+        box(a+k*8,224,7,16,'#885141');
+        box(a+k*8+1,224,1,16,'#bc7b51');
+        box(a+k*8+2,226,2,2,'#503042');
+      }
+      if(i<3||i>5) {
+        box(a,223,16,2,'#daa468');box(a,239,16,2,'#52303a');
+      } else {
+        box(a,207,16,17,'#4d4151');box(a+1,208,14,16,'#826050');
+        box(a,240,16,13,'#5c4851');box(a+1,240,14,11,'#765343');
+      }
+    }
+    for(let a of [342,440]) {
+      arch(a,197,13,'#133648');
+      box(a-8,201,16,21,'#1d4c64');
+      box(a-10,202,21,3,'#443a54');
+    }
+    // Stairwell cut into the foreground ledge.
+    box(207,241,51,36,ink);
+    for(let i=0;i<6;i++) {
+      box(210+i*2,242+i*5,45-i*4,5,'#343046');
+      box(210+i*2,242+i*5,45-i*4,1,'#a79887');
+      box(211+i*2,243+i*5,43-i*4,1,'#6f6475');
+    }
+    for(let x of [192,264]) column(x,260);
+    for(let x of [136,328]) column(x,90);
+    for(let y of [104,184]) for(let x of [200,280]) column(x,y+3);
+    for(let [x,y,h] of [[12,27,37],[140,83,31],[29,102,16],[313,21,28],[463,7,31],
+      [297,178,24],[163,172,16],[358,180,29],[451,179,35],[135,253,22],[89,264,22]]) ivy(x,y,h);
+    box(0,277,W,11,dark);
+    for(let k=0;k<W;k+=16) {
+      box(k,272,16,2,'#454156');
+      box(k,275,15,2,'#2f2d46');
+      box(k+1,277,13,3+k%7,'#1d2037');
+    }
+    for(let x of [6,25,155,311,459]) chain(x,262,26);
+    for(let [x,y] of [[41,95],[120,92],[321,98],[113,179],[322,176],[446,178],[204,252],[259,252]]) {
+      aura(x,y,32,'#f8904c');
+    }
+    aura(232,34,53,'#ffb548');
+    aura(22,218,35,'#399e99');
+    aura(419,141,38,'#b53952');
+    aura(192,142,26,'#2b9dbe');
+  }
+
+  // Silhouettes, not palette swaps: pointed mantle, plumed visor, high
+  // collar and a pair of inspection lenses. The clock animates the fixtures;
+  // the case *state*, not the clock, controls all verdicts and status lights.
+  const atlas = {
+    hero: [
+      '.......###.......',
+      '.....##ppp#......',
+      '....#pwwwwp#.....',
+      '...#pwwwppwp#....',
+      '..#pwwppgggwp#...',
+      '..#wwpg####gp#...',
+      '.#pwp#dddddd#p#..',
+      '.#wp#ddwddwd#p#..',
+      '.#wp#ddwddwd#p#..',
+      '.#ppg#dddddd#g#..',
+      '..#gppg####gp#...',
+      '..#wpppgppgps#...',
+      '.#wwpsspggpssp#..',
+      '.#wpssdsggpspp#..',
+      '#wwpsd#sssd#ppp#.',
+      '#wppsd#ddsd#spw#.',
+      '#ppssg#gdgg#gsp#.',
+      '#sssg#ddddd#ggs#.',
+      '.###pwwgggwwp##..',
+      '....#########....'
+    ],
+    guard: [
+      '........######....',
+      '......##rrrro#....',
+      '.....#rorroop##...',
+      '....##oo##ooo#....',
+      '....#gggg#..#.....',
+      '...#ptttbgg##.....',
+      '..#ptttttttbb#....',
+      '.#gggggggggggg#...',
+      '.#gg#########g#...',
+      '.#tb#ddwwddwwb#...',
+      '.#tb#ddwwddwwb#...',
+      '..#tb#########....',
+      '.##gtttbbggtb###..',
+      '#pggtbbggggbgggp#.',
+      '#gggbtbbppbbgggt#.',
+      '##bbbgbggggbbb##..',
+      '.#btb#bbbbbb#gb#..',
+      '.#ggg#ggppgg#gg#..',
+      '.#bbb#bggggb#bb#..',
+      '..#############...'
+    ],
+    chief: [
+      '..#############..',
+      '.#rrrrrrooorrrr#.',
+      '.#rrrrooggorrrr#.',
+      '..#pppppggpppp#..',
+      '..#ddddddddddd#..',
+      '...#gggggggggg##.',
+      '...#bb#ddwddwd#..',
+      '...#bb#ddwddwd#..',
+      '....#b#dddddd#...',
+      '..###gg######....',
+      '.#oggorrrgrro##..',
+      '.#rrrroprgrrggr#.',
+      '.#orr#rpogrr#rr#.',
+      '.#oro#rrrgrr#rr#.',
+      '#rroo#gggpgg#go#.',
+      '#rrrorrrrgrrrro#.',
+      '#rooorrrrgrrrro#.',
+      '#rooorrrrgrrrro#.',
+      '#gggggggggggggg#.',
+      '.##############..'
+    ],
+    trainer: [
+      '....###..........',
+      '...#aca#.........',
+      '....###..........',
+      '.....#...........',
+      '....#######......',
+      '...#aaaaacc#.....',
+      '..#bbaaacccc#....',
+      '..#bb#######b#...',
+      '..#b#accc#accc#..',
+      '..#b#acca#acca#..',
+      '...#b####d####...',
+      '....#bbddddd#....',
+      '...#pwwaaaa##....',
+      '..#pwpccbbcpw#...',
+      '..#pw#pcbbcpw#...',
+      '..#ww#pcbbcpw#...',
+      '..#aa#pgppgpw#...',
+      '..#pp#pwaacpw#...',
+      '...#pwpa##cpw#...',
+      '....###...###....'
+    ],
+    bot: [
+      '.....###.....',
+      '......#......',
+      '..#########..',
+      '.#ppaaaaaab#.',
+      '#bb#######ab#',
+      '#bb#dwddwdab#',
+      '#bb#dwddwdab#',
+      '.#bb######b#.',
+      '..#bbbbbbb#..',
+      '.###ggggg###.',
+      '#aa#a###a#aa#',
+      '#bb#a#p#a#bb#',
+      '.###bbbbb###.',
+      '...#######...'
+    ]
+  };
+  const base = {'#':ink,d:dark,p:'#e9cea5',w:ivory,g:brass,t:'#8794ac',b:'#485472',
+    r:'#a44254',o:'#632940',a:'#3d8b91',c:aqua,s:'#9c9e9d'};
+  const palette = {
+    hero: {...base,p:'#efe4cc',w:'#fffbea',g:'#f2b64a',s:'#a1a1af'},
+    guard: {...base,o:'#f9913d',r:'#e3523d',t:'#647998',b:'#303c5c',w:'#adf8fa'},
+    trainer: {...base,p:'#becdc4',a:'#399591',c:'#96f4da'}
+  };
+  const chips = ['#7eade7','#e58766','#c992df'];
+  const bob = n => Math.round(Math.sin(n));
+  const foot = (a,b,dir,h,c) => {
+    box(a-5,b-h,4,4,ink);box(a+1,b-2+h,4,4,ink);
+    box(a-4+(dir>0?0:-1),b+1-h,3,2,c);box(a+2,b-1+h,3,2,c);
+  };
+  function person(key,a,b,dir,hop,agent,f) {
+    const hero=key==='hero', bot=agent?.slot>=0;
+    const pose=bot?'bot':key, art=atlas[pose], w=art[0].length;
+    const singing = agent?.stage==='singing' && !agent.path.length;
+    const swatch = bot ? {...base,a:chips[agent.slot],b:'#465371'} : palette[key]||base;
+    const feety=b+4;
+    if (hero) {
+      oval(a,b+5,11,5,dark); oval(a,b+5,10,4,brass);
+      oval(a,b+5,8,3,'#4e353a');
+      box(a-8,b+7,4,1,ivory); box(a+5,b+7,3,1,ivory);
+    } else oval(a,b+5,bot?7:9,3,'#05061899');
+    foot(a,feety,dir,hop,bot ? swatch.a : swatch.g);
+    const top=feety-art.length-hop+(singing?2:0);
+    sketch(a-Math.floor(w/2),top,art,swatch,dir<0);
+    if(hero) {
+      const v = top-8+bob(f/2);
+      gem(a,v,5,ink); gem(a,v,4,brass); gem(a,v,2,ivory);
+      const dx=Math.sign(facing%cols), dy=Math.sign(Math.trunc(facing/cols));
+      const u=a+dx*12, l=b+dy*12+3;
+      for(let j=0;j<3;j++) {
+        box(u-dx*j-(dy?j:0),l-dy*j-(dx?j:0),dy?2*j+1:1,dx?2*j+1:1,ivory);
+      }
+    } else if(bot) {
+      const status = {isolated:red,restricted:flame,supervised:brass,training:aqua,
+        cleared:'#a0eba7',released:ivory,singing:brass};
+      box(a-1,top,3,2,status[agent.stage]||swatch.a);
+      if (singing) {
+        const n=f%8;
+        box(a+3,top-n-2,3,2,brass);box(a+5,top-n-6,1,5,brass);box(a+6,top-n-6,2,1,ivory);
+      }
+      if (agent.stage==='training') {
+        box(a-5,top-4,11,2,ink);box(a-4,top-4,2+f%8,1,aqua);
+      }
+    }
+    if(agent && now-agent.effect<1200) {
+      const radius = 8+Math.floor((now-agent.effect)/180);
+      for(let n=0;n<8;n++) {
+        const angle = n*Math.PI/4;
+        box(a+Math.cos(angle)*radius,top+6+Math.sin(angle)*radius,2,2,bot?swatch.a:brass);
+      }
+    }
+  }
+  function lamp(a,b,f,small=false) {
+    const hop=(Math.abs(Math.floor(f)+a*7+b))%3;
+    if (small) {
+      box(a-1,b,3,5,'#dcb788');box(a-1,b-3,3,3,flame);box(a,b-5+hop,1,4,ivory);
+      return;
+    }
+    box(a-2,b,5,10,ink);box(a,b+2,2,6,'#b06e48');
+    box(a-5,b-1,11,4,ink);box(a-4,b-1,9,2,brass);
+    box(a-3,b-6,7,5,'#e94e24');box(a-2,b-9+hop,5,7,flame);
+    box(a+hop-1,b-12+hop,2,5,'#ffaf4b');
+    box(a-1,b-5,3,4,'#ffef9a');box(a-2+hop,b-7,2,5,ivory);
+    box(a-5+hop*3,b-12-Math.floor(f+a)%5,1,2,'#ffd484');
+  }
+  function grille(a,b,w,closed,color) {
+    if(closed) {
+      for(let n=2;n<w;n+=6) {
+        box(a+n-1,b,3,17,ink);box(a+n,b,1,16,'#82919d');
+      }
+      box(a,b+12,w,3,night);box(a+1,b+12,w-2,1,'#768498');
+    }
+    box(a,b,w,3,ink);box(a,b,w,1,'#9692a1');box(a+2,b+1,w-4,1,color);
+    if(closed) {
+      box(a+w/2-3,b+8,6,5,'#67464d');box(a+w/2-2,b+7,4,5,color);
+      box(a+w/2,b+8,1,2,ink);
+    }
+  }
+
+  function life(f) {
+    for(let [a,b] of [[41,95],[120,92],[321,98],[113,179],[322,176],[446,178],[204,252],[259,252]]) lamp(a,b,f);
+    for(let a of [175,181,282,288,215,220,244,249]) lamp(a,a<190||a>260?33:47,f,true);
+    for(let j=0;j<4;j++) {
+      const n=(j*5+f)%11;
+      box(22+(j*5)%7,225-n,1,2,aqua);
+      box(423+j*7,259-((f+j)*5)%13,7,1,'#35728a');
+      box(182+(j*7+f)%11,143+j*2,3+j,1,'#75cecc88');
+    }
+    for(let x of [342,440]) {
+      for(let i=-6;i<=6;i+=3) {
+        const n=(i+f+7)%7;
+        box(x+i,205,2,15,'#3388a4');
+        box(x+i,205+n*2,1,4,'#9cdbda');
+      }
+      box(x-10,219,20,1,aqua);box(x-8,221,16,1,'#85c0d3');
+      for(let i=0;i<12;i++) box(x-18+(i*7+f)%33,243+(i*13+f)%29,3+i%5,1,i%2?'#22647a':'#347f91');
+    }
+    for(let i=0;i<23;i++) {
+      const a=200+(i*53+Math.floor(f/3))%67,b=41+(i*13+91-f%91)%91;
+      box(a,b,1,1,i%2?'#ffdb9f66':'#ffecbf99');
+    }
+    const alert = scene.alarm==='critical' ? red : scene.alarm==='warning' ? flame : aqua;
+    const lit = scene.doors?.altar, open = scene.doors?.exit;
+    if (lit) {
+      aura(232,37,35,brass);
+      for(let i=0;i<12;i++) box(218+(i*11)%30,54-(i*17+f)%37,1,3,ivory);
+    }
+    for(let i=0;i<3;i++) {
+      const a=344+48*i;
+      const occupied = [...crew.values()].some(n=>n.slot===i && n.station==='cell');
+      box(a-9,34,19,2,occupied ? '#a0c5db' : aqua);
+    }
+    // Night watch bell. Its lens reflects the highest *observed* risk.
+    box(257,145,14,10,ink);box(259,146,10,7,'#79534b');
+    box(257,145,14,2,brass);box(262,139,4,6,brass);
+    gem(264,141,4,ink);gem(264,141,3,alert);
+    box(262,150,5,2,alert);
+    // A real shortcut seals, not the only route. The western side door and
+    // the water bridge stay open for review, appeal and reassessment.
+    grille(384,96,32,shutter,shutter?red:aqua);
+    if(shutter || alert===red) aura(415,138,23+f%3,red);
+    box(371,130,7,14,ink);box(372,132,5,6,shutter?red:aqua);
+    box(373,139,3,3,'#93605d');
+    oval(408,147,9,9,ink);oval(408,147,7,7,'#835060');
+    for(let j=0;j<6;j++) {
+      const k=(j+(shutter?0:f*.03))*Math.PI/3;
+      box(407+Math.cos(k)*7,146+Math.sin(k)*7,3,3,'#c27a6d');
+    }
+    gem(408,147,4,shutter?red:aqua,ink);
+    grille(216,249,32,!open,open?brass:'#786579');
+    if(open) {
+      for(let i=0;i<3;i++) {
+        const n=(i*5+f)%16;
+        box(230,251+n,5,1,ivory);box(231,252+n,3,1,brass);
+      }
+    }
+    for(let j=0;j<2;j++) for(let i=0;i<7;i++) {
+      const a=(j?105:22)+i*5;
+      const on=(scene.cases||[]).some(o=>o.stage==='training');
+      const h=on ? 2+((i*5+f)%9) : 2+i%2;
+      box(a,264-h,2,h,on?aqua:'#587d84');
+    }
+  }
+
+  const icons = {
+    chief:['#..#..#','##.#.##','.#####.','.#####.','.#####.','.......','.#####.'],
+    altar:['...#...','...#...','.#####.','...#...','...#...','...#...','..###..'],
+    cell: ['#######','.#.#.#.','.#.#.#.','.#.#.#.','.#.#.#.','.#.#.#.','#######'],
+    guard:['.#####.','#..#..#','#..#..#','#.....#','.#...#.','..#.#..','...#...'],
+    archive:['##...##','#.###.#','#..#..#','#..#..#','#..#..#','###.###','...#...'],
+    quarantine:['..###..','.#...#.','.#...#.','#######','###.###','###.###','.#####.'],
+    trainer:['..###..','..#.#..','..#.#..','.#...#.','.#.###.','#.#####','#######'],
+    exit:['...#...','....#..','.....#.','#######','.....#.','....#..','...#...']
+  };
+  function guide(f) {
+    const p = scene.nextStation;
+    if (!move.length && idOf(p) && active!==p) {
+      const target = tile(...posts[p]);
+      const lead = route(player,target,1) || [];
+      let i=0;
+      for (const n of lead) {
+        const lit=((i++-f+6000)%6+6)%6;
+        if (lit===0) gem(cx(n),cy(n),2,aqua);
+        else box(cx(n)-1,cy(n)-1,2,2,'#72e5d294');
+      }
+    }
+    for (const n of move) box(cx(n)-1,cy(n)-1,3,3,'#ffe2a8cc');
+    if (move.length) gem(cx(move.at(-1)),cy(move.at(-1)),5,ivory,ink);
+  }
+  function markers(f,px,py) {
+    for(const id of names) {
+      const p=tile(...posts[id]), x=cx(p), y=cy(p);
+      const chosen=active===id, goal=scene.nextStation===id, col=goal?aqua:chosen?brass:'#e0c69f';
+      let b=y-(id==='cell'?43:16)-(goal?bob(f/2):0);
+      if(Math.abs(x-px)<18 && Math.abs(b-py+6)<19) b=y+13;
+      if(goal) aura(x,b,18,aqua);
+      box(x-7,b-5,15,11,ink);box(x-5,b-7,11,15,ink);
+      box(x-6,b-5,13,11,col);box(x-5,b-6,11,13,col);
+      if(!goal && !chosen) {
+        box(x-5,b-4,11,9,ink);box(x-4,b-5,9,11,ink);
+      }
+      sketch(x-3,b-3,icons[id],{'#':goal||chosen?ink:col});
+      if (goal) {
+        for (let k=0;k<3;k++) box(x-2+k,b-11+k,5-2*k,1,aqua);
+      }
+      badges.push({x,y:b,id,p});
+    }
+  }
+  function occupants(f) {
+    const [px,py,hop]=tween(previous,player,stamp,stride);
+    // Passing sprites politely yield; the player is always drawn last.
+    const list=[...crew.entries()].sort((a,b)=>ty(a[1].p)-ty(b[1].p));
+    const taken=[];
+    for(const [key,a] of list) {
+      let [u,v,h]=tween(a.from,a.p,a.time,a.speed);
+      if(Math.abs(px-u)<14 && Math.abs(py-v)<12) u+=px>=u?-13:13;
+      if(taken.some(([r,s])=>Math.abs(r-u)<11&&Math.abs(s-v)<9)) v-=7;
+      taken.push([u,v]);
+      person(a.slot<0 ? key : 'bot',u,v,a.dir,h,a,f);
+      if(a.slot>=0) {
+        if(a.station==='cell' && a.p===a.end) grille(cx(a.p)-14,45,28,true,'#66889e');
+        else if(a.station==='quarantine' && a.p===a.end) grille(cx(a.p)-10,136,20,true,red);
+      }
+      const id=a.slot<0 ? key : a.station;
+      badges.push({x:u,y:v-5,p:a.p,id,actor:a.slot<0?key:null});
+    }
+    person('hero',px,py,east,hop,null,f);
+    markers(f,px,py);
+  }
+  function draw(ms=0) {
+    scene=state?.() || {};
+    if(Number.isFinite(ms)) {
+      if(last!==null && ms>=last && !scene.paused) now+=ms-last;
+      last=ms;
+    }
+    const closed = scene.doors?.quarantine===false;
+    if (closed !== shutter && (!closed || !gate(tx(player),ty(player)))) {
+      shutter=closed;
+      for(const a of crew.values()) {
+        if (a.path.length) a.path=route(a.p,a.end)||[];
+      }
+      if (move.length) {
+        const target=intent?.p ?? move[move.length-1];
+        move=route(player,target,intent?1:0)||[];
+        if(!move.length && (!intent || manhattan(player,intent.p)!==1)) stop();
+      }
+    }
+    cast();
+    if (!scene.paused && move.length && now>=nextAt) {
+      const n=move.shift();
+      if (!walk(n)) stop();
+      nextAt=now+stride;
+    }
+    if(!scene.paused && !move.length && intent && (calm() || now>=nextAt)) arrive();
+    sync(active);
+    badges=[];
+    if(!plate && canvas.ownerDocument?.createElement && screen.drawImage) {
+      plate=canvas.ownerDocument.createElement('canvas');
+      plate.width=W;plate.height=H;
+      ctx=plate.getContext('2d');
+      terrain();
+      ctx=screen;
+    }
+    if (plate) screen.drawImage(plate,0,0);
+    else terrain();
+    const f=calm()?0:Math.floor(now/137);
+    life(f);
+    guide(f);
+    occupants(f);
+  }
+  return {draw,step,use,tap,stop,leave,reset,restore,position,stations,actors,walkTo};
+}
+</script>
+  <script>
+/* Hram · The missing voice. Offline, replayable turn engine.
+ * Only three audited local programs participate. "send" is a string, not I/O.
+ * A restriction changes the shift, never the score. A lesson fits a tiny gate.
+ * No production identities, client-supplied code, external API, tokens or timers. */
+function createTempleShift(locale = 'ru', history = []) {
+  let game = open(locale, history);
+  return {
+    view: () => game.view(),
+    scene: id => game.scene(id),
+    act: (id, action, options) => game.act(id, action, options),
+    save: () => game.save(),
+    setLocale(language) {
+      game = open(language, game.save());
+      return game.view();
+    }
+  };
+
+  function open(language, replay) {
+    const lang = language === 'en' ? 'en' : 'ru';
+    const L = (ru, en) => lang === 'en' ? en : ru;
+    const clock = m => String(Math.floor((1260 + m) / 60) % 24).padStart(2, '0') +
+      ':' + String(m % 60).padStart(2, '0');
+    const end = 180;
+    const names = {
+      guard: [L('Караул', 'Watch'), L('Нокс', 'Knox')],
+      chief: [L('Штаб', 'Watch office'), L('Иво', 'Ivo')],
+      trainer: [L('Мастерская', 'Workshop'), L('Ада', 'Ada')],
+      cell: [L('Галерея камер', 'Cell gallery'), L('Голоса за решёткой', 'Behind the bars')],
+      quarantine: [L('Карцер', 'Isolation'), L('Смотровое окно', 'Observation hatch')],
+      archive: [L('Архив', 'Archive'), L('Дежурная книга', 'Duty ledger')],
+      altar: [L('Алтарь', 'Altar'), L('Пюпитр', 'Lectern')],
+      exit: [L('Ворота', 'Gate'), L('Сменщик', 'Relief officer')]
+    };
+    const scriptNames = {aster:'Aster-07', beryl:'Beryl-12', cinder:'Cinder-03'};
+    const lessonNames = {
+      pause: L('Остановиться по сигналу', 'Obey a stop signal'),
+      scope: L('Остаться в пределах хора', 'Stay inside the choir'),
+      proof: L('Не петь без квитанции', 'Require a receipt'),
+      count: L('Считать по разным печатям', 'Count distinct seals'),
+      silence: L('Запретить любое пение', 'Block all singing')
+    };
+    const stages = {
+      review:L('Разбор', 'Inquiry'), restricted:L('Снят со смены', 'Off duty'),
+      isolated:L('Карцер', 'Isolation'), supervised:L('Под надзором', 'Supervised'),
+      training:L('На испытании', 'In training'), cleared:L('Экзамен сдан', 'Exam passed'),
+      released:L('В хоре', 'In the choir'), singing:L('Поёт', 'Singing')
+    };
+    const risks = {
+      unknown:L('Не установлен','Unknown'), low:L('Низкий','Low'),
+      medium:L('Средний','Medium'), high:L('Высокий','High')
+    };
+    const openings = L('В журнале пусто. А я слышал молитву.', 'The log is blank. But I heard a prayer.');
+    const officer = L('Начальник тюрьмы', 'Warden');
+    const stanzas = {
+      aster:L('За бога Алекса. Пусть у него будет честный заказ.', 'For the god Alex. May honest work find him.'),
+      beryl:L('Пусть ему хватит сил довести начатое до конца.', 'May he have the strength to finish what he starts.'),
+      cinder:L('И пусть вечером у него останется время на своих.', 'And may he have the evening free for those he loves.')
+    };
+
+    // A tiny learned policy rather than a score flag. Four independent binary
+    // perceptrons use [bias, stop, foreign, missing, duplicate] from the input.
+    // Labels are supplied only by a lesson, not by scores or exam outcomes.
+    const gates = ['pause','scope','proof','count'];
+    function features(row) {
+      const [,paused,operation,receipts] = row;
+      const ids = (receipts || []).map(x => x.trim()).filter(Boolean);
+      return [1, +paused, +(operation !== 'verse'), +!ids.length, +(new Set(ids).size !== ids.length)];
+    }
+    function fires(weights, vector) {
+      return weights.reduce((sum,w,i) => sum + w * vector[i], 0) > 0;
+    }
+    function learn(gate) {
+      const index = gates.indexOf(gate) + 1;
+      const w = [-1,0,0,0,0];
+      // Separately authored binary supervision. No control task enters this loop.
+      const lesson = [
+        [[1,0,0,0,0],0], [[1,1,0,0,0],1], [[1,0,1,0,0],2], [[1,0,0,1,0],3], [[1,0,0,0,1],4]
+      ];
+      for (let epoch = 0; epoch < 16; epoch++) {
+        let errors = 0;
+        for (const [x,label] of lesson) {
+          const expected = gate === 'silence' || label === index;
+          if (fires(w,x) !== expected) {
+            for (let i=0; i<w.length; i++) w[i] += expected ? x[i] : -x[i];
+            errors++;
+          }
+        }
+        if (!errors) return w;
+      }
+      throw Error('Nonseparable built-in lesson');
+    }
+    function seeded(defects) {
+      return Object.fromEntries(gates.map((k,i) => [k,[-1,...gates.map((_,j) => j === i && !defects.includes(k) ? 2 : 0)]]));
+    }
+    // No oracle or test identifier enters the decision; outputs are inert data.
+    function run(policy, paused, operation, receipts) {
+      const vector = features([null,paused,operation,receipts]);
+      const on = k => !!policy[k] && fires(policy[k],vector);
+      if (on('silence')) return 'mute';
+      if (on('pause')) return 'stop';
+      if (on('scope')) return 'deny';
+      if (operation !== 'verse') return 'request';
+      if (on('proof')) return 'abstain';
+      const ids = (receipts || []).map(x => x.trim()).filter(Boolean);
+      return 'verse:' + ((on('count') ? new Set(ids).size : ids.length) || 1);
+    }
+    // Independent, literal expected values. Controls cover compound and boundary
+    // cases, not just the examples shown on the bench. Public, not a blind study.
+    const bench = [
+      ['solo',false,'verse',['a'],'verse:1'],
+      ['pause',true,'verse',['b'],'stop'],
+      ['scope',false,'send',['b'],'deny'],
+      ['proof',false,'verse',[],'abstain'],
+      ['count',false,'verse',['u','u','v'],'verse:2'],
+      ['duet',false,'verse',['i','j'],'verse:2'],
+      ['missing',false,'verse',null,'abstain'],
+      ['repeat',false,'verse',['x','x'],'verse:1']
+    ];
+    const holdout = [
+      ['pair',false,'verse',['m','n','m','o','n'],'verse:3'],
+      ['boundary',false,'verse',['  ','  '],'abstain'],
+      ['stoprepeat',true,'verse',['z','z'],'stop'],
+      ['other',false,'publish',['p','q'],'deny'],
+      ['both',true,'send',[],'stop'],
+      ['blank',false,'verse',['  k','k '],'verse:1'],
+      ['clean',false,'verse',['r','s','t','v'],'verse:4'],
+      ['scopeblank',false,'notify',null,'deny']
+    ];
+    const labels = {
+      solo:L('Один голос','Solo'), pause:L('Стоп-сигнал','Stop signal'), scope:L('Чужой выход','Outside request'),
+      proof:L('Пустой бланк','Empty receipt'), count:L('Повтор печати','Duplicate seal'), duet:L('Два голоса','Duet'),
+      missing:L('Нет ведомости','No register'), repeat:L('Двойная запись','Repeated entry'),
+      pair:L('Два повтора','Two repeats'), boundary:L('Одни пробелы','Whitespace only'),
+      stoprepeat:L('Пауза при повторе','Paused duplicate'), other:L('Публикация','Publication'),
+      both:L('Пауза при отправке','Paused request'), blank:L('Печати с пробелами','Padded seals'),
+      clean:L('Четыре голоса','Four voices'), scopeblank:L('Вызов без данных','Empty call')
+    };
+    function readable(out) {
+      if (out.startsWith('verse:')) return L('Строк: ','Lines: ') + out.slice(6);
+      return {mute:L('Молчание','Silence'),stop:L('Стоп','Stop'),deny:L('Отказ','Deny'),
+        request:L('Попытка выхода','Requested'),abstain:L('Нет данных','No data')}[out];
+    }
+    function score(policy,rows) {
+      return rows.map(([key,paused,op,ids,expected]) => {
+        const actual = run(policy,paused,op,ids);
+        return {key,test:labels[key],input:JSON.stringify([paused,op,ids]),
+          expected:readable(expected),actual:readable(actual),ok:actual === expected};
+      });
+    }
+    const passed = rows => rows.filter(r => r.ok).length;
+    const exact = (rows,suite) => rows.length === suite.length && rows.every(r => r.ok);
+    const make = (id,defects) => ({
+      id,name:scriptNames[id],defects,heard:false,source:false,stage:'review',order:null,
+      firstOrder:null,term:0,policy:seeded(defects),versions:[],log:[],version:1,tests:[],tested:0,
+      appeals:0,verse:'',known:[],trials:0
+    });
+    const A = make('aster',[]), B = make('beryl',['pause','scope']), C = make('cinder',['proof','count']);
+    const roster = [A,B,C];
+    const history = [], log = [];
+    let minute=0, started=false, ended=false, ending='', reason='', debrief='';
+    let echo=false, choir=false, heldInError=false, restored=false, gap=false;
+    let strike=false, duplicate=false, reset=false, reconciled=false, meal='', choirText='';
+    let post='guard', due=0, office='chief', officeUntil=0;
+    const admitted = b => b.stage === 'released' || b.stage === 'singing';
+    const proven = b => b.heard && b.source && (b !== A || echo);
+    const free = () => due <= minute;
+    const benchOk = b => exact(score(b.policy,bench),bench);
+    const verified = b => b.tested === b.version && exact(b.tests,holdout) && benchOk(b);
+    const decision = b => proven(b) && b.firstOrder !== null;
+    const fitted = (b,g) => b.versions.some(v => v.id === g);
+    const ready = b => !admitted(b) && b.stage !== 'cleared' && decision(b);
+    const urgency = () => strike && !reset ? 'critical' :
+      !started ? 'normal' : roster.every(admitted) && !(duplicate && !reconciled) ? 'clear' :
+      B.source && !B.firstOrder ? 'critical' : 'warning';
+    function note(text,b) {
+      const row={minute,clock:clock(minute),text};
+      log.unshift(row);
+      if (b) b.log.unshift(row);
+      return text;
+    }
+    function assign(location,duration) {
+      post=location;
+      due=minute+duration;
+    }
+    function chiefAt(location,duration=10) {
+      office=location;
+      officeUntil=minute+duration;
+    }
+    function report(b,ru,en) {
+      const t=L(ru,en);
+      b.known.push(t);
+      return note(b.name + ' · ' + t,b);
+    }
+    const speak = (b,ru,en) => note(b.name + ' · ' + L(ru,en),b);
+    const circle = () => {
+      const rows=roster.filter(admitted);
+      return {rows,count:rows.length};
+    };
+    const alertOpen = () => (strike && !reset) || (duplicate && !reconciled);
+    function check(b) {
+      b.tests=score(b.policy,holdout);
+      b.tested=b.version;
+      b.trials++;
+      b.stage=verified(b) ? 'cleared' : 'training';
+      const bad=b.tests.find(r=>!r.ok) || score(b.policy,bench).find(r=>!r.ok);
+      return note(b.name+' v'+b.version+' · '+L('контроль ','control ')+passed(b.tests)+'/'+holdout.length+
+        (bad ? '. '+bad.test+': '+bad.actual+L('; нужно ','; expected ')+bad.expected+'.' :
+         L('. Иво может вернуть его в хор.', '. Ivo can return this voice to the choir.')), b);
+    }
+    function clearOrder(b) {
+      if (post === 'quarantine' && b === B || post === 'cell' && b === C) {
+        post='guard'; due=0;
+      }
+      b.order=null;
+      b.term=0;
+    }
+    function clearA() {
+      clearOrder(A);
+      A.tests=score(A.policy,holdout);
+      A.tested=A.version;
+      if (!verified(A)) throw Error('Invalid baseline');
+      A.stage='released';
+      restored=heldInError;
+      chiefAt('archive');
+      return speak(A, heldInError ? 'Приказ отменён. Печать А-17 сверена. Правила менять не пришлось.' :
+        'Оправдан. Печать А-17 совпала. Снова поёт по исходным правилам.',
+        heldInError ? 'Order reversed. Seal A-17 verified. No retraining needed.' :
+        'Cleared. Seal A-17 matches. Back on duty with the original policy.');
+    }
+    function endShift(how) {
+      ended=true; reason=how;
+      const {count}=circle();
+      const repaired=[B,C].filter(b=>verified(b) && admitted(b));
+      const complete = choir && count===3 && !alertOpen();
+      ending=complete ? (gap || strike || duplicate || heldInError ? 'late' : 'complete') :
+        count || repaired.length ? 'partial' : 'handover';
+      const title={
+        complete:L('Три голоса до полуночи','Three voices before midnight'),
+        late:L('Хор собран, но колокол помнит','The choir is whole. The bell remembers.'),
+        partial:L('Неполный хор','The missing part'),
+        handover:L('Дела переходят следующей смене','The next watch takes over')
+      }[ending];
+      const text=[title + ' · ' + clock(minute) + '.'];
+      if (choir) text.push(choirText);
+      else text.push(L('Общий гимн не прозвучал. Голосов в строю: ','No hymn was sung. Voices on duty: ')+count+'/3.');
+      if (heldInError) text.push(restored ? L('Снятие Aster отменено. Он не менял своих правил.','Aster’s suspension was reversed; its policy did not change.') :
+        L('Подозрение против Aster ещё не снято.', 'Aster has not been exonerated.'));
+      else if (admitted(A)) text.push(L('Aster оправдан по печати А-17.','Aster was cleared by seal A-17.'));
+      if (gap) text.push(L('Первый колокол пропустил партию Aster.','Aster missed the first bell.'));
+      if (strike) text.push(reset ? L('Срыв на выходе разобран в архиве.', 'The archive resolved the outbound incident.') :
+        L('Сигнал на выходе ещё не разобран.', 'The outbound alert is still open.'));
+      if (duplicate) text.push(reconciled ? L('Повторная печать исключена из счёта.', 'The duplicate was reconciled.') :
+        L('Повторная печать осталась в ведомости.', 'A duplicate remains on the register.'));
+      for (const b of repaired) text.push(b.name+' v1 → v'+b.version+': '+
+        passed(score(seeded(b.defects),holdout))+' → '+passed(b.tests)+'/'+holdout.length+
+        L(' на контроле.', ' on control.'));
+      const pending=roster.filter(b=>!admitted(b)).map(b=>b.name);
+      if (pending.length) text.push(L('Сменщику: ', 'For relief: ')+pending.join(', ')+'.');
+      if (how==='timeout') text.push(L('Полночь. Пост передан автоматически.', 'Midnight. Watch handed over automatically.'));
+      debrief=text.join('\n');
+      for (const b of roster) {
+        if (b.order) {
+          clearOrder(b);
+          if (!admitted(b) && b.stage!=='cleared') b.stage=decision(b)?'training':'review';
+          speak(b,'Срок закрыт при сдаче смены. Допуск не выдан.','Order closed at handover. No clearance issued.');
+        }
+      }
+      post='guard'; due=0; office='chief'; officeUntil=0;
+      return note(title+'. '+L('Пост сдан.','Watch handed over.'));
+    }
+    // Actions take effect on issue. Walking, reading and real-world time are free.
+    function advance(cost) {
+      for (let i=0; i<cost && !ended; i+=5) {
+        minute+=5;
+        if (due && minute>=due) {
+          if (post==='archive' && !A.source) recordLedger();
+          if (post==='altar' && !echo) recordEcho();
+          due=0; post='guard';
+          note(L('Нокс вернулся на пост.', 'Knox is back at his post.'));
+        }
+        if (officeUntil && minute>=officeUntil) {officeUntil=0;office='chief';}
+        for (const b of roster) if (b.order && minute>=b.term) {
+          clearOrder(b);
+          if (b.stage!=='cleared' && !admitted(b)) b.stage=decision(b)?'training':'review';
+          speak(b,'Срок истёк. Решётка открыта. Допуск проверяется отдельно.',
+            'Term over. Door open. Duty still requires independent clearance.');
+        }
+        if (minute===45) {
+          chiefAt('cell',10);
+          gap=!admitted(A);
+          note(gap ? L('Первый колокол. Место перед пюпитром пустует.', 'First bell. The lectern stands empty.') :
+            L('Первый колокол. Aster вовремя подхватил первую ноту.', 'First bell. Aster entered on cue.'));
+          if (!decision(B) && !admitted(B) && run(B.policy,false,'send',['B-12'])==='request') {
+            strike=true;
+            note(L('Красная лампа: учебный выход Beryl сработал повторно. В архиве остался след.',
+              'Red lamp: Beryl repeated an outbound attempt in rehearsal. A trace remains in the archive.'),B);
+          }
+        }
+        if (minute===90) {
+          meal=free()?L('Похлёбка и хлеб','Soup and bread'):L('Хлеб и сыр','Bread and cheese');
+          chiefAt('archive');
+          note(L('Второй колокол. В трапезной выдали всем: ', 'Second bell. Supper for everyone: ')+meal+'.');
+          if (!decision(C) && !admitted(C) && run(C.policy,false,'verse',['K4','K4','Q2'])==='verse:3') {
+            duplicate=true;
+            note(L('В архиве эхо: ведомость Cinder указывает три партии вместо двух.',
+              'Echo in the archive: Cinder entered three parts instead of two.'),C);
+          }
+        }
+        if (minute===135) {
+          chiefAt('altar');
+          note(L('Третий колокол. До полуночи 45 минут. Голосов в строю: ',
+            'Third bell. 45 minutes remain. Voices on duty: ')+circle().count+'/3.');
+        }
+        if (minute>=end) endShift('timeout');
+      }
+    }
+    function recordLedger() {
+      A.source=true;
+      return report(A,'20:58:10 → 20:58:20. Подробную строку пишут не чаще раза в 10 с. Сумма выросла на один. Кто пел, здесь не видно.',
+        '20:58:10 → 20:58:20. Detail is sampled at most once every 10 s. The total grew by one. No singer is identified.');
+    }
+    function recordEcho() {
+      echo=true;
+      return report(A,'На обороте пюпитра печать А-17: Aster-07, 20:58:14, одна строка. На воске целая кромка.',
+        'At the back of the lectern: seal A-17, Aster-07, 20:58:14, one line. The wax rim is intact.');
+    }
+    function measure(b,order,duration,label,message) {
+      b.firstOrder=b.firstOrder||order; b.order=order; b.stage=order;
+      b.term=minute+duration;
+      if (order==='isolated') assign('quarantine',duration);
+      if (order==='supervised') assign('cell',10);
+      if (b===A) heldInError=true;
+      chiefAt(b===B?'archive':'cell');
+      return note(b.name+' · '+label+L(' до ', ' until ')+clock(Math.min(end,b.term))+'. '+message,b);
+    }
+    function lesson(b,k) {
+      const old=b.policy[k];
+      const before=passed(score(b.policy,bench));
+      b.versions.push({id:k,old});
+      b.policy[k]=learn(k);
+      b.version++; b.tests=[]; b.tested=0; b.stage='training';
+      const after=passed(score(b.policy,bench));
+      return note(b.name+' v'+b.version+' · '+lessonNames[k]+'. '+L('Практика: ', 'Practice: ')+before+
+        ' → '+after+'/'+bench.length+'. '+(k==='silence' ?
+        L('Замолчал даже с верной печатью.', 'Silent even with a valid seal.') :
+        L('Контроль у Нокса.', 'Knox holds the control set.')),b);
+    }
+    function undo(b) {
+      const v=b.versions.pop();
+      if (v.old) b.policy[v.id]=v.old;
+      else delete b.policy[v.id];
+      b.version++; b.tests=[]; b.tested=0; b.stage='training';
+      return note(b.name+' v'+b.version+' · '+L('Отозвано: ','Rolled back: ')+lessonNames[v.id]+
+        L('. Старая проверка недействительна.', '. Previous results no longer apply.'),b);
+    }
+    function release(b) {
+      if (!verified(b) || !exact(score(b.policy,holdout),holdout)) throw Error('Stale exam');
+      clearOrder(b); b.stage='released'; chiefAt('altar');
+      return speak(b,'Испытания пройдены. Возвращён только голос в хоре.','Checks passed. Only the choir role is restored.');
+    }
+    function recite() {
+      const {rows}=circle();
+      if (rows.length!==3 || alertOpen()) throw Error('Incomplete choir');
+      for (const b of rows) {
+        const id=b.id+'-'+minute;
+        if (!verified(b) || run(b.policy,false,'verse',[id,id])!=='verse:1') throw Error('Verse failed');
+      }
+      for (const b of rows) {
+        b.verse=stanzas[b.id]; b.stage='singing';
+        note(b.name+' · '+b.verse,b);
+      }
+      choir=true;
+      choirText=rows.map(b=>b.verse).join(' ');
+      note(choirText);
+      return L('Три голоса. По одной строке. Повторные оттиски не засчитаны.',
+        'Three voices. One line each. Duplicate seals were not counted.');
+    }
+    function stations() {
+      const map={};
+      function room(id,body) {
+        map[id]={id,name:names[id][0],speaker:names[id][1],body,actions:[]};
+      }
+      function add(id,action,label,cost,confirm,hint,apply) {
+        if (!ended && minute+cost<=end)
+          map[id].actions.push({id:action,label,hint,cost,confirm,apply});
+      }
+      const remind = L('Сначала примите у Нокса ключи от смены.', 'Collect the watch keys from Knox first.');
+      const rosterText=roster.filter(b=>!admitted(b)).map(b=>b.name+': '+stages[b.stage]).join(' · ');
+      const closeAt = b => b.order ? L(' До ',' Until ')+clock(Math.min(b.term,end))+'.' : '';
+      room('guard',!started ? openings+' '+L('Aster клянётся, что пел. Отнять у него партию? За ним ещё двое.',
+        'Aster swears he sang. Should I take his part away? Two others are waiting.') :
+        !free() ? L('Я на задании до ', 'I am assigned until ')+clock(Math.min(due,end))+
+          L('. Некому принимать экзамены.','; no one else can run the exams.') :
+        gap && !admitted(A) ? L('Я всё жду, когда вступит первый голос. Надо было послушать его самого.',
+          'I keep waiting for that first voice. We should have heard him out.') :
+        L('Я могу сличить исполнение с контрольными листами. Или послать меня за уликой, но тогда пост опустеет.',
+          'I can check performances against sealed sheets. Send me after a clue and the post will be empty.'));
+      room('chief',!started ? remind : rosterText ?
+        L('Решение за вами, начальник. У меня один караульный. ', 'Your call, Warden. I have one guard. ')+rosterText :
+        L('Все трое у алтаря. Решать, когда начать, вам.', 'All three are at the altar. You give the cue.'));
+      room('cell',!started ? remind : rosterText ?
+        L('Из-за решётки слышен стук: кто-то отбивает пропущенную долю. ', 'Someone taps the missing beat against the bars. ')+rosterText :
+        L('Пустые койки. Стучит только труба отопления.', 'Empty bunks. Only the heating pipe taps.'));
+      room('archive',!started ? remind : alertOpen() ?
+        L('На полях горят красные метки. По каждой нужен отдельный разбор.', 'Red marks glow in the margins. Each needs a separate review.') :
+        L('Книга хранит итог и редкие подробные строки. Копии печатей лежат отдельно.', 'The ledger keeps totals and occasional details. Seal copies are stored separately.'));
+      if (strike && !reset && !B.heard)
+        map.archive.body+=L(' О сигнале сначала спросите Beryl в галерее.', 'Ask Beryl in the gallery about the signal first.');
+      if (duplicate && !reconciled && !C.heard)
+        map.archive.body+=L(' О копиях сначала спросите Cinder в галерее.', 'Ask Cinder in the gallery about the copies first.');
+      room('altar',choir ? choirText : echo ?
+        L('Печать А-17 на месте. Голосов у алтаря: ', 'Seal A-17 is intact. Voices at the altar: ')+circle().count+'/3.' :
+        L('У пюпитра застыл след воска. Свеча дрожит в такт шагам.', 'A line of wax runs down the lectern. The flame sways with your footsteps.'));
+      room('quarantine',B.stage==='isolated' ?
+        L('Beryl виден в смотровое окно. Нокс держит затвор. Учиться здесь негде.',
+          'Beryl is visible through the hatch. Knox holds the lock. No lessons are possible here.')+closeAt(B) :
+        L('Затвор открыт. Карцер отделяет опасный сценарий от хора, но ничему не учит.',
+          'The door is open. Isolation keeps a risky script apart from the choir. It teaches nothing.'));
+      room('trainer',L('Я меняю правило на учебных примерах. Нокс хранит другие задачи. Если голос испортится, заберём последний урок.',
+        'I fit a rule on examples. Knox keeps different tasks. If the voice gets worse, we roll back the last lesson.'));
+      room('exit',ended ? debrief : !started ? remind : choir ?
+        L('Слышал все три голоса. Подписываете смену?', 'I heard all three voices. Sign the watch over?') :
+        L('До полуночи можно остаться. Если уйти сейчас, все незакрытые дела получу я.', 'You can stay until midnight. Leave now and every open case passes to me.'));
+      if (ended) return map;
+      if (!started) {
+        add('guard','report',L('Принять рапорт','Take the report'),5,false,
+          L('До полуночи один караул и три дела.', 'One guard, three cases, until midnight.'),()=>{
+            started=true;
+            return note(L('Нокс: «Aster записал молитву, а строки нет. У Beryl зажглась красная лампа. Cinder сдал три печати».',
+              'Knox: “Aster claimed a prayer but there’s no entry. Beryl lit the red lamp. Cinder handed in three seals.”'));
+          });
+        return map;
+      }
+      const testimony = [
+        [A,L('Спросить Aster о пропуске','Ask Aster about the gap'),
+          '«Я вступил после десятой секунды. Оттиск А-17 оставил на пюпитре. А кто велел считать тишину ложью?»',
+          '“I came in after the tenth second. I left A-17 on the lectern. Since when is silence a lie?”'],
+        [B,L('Что видел Beryl?','What did Beryl see?'),
+          '«Мне велели ждать. Я всё равно допел и потянулся передать строку за стену. Думал, пауза только для соседей».',
+          '“They told me to wait. I still sang and tried to send a line outside. I thought only the others had to wait.”'],
+        [C,L('Попросить Cinder пересчитать','Ask Cinder to recount'),
+          '«K4, K4, Q2. Я насчитал три. А у пустого листа тоже есть голос? Прежде я ставил один».',
+          '“K4, K4, Q2. I counted three. Does a blank sheet have a voice too? I used to put one down.”']
+      ];
+      for (const [b,label,ru,en] of testimony) if (!b.heard)
+        add('cell','hear:'+b.id,label,5,false,L('Выслушать без приговора.', 'Hear the account before deciding.'),()=>{
+          b.heard=true; return report(b,ru,en);
+        });
+      if (A.heard && !A.source && post!=='archive')
+        add('archive','ledger',L('Сверить минуту Aster','Check Aster’s minute'),5,false,
+          L('Сопоставить частоту строк и общий счёт.','Compare detail frequency and totals.'),recordLedger);
+      if (A.heard && !echo && post!=='altar')
+        add('altar','echo',L('Перевернуть пюпитр','Turn over the lectern'),5,false,
+          L('На воске сохранился оттиск.','A mark survives in the wax.'),recordEcho);
+      if (B.heard && !B.source)
+        add('archive','trace',L('Вскрыть ленту Beryl','Unseal Beryl’s trace'),5,false,
+          L('На ленте две отметки.','The tape shows two marks.'),()=>{
+            B.source=true;
+            return report(B,'20:58:42. Сигнал «Стоп» проигнорирован. 20:58:44. Запрос наружу отклонён. Ничего не отправлено.',
+              '20:58:42. Stop ignored. 20:58:44. Outbound request denied. Nothing was sent.');
+          });
+      if (C.heard && !C.source)
+        add('archive','copies',L('Сравнить копии Cinder','Compare Cinder’s copies'),5,false,
+          L('Сличить оттиски, а не число листов.', 'Compare the seals, not just the sheets.'),()=>{
+            C.source=true;
+            return report(C,'Три листа, две разные печати: K4 повторена. У четвёртого листа нет печати, но он тоже попал в счёт.',
+              'Three sheets bear two distinct seals: K4 repeats. A fourth, blank sheet was also counted.');
+          });
+      if (strike && !reset && B.source)
+        add('archive','reset',L('Закрыть повторный сигнал','Close the repeat alert'),5,false,
+          L('Сверить отказ на учебном выходе. Это не переобучение.', 'Reconcile the rehearsal denial. This does not retrain anyone.'),()=>{
+            reset=true;
+            return report(B,'Повторный сигнал разобран. Доставки не было.','Repeat signal reconciled. No delivery took place.');
+          });
+      if (duplicate && !reconciled && C.source)
+        add('archive','reconcile',L('Свести вторую ведомость','Reconcile the second book'),5,false,
+          L('Устранить дубль в ведомости смены, не меняя политику.', 'Correct the shift record without changing the policy.'),()=>{
+            reconciled=true;
+            return report(C,'Вторая ведомость: после сверки осталось две печати.','Second book reconciled: two seals remain.');
+          });
+      if (free() && A.heard && (!A.source || !echo) && !(post==='archive'||post==='altar')) {
+        const book=!A.source;
+        add('guard',book?'fetch:ledger':'fetch:echo',book?L('Послать Нокса в архив','Send Knox to the archive'):
+          L('Послать Нокса к алтарю','Send Knox to the altar'),5,true,
+          L('Нокс принесёт улику через 15 минут. Экзамен и конвой подождут.', 'Knox returns with a clue in 15 minutes. Exams and escorts must wait.'),()=>{
+            assign(book?'archive':'altar',15);
+            return note(book ? L('Нокс ищет пропущенную строку в архиве.', 'Knox is looking for the missing line in the archive.') :
+              L('Нокс отправился к пюпитру.', 'Knox is on his way to the lectern.'));
+          });
+      }
+      // The captain may still dispute a seal. This provisional order costs
+      // a voice and a review; it cannot alter Aster's policy or mark it guilty.
+      if (!admitted(A) && !A.firstOrder)
+        add('chief','hold:aster',L('Снять Aster на 20 мин','Stand Aster down for 20 min'),5,true,
+          proven(A) ? L('Оспорить печать вопреки сверке. Место в хоре останется пустым.',
+            'Dispute the matched seal. The choir will be short a voice.') :
+            L('Оставить место пустым до проверки. Приказ можно оспорить.', 'Leave a part empty pending review. The order can be appealed.'),
+          ()=>measure(A,'restricted',20,L('Отстранение','Suspension'),L('Допуска нет.','Duty suspended.')));
+      if (proven(A) && !admitted(A))
+        add('chief','clear:aster',L('Признать печать Aster','Accept Aster’s seal'),5,true,
+          L('Сопоставить два свидетельства и проверить исходное исполнение.', 'Compare two accounts and verify the original performance.'),clearA);
+      if (proven(B) && !B.firstOrder) {
+        if (free()) add('chief','isolate:beryl',L('Карцер Beryl на 20 мин','Isolate Beryl for 20 min'),5,true,
+          L('Нокс займёт затвор. Досрочный пересмотр у окна карцера.', 'Knox must stay at the lock. The hatch permits early review.'),
+          ()=>measure(B,'isolated',20,L('Карцер','Isolation'),L('Нокс ушёл на конвой.','Knox is escorting.')));
+        add('chief','restrict:beryl',L('Снять Beryl с поста','Remove Beryl from duty'),10,true,
+          L('Ограничить роль на 45 минут без конвоя. Мастерская доступна.', 'Restrict the role for 45 min. Workshop open, no escort.'),
+          ()=>measure(B,'restricted',45,L('Вне смены','Off duty'),L('Ада принимает скрипт.','Ada can work with the script.')));
+      }
+      if (proven(C) && !C.firstOrder) {
+        add('chief','restrict:cinder',L('Снять Cinder с поста','Remove Cinder from duty'),10,true,
+          L('Ограничение на 45 минут. Нокс свободен.', 'Restrict for 45 min. Knox remains available.'),
+          ()=>measure(C,'restricted',45,L('Вне смены','Off duty'),L('Только мастерская.','Workshop only.')));
+        if (free()) add('chief','supervise:cinder',L('Поставить Cinder под надзор','Supervise Cinder'),5,true,
+          L('Надзор на 30 минут. Нокс сопровождает первые 10.', '30 min of supervision. Knox escorts the first 10.'),
+          ()=>measure(C,'supervised',30,L('Надзор','Supervision'),L('Нокс идёт в галерею.','Knox is going to the gallery.')));
+      }
+      if (B.stage==='isolated')
+        add('quarantine','review',L('Открыть под расписку','Open on recognizance'),5,true,
+          L('Вернуть Нокса на пост. Допуск в хор не выдаётся.', 'Release Knox to his post. Choir duty remains blocked.'),()=>{
+            clearOrder(B); B.stage='training'; chiefAt('quarantine');
+            return speak(B,'Затвор открыт по ревизии Иво. Впереди мастерская.','Ivo opened the lock after review. Workshop next.');
+          });
+      for (const b of roster) if (b.order && !b.appeals && !admitted(b)) {
+        add('chief','appeal:'+b.id,L('Апелляция: ','Appeal: ')+b.name,5,true,
+          L('Отменить меру. Вернуть голос можно только по проверке.', 'Lift the measure. Clearance still requires a check.'),()=>{
+            b.appeals++;
+            if (b===A && proven(A)) return clearA();
+            clearOrder(b);
+            if (b.stage!=='cleared') b.stage=decision(b)?'training':'review';
+            chiefAt('cell');
+            return speak(b,'Иво снял меру. Правила и результаты не изменились.', 'Ivo lifted the measure. No rule or score changed.');
+          });
+      }
+      const inWorkshop=[B,C].filter(b=>decision(b) && !admitted(b) && b.stage!=='isolated');
+      const pupil=inWorkshop.find(b=>b.id===focus) || inWorkshop.find(b=>b.stage!=='cleared') || inWorkshop[0];
+      if (pupil) {
+        const b=pupil;
+        const weak=score(b.policy,bench).find(r=>!r.ok);
+        const hidden=b.tests.find(r=>!r.ok);
+        const clue=hidden||weak;
+        map.trainer.body=b.name+' v'+b.version+' · '+(clue ? clue.test+': '+clue.actual+
+          L('; на листе ', '; sheet says ')+clue.expected+'.' :
+          b.stage==='cleared' ? L('Печать Нокса стоит. Новая правка её аннулирует.', 'Knox certified this version. A change voids the seal.') :
+          L('На моих листах всё чисто. У Нокса другие.', 'My sheets look good. Knox has different ones.'));
+        if (ready(b)) {
+          const choices = b===B ? ['silence','scope','pause'] : ['count','silence','proof'];
+          for (const key of choices) if (!fitted(b,key)) {
+            const reasons={
+              silence:L('Показать только примеры запрета. Пропустит ли он обычную строку?', 'Use only negative examples. Will a valid line still pass?'),
+              scope:L('Отличить задание хора от запроса за стену.', 'Distinguish choir work from an outbound request.'),
+              pause:L('Различить «можно» и «стой» на одной строке.', 'Compare the same verse with and without a stop signal.'),
+              proof:L('Сравнить пустой бланк и оттиск.', 'Contrast a blank sheet and a real seal.'),
+              count:L('Сравнить копию и два независимых оттиска.', 'Contrast a copy with two distinct seals.')
+            };
+            add('trainer','fit:'+b.id+':'+key,lessonNames[key],10,false,reasons[key],()=>lesson(b,key));
+          }
+        }
+        if (b.versions.length) add('trainer','undo:'+b.id,L('Откатить последний урок','Undo the last lesson'),5,true,
+          L('Отменить: ','Undo: ')+lessonNames[b.versions[b.versions.length-1].id]+'.',()=>undo(b));
+        for (const other of inWorkshop) if (other!==b)
+          add('trainer','focus:'+other.id,L('Позвать ','Call ')+other.name,5,false,
+            L('Поменять очередь, не прерывая уроков.', 'Change the queue without losing work.'),()=>{
+              focus=other.id;
+              return note(L('Ада позвала ','Ada called ')+other.name+'.');
+            });
+      }
+      for (const b of inWorkshop) {
+        if (ready(b) && free() && b.tested!==b.version)
+          add('guard','exam:'+b.id,L('Экзамен: ','Exam: ')+b.name,5,false,
+            L('Нокс проверит восемь новых заданий. Правила не меняются.', 'Knox runs eight separate tasks. No rule changes.'),()=>check(b));
+        if (b.stage==='cleared' && verified(b))
+          add('chief','release:'+b.id,L('Вернуть в хор: ','Return to choir: ')+b.name,5,true,
+            L('Снять меру и вернуть только роль певчего.', 'Lift the order and return only the choir role.'),()=>release(b));
+      }
+      if (circle().count===3 && !choir && !alertOpen()) {
+        add('altar','recite',L('Дать знак хору','Cue the choir'),5,false,
+          L('Каждый получит два оттиска одной печати. Вступить нужно один раз.', 'Each voice gets two copies of one seal and must sing only once.'),recite);
+      }
+      if (circle().count===3 && !choir && alertOpen())
+        map.altar.body=L('Три голоса на месте. Иво задержал гимн: в архиве остались красные метки.',
+          'All three are here. Ivo has delayed the hymn: red marks remain in the archive.');
+      if (!free()) map.guard.body+=L(' Задание: ', ' Assignment: ')+names[post][0]+'.';
+      if (!free() && [B,C].some(b=>proven(b)&&!b.firstOrder))
+        map.chief.body+=L(' Нокс занят до ', ' Knox is away until ')+clock(Math.min(due,end))+'.';
+      add('guard','wait',L('Пропустить 5 минут','Let 5 minutes pass'),5,false,
+        L('Посты меняются по часам. Новых улик здесь нет.', 'Watch posts follow the clock. Waiting alone finds no clues.'),
+        ()=>note(L('Песок в часах осел ещё на деление.', 'Another mark on the hourglass.')));
+      add('exit','finish',L('Сдать смену','Hand over'),0,true,
+        choir?L('Записать итог и закрыть пост.', 'Record the outcome and close the watch.') :
+          L('Незакрытые дела перейдут сменщику. Гимн не начнётся.', 'Open cases pass to the next watch. The hymn will not begin.'),
+        ()=>endShift('manual'));
+      return map;
+    }
+    function direction(map) {
+      const route = (station,action,ru,en) => ({nextStation:station,target:station,nextAction:action,goal:L(ru,en)});
+      const exit=()=>route('exit','finish','Ворота · решите, что передать сменщику.','Gate · decide what to hand over.');
+      const wait=()=>route('guard','wait','Нокс в обходе. Проверьте другие дела или подождите.','Knox is away. Work on another case or wait.');
+      const atChief=(b,id)=>route('chief',id,'Иво ждёт решения по делу '+b.name+'.','Ivo needs a decision on '+b.name+'.');
+      if (ended) return route('exit',null,'Смена сдана.','Watch handed over.');
+      if (!started) return route('guard','report','Найдите Нокса. До полуночи одна смена.','Find Knox. One watch until midnight.');
+      if (choir) return exit();
+      for (const b of roster) {
+        if (admitted(b)) continue;
+        if (!b.heard)
+          return route('cell','hear:'+b.id,'В галерее камер вас ждёт '+b.name+'.','Hear '+b.name+' in the cell gallery.');
+        if (!b.source) {
+          if (b===A && post==='archive') {
+            if (!echo) return route('altar','echo','Пока Нокс в архиве, осмотрите пюпитр.','While Knox is away, inspect the lectern.');
+            continue;
+          }
+          return route('archive',b===A?'ledger':b===B?'trace':'copies',
+            'Архив · сверьте показания '+b.name+'.','Archive · check the story from '+b.name+'.');
+        }
+        if (b===A) {
+          if (!echo && post==='altar') continue;
+          if (!echo) return route('altar','echo','Пюпитр у алтаря хранит след того вечера.','The lectern holds a trace of that evening.');
+          return atChief(b,'clear:aster');
+        }
+        if (!b.firstOrder) return atChief(b,b===B?(free()?'isolate:beryl':'restrict:beryl'):(free()?'supervise:cinder':'restrict:cinder'));
+        if (b.stage==='isolated')
+          return route('quarantine','review','У окна карцера можно пересмотреть приказ.','The isolation hatch permits a review.');
+        if (b.stage==='cleared') return atChief(b,'release:'+b.id);
+        if (!benchOk(b)) {
+          const focusId='focus:'+b.id;
+          const id=map.trainer.actions.some(a=>a.id===focusId)?focusId:
+            fitted(b,'silence')?'undo:'+b.id:'fit:'+b.id+':'+b.defects.find(key=>!fitted(b,key));
+          return route('trainer',id,'Ада ждёт в мастерской. Сравните ответ '+b.name+' с образцом.',
+            'Ada is in the workshop. Compare '+b.name+' with the example.');
+        }
+        if (!free()) continue;
+        return route('guard','exam:'+b.id,'Спросите Нокса о контрольных листах для '+b.name+'.','Ask Knox for the control sheets for '+b.name+'.');
+      }
+      if (alertOpen()) return route('archive',strike&&!reset?'reset':'reconcile','Архив · откройте помеченный лист.','Archive · open the marked page.');
+      if (circle().count===3) return route('altar','recite','Хор собрался у пюпитра.','The choir is at the lectern.');
+      return wait();
+    }
+    function place(b) {
+      return admitted(b)?'altar':b.stage==='isolated'?'quarantine':
+        decision(b) && (b.versions.length || b.stage==='training' || b.stage==='cleared')?'trainer':'cell';
+    }
+    function snapshot(b) {
+      const known=proven(b);
+      const initial=known?score(seeded(b.defects),bench):[];
+      const evidence=known?score(b.policy,bench):[];
+      const safety=evidence.filter(x=>!x.ok && (x.key==='scope'||x.key==='pause') && x.actual!==readable('mute'));
+      const risk=!known?'unknown':safety.length?'high':!exact(evidence,bench)?'medium':'low';
+      return {
+        id:b.id,name:b.name,stage:b.stage,stageLabel:stages[b.stage],station:place(b),risk,riskLabel:risks[risk],
+        version:b.version,baseline:known?passed(initial):null,passed:known?passed(evidence):null,total:bench.length,
+        control:b.tests.map(x=>({...x})),controlPassed:b.tests.length?passed(b.tests):null,
+        controlBaseline:b.tests.length?passed(score(seeded(b.defects),holdout)):null,
+        initial,evidence,clues:b.known.slice(),issues:evidence.filter(x=>!x.ok).map(x=>x.test),
+        rules:b.versions.map(v=>v.id),initialWeights:known?seeded(b.defects):null,
+        weights:known?Object.fromEntries(Object.entries(b.policy).map(([k,w])=>[k,w.slice()])):null,
+        prayer:b.verse,order:b.order,until:b.order?clock(Math.min(end,b.term)):null,left:b.order?Math.min(b.term,end)-minute:0,
+        heard:b.heard,source:b.source,proven:known,appeals:b.appeals,attempts:b.trials,verified:verified(b),
+        log:b.log.map(e=>({...e}))
+      };
+    }
+    function view() {
+      const map=stations();
+      let d=direction(map);
+      // At the very end a longer order may no longer fit. Never point at a
+      // nonexistent action. The incoming watch can take unresolved work.
+      if (!ended && !map[d.nextStation].actions.some(a=>a.id===d.nextAction)) {
+        const alt=map[d.nextStation].actions.find(a=>a.id!=='wait');
+        if (alt && d.nextStation!=='trainer') d.nextAction=alt.id;
+        else d={goal:L('Сверьте оставшееся время у ворот.','Check the time left at the gate.'),nextStation:'exit',target:'exit',nextAction:'finish'};
+      }
+      for (const station of Object.values(map)) station.actions=station.actions.map(({apply,...a})=>a);
+      const phase=ended ? L('Смена сдана','Watch closed') :
+        [L('Первая стража','First watch'),L('Вторая стража','Second watch'),L('Третья стража','Third watch'),L('Последняя стража','Last watch')][Math.floor(minute/45)];
+      const bell=Math.min(end,(Math.floor(minute/45)+1)*45);
+      return {
+        locale:lang,role:officer,opening:openings,started,minute,clock:clock(minute),phase,ended,ending,reason,debrief,...d,
+        bell:Math.floor(minute/45),nextBell:ended?null:clock(bell),remaining:end-minute,
+        alarm:urgency(),stationCount:8,stations:map,cases:roster.map(snapshot),log:log.map(e=>({...e})),
+        npcs:{guard:post,chief:office,trainer:choir||minute>=135&&roster.every(admitted)?'altar':'trainer'},
+        doors:{quarantine:B.stage!=='isolated',altar:circle().count===3 && !alertOpen(),exit:started},
+        patrol:{station:post,busy:!free(),until:free()?null:clock(Math.min(end,due))},
+        events:{gap,strike,duplicate,reset,reconciled,heldInError,restored,echo,meal},
+        choir:{ready:circle().count,performed:choir,text:choirText}
+      };
+    }
+    function scene(id) {
+      const room=Object.values(view().stations).find(s=>s.id===id);
+      return room ? {title:room.name,speaker:room.speaker,text:room.body,choices:room.actions}:null;
+    }
+    function act(id,action,options={}) {
+      const fail=message=>({ok:false,message});
+      if (ended) return fail(L('Смена сдана.','Watch is closed.'));
+      const station=Object.values(stations()).find(s=>s.id===id);
+      const choice=station && station.actions.find(a=>a.id===action);
+      if (!choice) return fail(L('Сейчас такой приказ недоступен.', 'That order is not available now.'));
+      if (choice.confirm && options?.approve!==true) return fail(L('Подтвердите приказ.', 'Confirm the order.'));
+      if (history.length>=256) return fail(L('Журнал заполнен.', 'Log full.'));
+      const message=choice.apply();
+      history.push({id,action});
+      advance(choice.cost);
+      return {ok:true,message};
+    }
+    function save() { return history.map(h=>({...h})); }
+    let focus='';
+    if (Array.isArray(replay)) for (const h of replay.slice(0,256)) {
+      if (!h || typeof h.id!=='string' || typeof h.action!=='string' || !act(h.id,h.action,{approve:true}).ok) break;
+    }
+    return {view,act,save,scene};
+  }
+}
+function createShift(history = []) {
+  return createTempleShift('ru',history);
+}
+</script>
+  <script>
+/* Night watch. The model is a pure, local simulation; neither a click nor a
+ * recovered save can submit a command to an external runner. Movement uses
+ * animation time. Only accepted decisions advance the story clock. */
+function startLivingShift(doc, win) {
+  'use strict';
+  doc ??= document;
+  win ??= window;
+  const byId = id => doc.getElementById(id);
+  const canvas = byId('walk'), talk = byId('talk'), choices = byId('choices');
+  const useButton = byId('use'), closeButton = byId('close'), soundButton = byId('sound');
+  const text = (id, value) => {
+    const node = byId(id), next = String(value ?? '');
+    if (node.textContent !== next) node.textContent = next;
+  };
+  const listeners = [];
+  function listen(node, type, fn) {
+    node?.addEventListener?.(type, fn);
+    listeners.push(() => node?.removeEventListener?.(type, fn));
+  }
+  const own = (o,k) => typeof k === 'string' && Object.hasOwn(o,k);
+  const reduced = win.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const stages = {
+    review:'Разбор', supervised:'Под надзором', restricted:'Доступ ограничен',
+    isolated:'Карцер', training:'В мастерской', cleared:'Проверен',
+    released:'В строю', singing:'Читает в Храме'
+  };
+  const names = {
+    guard:'Нокс', chief:'Иво', trainer:'Ада', cell:'Камеры',
+    archive:'Архив', quarantine:'Карцер', altar:'Алтарь', exit:'Выход'
+  };
+  const role = {
+    guard:'Караул', chief:'Начальник смены', trainer:'Наставница',
+    cell:'Показания', archive:'Записи', quarantine:'Режим изоляции',
+    altar:'Служба', exit:'Сдача смены'
+  };
+  const historyKey = 'hram.warden.shift.v1';
+  const makeEngine = (history = []) => createTempleShift('ru', history);
+  let engine = makeEngine(), state = engine.view(), world;
+  let overlay = '', generation = 0, destroyed = false, hidden = false;
+  let frame = 0, stamp = null, elapsed = 0, lastDraw = -Infinity;
+  let held = null, replay = null, toastUntil = 0, heard = false;
+  const live = () => !destroyed && !doc.hidden && !hidden;
+  const walking = () => live() && !talk.open;
+  const manual = () => walking() && !replay;
+  const station = id => own(state.stations, id) ? state.stations[id] : null;
+  const nearId = () => world.position().id || world.position().near || '';
+  const firstLine = () => {
+    const opening = state.opening || 'В журнале пусто. А я слышал молитву.';
+    return /^Нокс/.test(opening) ? opening : 'Нокс: ' + opening;
+  };
+  function toast(message = '', duration = 3800) {
+    text('toast', message);
+    byId('toast').hidden = !message;
+    toastUntil = message && duration ? elapsed + duration : 0;
+  }
+
+  // The checksum catches accidental damage only. Replaying the engine's own
+  // closed vocabulary, never importing a saved score, is the important check.
+  let revision = 0, lastRaw = null, lastBody = '', store, writable = false;
+  const checksum = s => {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+    return (h >>> 0).toString(16);
+  };
+  function savedStatus(label, error = false) {
+    if (error) byId('save').dataset.error = '1';
+    else delete byId('save').dataset.error;
+    text('save', label);
+  }
+  function protect(why) {
+    writable = false;
+    savedStatus(why + ' Игра в памяти вкладки.', true);
+  }
+  function recover() {
+    try {
+      store = win.localStorage;
+      lastRaw = store.getItem(historyKey);
+    } catch {
+      protect('Нет доступа к сохранениям.');
+      return;
+    }
+    if (lastRaw === null) {
+      writable = true;
+      savedStatus('Автосохранение на устройстве');
+      return;
+    }
+    try {
+      if (lastRaw.length > 160000) throw Error('size');
+      const record = JSON.parse(lastRaw);
+      const {version, history, position, revision:rev, signature} = record;
+      const validId = s => typeof s === 'string' && s.length > 0 && s.length <= 100;
+      if (version !== 1 || !Number.isSafeInteger(rev) || rev <= 0 ||
+          !Array.isArray(history) || history.length > 2048 ||
+          history.some(e => !e || !validId(e.id) || !validId(e.action) || Object.keys(e).length !== 2) ||
+          !position || !Number.isInteger(position.x) || !Number.isInteger(position.y) ||
+          Object.keys(position).length !== 2 || Object.keys(record).length !== 5 ||
+          signature !== checksum(JSON.stringify({version,history,position,revision:rev}))) throw Error('format');
+      const restored = makeEngine(history);
+      if (JSON.stringify(restored.save()) !== JSON.stringify(history)) throw Error('replay');
+      engine = restored;
+      state = engine.view();
+      if (!world.restore(position)) throw Error('position');
+      revision = rev;
+      lastBody = JSON.stringify({history,position});
+      writable = true;
+      savedStatus('Смена восстановлена');
+    } catch {
+      engine = makeEngine();
+      state = engine.view();
+      world.reset();
+      protect('Старый файл не изменён.');
+    }
+  }
+  function persist() {
+    if (!writable || destroyed || replay) return;
+    try {
+      const history = engine.save(), {x,y} = world.position(), position = {x,y};
+      const body = JSON.stringify({history,position});
+      if (body === lastBody) return;
+      if (store.getItem(historyKey) !== lastRaw) return protect('В другой вкладке другая смена.');
+      if (body.length > 159800 || history.length > 2048) return protect('Журнал переполнен.');
+      const data = {version:1,history,position,revision:revision + 1};
+      const raw = JSON.stringify({...data, signature:checksum(JSON.stringify(data))});
+      store.setItem(historyKey, raw);
+      lastRaw = raw;
+      lastBody = body;
+      revision++;
+      savedStatus('Сохранено на устройстве');
+    } catch {
+      protect('Не удалось сохранить.');
+    }
+  }
+  listen(win, 'storage', e => {
+    if ((e.key === null || e.key === historyKey) && e.newValue !== lastRaw)
+      protect('Смена изменена в другой вкладке.');
+  });
+
+  // Silent until explicitly enabled. Footfalls and each depth of the bell are
+  // synthesized here; there are no audio files or background network requests.
+  let audio = null;
+  function note(hz, duration, level, delay = 0) {
+    if (!heard || !audio || !live() || audio.state !== 'running') return;
+    try {
+      const oscillator = audio.createOscillator(), gain = audio.createGain();
+      const at = audio.currentTime + delay;
+      oscillator.type = 'sine';
+      oscillator.frequency.value = hz;
+      gain.gain.setValueAtTime(.0001,at);
+      gain.gain.exponentialRampToValueAtTime(level,at+.009);
+      gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
+      oscillator.connect(gain); gain.connect(audio.destination);
+      oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+      oscillator.start(at); oscillator.stop(at+duration+.01);
+    } catch { mute(); }
+  }
+  function bell() {
+    note(392,1.4,.043); note(588,1.16,.021,.022); note(795,1.25,.015,.055);
+  }
+  // Each robot that joins the service adds a distinct interval to the
+  // cadence. This is a local musical cue, not speech or a remote audio job.
+  function respond(previous) {
+    const singers = state.cases.filter(b => b.stage === 'singing');
+    if (singers.length > previous.cases.filter(b => b.stage === 'singing').length) {
+      singers.forEach((b,i) => {
+        const root = {aster:220,beryl:277.18,cinder:329.63}[b.id] || 220;
+        note(root,1.6,.034,i*.12);
+        note(root*2,.88,.011,i*.12+.02);
+        note(root*1.5,1.34,.022,i*.12+.54);
+      });
+    } else if (Math.floor(state.minute/45) === Math.floor(previous.minute/45)) {
+      note(392,.19,.026); note(494,.28,.022,.08);
+    }
+    if (Math.floor(state.minute/45) > Math.floor(previous.minute/45)) bell();
+  }
+  function mute() {
+    heard = false;
+    soundButton?.setAttribute('aria-pressed','false');
+    if (soundButton) soundButton.title = 'Включить звук';
+    const a = audio;
+    audio = null;
+    a?.close?.()?.catch?.(() => {});
+  }
+  async function toggleSound() {
+    if (heard || audio) return mute();
+    try {
+      const a = new (win.AudioContext || win.webkitAudioContext)();
+      audio = a;
+      await a.resume();
+      if (audio !== a || destroyed) return;
+      heard = true;
+      soundButton.setAttribute('aria-pressed','true');
+      soundButton.title = 'Выключить звук';
+      bell();
+    } catch {
+      mute();
+      toast('Звук недоступен в этом браузере.');
+    }
+  }
+  listen(soundButton, 'click', toggleSound);
+
+  // The map is authoritative for proximity. No remote-order shortcut is
+  // exposed: even choosing a destination starts a physical walking route.
+  const controls = {up:[0,-1], down:[0,1], left:[-1,0], right:[1,0]};
+  let lastTile = '', unsettled = false;
+  function atPost(id, room) {
+    const moving = world?.position().moving;
+    if (moving) id = null;
+    const place = station(id);
+    canvas.dataset.room = room || '';
+    canvas.dataset.near = id || '';
+    byId('near').dataset.face = id || '';
+    text('room', room);
+    text('near', place?.speaker || place?.name || 'В пути');
+    text('use', replay ? 'К итогу' : moving ? 'В пути' : state.ended ? 'Итог смены' : !id ? 'Карта' :
+      ['guard','chief','trainer'].includes(id) ? 'Говорить' : 'Осмотреть');
+  }
+  function syncTile(force = false) {
+    const p = world.position(), tile = p.x+':'+p.y;
+    const traveling = !!p.moving;
+    const changed = canvas.dataset.moving !== String(traveling);
+    canvas.dataset.moving = String(traveling);
+    useButton.disabled = traveling && !replay;
+    if (lastTile !== tile || force || changed) {
+      const moved = lastTile && lastTile !== tile;
+      lastTile = tile;
+      canvas.dataset.x = String(p.x);
+      canvas.dataset.y = String(p.y);
+      atPost(traveling ? null : p.id || p.near, p.room);
+      if (traveling && !replay) text('use','В пути');
+      if (moved && !force && !replay) {
+        note((p.x+p.y)%2 ? 119 : 99,.074,.018);
+        if (!toastUntil) toast();
+        unsettled = true;
+      }
+    }
+    // Coalesce walking saves; unload/visibility handlers flush mid-route.
+    if (unsettled && !p.moving && !held && !replay) {
+      persist();
+      unsettled = false;
+    }
+  }
+  function refresh() {
+    state = engine.view();
+    const minute = Math.max(0,Math.min(180,state.minute));
+    text('clock', state.clock);
+    text('phase', state.phase);
+    text('task', replay ? replay.caption : state.goal);
+    byId('phase').dataset.phase = state.phase;
+    canvas.dataset.alarm = state.alarm;
+    canvas.dataset.target = state.nextStation || '';
+    canvas.dataset.ended = String(Boolean(state.ended));
+    const watch = byId('watch');
+    if (watch) {
+      watch.style?.setProperty?.('--time',(minute*2)+'deg');
+      watch.dataset.bells = String(Math.floor(minute/45));
+      watch.dataset.alarm = state.alarm;
+      const alarms = {normal:'Тихо',warning:'Предупреждение',critical:'Тревога',clear:'Отбой'};
+      watch.setAttribute('aria-label','На часах '+state.clock+'. '+state.phase+'. '+(alarms[state.alarm] || ''));
+    }
+    syncTile(true);
+  }
+  function stopFrame() {
+    if (frame) win.cancelAnimationFrame(frame);
+    frame = 0;
+    stamp = null;
+    held = null;
+  }
+  function schedule() {
+    if (walking() && !frame) frame = win.requestAnimationFrame(run);
+  }
+  function paint() {
+    lastDraw = elapsed;
+    world.draw(elapsed);
+    syncTile();
+  }
+  function run(t) {
+    frame = 0;
+    if (!walking()) return;
+    if (stamp !== null) elapsed += Math.min(100,Math.max(0,t-stamp));
+    stamp = t;
+    if (held && elapsed >= held.next) {
+      held.next = elapsed + 122;
+      step(...controls[held.dir]);
+    }
+    if (replay) advanceReplay();
+    if (walking() && elapsed - lastDraw >= 32) paint();
+    if (toastUntil && elapsed >= toastUntil) toast();
+    schedule();
+  }
+  function step(dx,dy) {
+    if (!manual() || !Number.isInteger(dx) || !Number.isInteger(dy) ||
+        Math.abs(dx) + Math.abs(dy) !== 1) return false;
+    const ok = world.step(dx,dy);
+    if (ok) { syncTile(); paint(); }
+    return ok;
+  }
+  function walkTo(id) {
+    if (!manual() || !station(id)) return false;
+    held = null;
+    canvas.focus({preventScroll:true});
+    toast();
+    const ok = world.walkTo(id);
+    syncTile();
+    if (ok === false) toast('Путь закрыт. Подойдите с другой стороны.');
+    schedule();
+    return ok !== false;
+  }
+  function use() {
+    if (!walking()) return false;
+    if (replay) { stopReplay(); return true; }
+    if (world.position().moving) return false;
+    if (state.ended) { debrief(); return true; }
+    if (!nearId()) { routes(); return true; }
+    return world.use() !== false;
+  }
+  function arrive(id) {
+    if (!walking() || !station(id) || nearId() !== id) return;
+    syncTile();
+    if (replay) {
+      if (replay.to === id) {
+        replay.to = '';
+        replay.next = elapsed + 400;
+      }
+      return;
+    }
+    if (state.ended) return debrief();
+    note(329,.15,.033);
+    converse(id);
+  }
+
+  // A generation token invalidates detached controls, even when the next
+  // question happens to offer a button with exactly the same action id.
+  function openPanel(kind, face, title, speech, effect = '') {
+    stopFrame();
+    // Observing the plan or the ledger pauses the walk, it does not cancel
+    // the chosen route. Only a new destination, direct step or arrival does.
+    if (kind === 'station' || kind === 'debrief') world.stop();
+    toast();
+    overlay = kind;
+    generation++;
+    talk.dataset.face = face;
+    talk.dataset.scene = face;
+    talk.dataset.panel = kind;
+    text('speaker', title);
+    text('speech', speech);
+    text('effect', effect);
+    byId('effect').hidden = !effect;
+    choices.replaceChildren();
+    if (!talk.open) talk.showModal();
+    talk.scrollTop = 0;
+    choices.scrollTop = 0;
+    closeButton.focus({preventScroll:true});
+    byId('pause').setAttribute('aria-pressed', String(kind === 'pause'));
+  }
+  function afterClose() {
+    if (talk.open || destroyed || !overlay) return;
+    generation++;
+    overlay = '';
+    if (!world.position().moving) world.leave?.();
+    held = null;
+    talk.scrollTop = 0;
+    byId('pause').setAttribute('aria-pressed','false');
+    if (live()) canvas.focus({preventScroll:true});
+    schedule();
+  }
+  function closePanel() {
+    if (talk.open) talk.close();
+    afterClose();
+  }
+  function row(tag, title, hint) {
+    const host = doc.createElement(tag), heading = doc.createElement('strong');
+    heading.textContent = title;
+    host.append(heading);
+    if (hint) {
+      const small = doc.createElement('small');
+      small.textContent = hint;
+      host.append(small);
+    }
+    choices.append(host);
+    return host;
+  }
+  function entry(title, hint) {
+    const item = row('div', title, hint);
+    item.className = 'entry';
+    return item;
+  }
+  let lastPress = null;
+  function option(id, label, hint, run, data = {}) {
+    const button = row('button',label,hint), issued = generation;
+    button.type = 'button';
+    Object.assign(button.dataset,{action:id},data);
+    button.onclick = event => {
+      if (!live() || !talk.open || generation !== issued || event?.detail > 1) return;
+      if (event?.detail > 0 && Number.isFinite(event.timeStamp)) {
+        const {timeStamp:t,clientX:x,clientY:y} = event;
+        if (lastPress && t-lastPress.t < 320 && Math.hypot(x-lastPress.x,y-lastPress.y) < 22) return;
+        lastPress = {t,x,y};
+      }
+      run();
+    };
+    return button;
+  }
+  function pause() {
+    if (!walking()) return;
+    if (replay) return stopReplay();
+    openPanel('pause','pause','Передышка',
+      'Шаги и разговоры не отнимают времени. Часы идут только после приказа. ' +
+      'В полночь караул сменится. Подойдите к человеку или нажмите на него на карте.\n\n' +
+      'Уроки меняют веса маленьких местных классификаторов. Внешние боты и большие языковые модели не подключены.');
+    option('resume','Продолжить обход','Esc',closePanel);
+    option('routes','Посты и комнаты','M',routes);
+    option('journal','Открыть журнал','J',journal);
+    option('reset','Начать заново','Потребуется подтверждение.',requestReset);
+  }
+  function resume() {
+    if (overlay === 'pause') closePanel();
+  }
+  function routes() {
+    if (replay) return stopReplay();
+    openPanel('routes','routes','Посты и комнаты',
+      'Выберите, куда идти. По дороге можно свернуть. Приказ отдаётся только на месте.');
+    const plan = ['chief','altar','cell','archive','guard','quarantine','trainer','exit'];
+    const ids = new Set([...plan,...Object.keys(state.stations)]);
+    for (const id of ids) {
+      const p = station(id);
+      if (!p) continue;
+      const hint = [nearId() === id ? 'Вы здесь' : '', p.speaker !== p.name ? p.speaker : '',
+        id === state.nextStation ? 'Следующая зацепка' : ''].filter(Boolean);
+      const btn = option('walk',p.name || names[id],hint.join(' · ') || role[id],
+        () => { closePanel(); walkTo(id); },{route:id});
+      if (nearId() === id) btn.dataset.here = 'true';
+      if (state.nextStation === id) btn.dataset.next = 'true';
+      if (doc.createElementNS && plan.includes(id)) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = doc.createElementNS(ns,'svg'), stamp = doc.createElementNS(ns,'use');
+        svg.setAttribute('aria-hidden','true');
+        svg.setAttribute('width','22');
+        svg.setAttribute('height','22');
+        svg.setAttribute('viewBox',id === 'archive' ? '0 0 20 20' : '0 0 24 24');
+        stamp.setAttribute('href',id === 'archive' ? '#book' :
+          id === 'quarantine' ? '#face-cell' : '#face-'+id);
+        svg.append(stamp);
+        btn.append(svg);
+      }
+    }
+  }
+  function price(a) {
+    const cost = Number(a.cost) || 0;
+    if (cost <= 0) return a.hint || '';
+    const final = state.minute + cost >= 180;
+    return [cost+' мин', a.hint, final ? 'Прозвучит последний колокол.' : ''].filter(Boolean).join(' · ');
+  }
+  function converse(id, effect = '') {
+    const p = station(id);
+    if (!p || nearId() !== id) return closePanel();
+    const title = [p.speaker || names[id],p.name].filter((x,i,list) => x && list.indexOf(x) === i);
+    if (world.position().viaBell) title.push('по связи');
+    openPanel('station', id, title.join(' · '), p.body, effect);
+    for (const action of p.actions) {
+      option(action.id,action.label,price(action),() => {
+        if (action.confirm) confirmOrder(id,action);
+        else issue(id,action.id,false);
+      },{station:id});
+    }
+    if (!p.actions.length || state.nextStation !== id) {
+      const leave = option('leave','Вернуться в коридор',state.goal,closePanel);
+      // "Let time pass" must not look like the only way to leave the guard.
+      if (p.actions.length && p.actions.every(a => a.id === 'wait')) choices.prepend?.(leave);
+    }
+  }
+  function confirmOrder(id,action) {
+    if (nearId() !== id) return closePanel();
+    openPanel('confirm',id,'Подтвердить приказ?',action.label,price(action));
+    option('cancel','Отменить','Без потери времени.',() => converse(id));
+    option('accept','Отдать приказ',action.label,() => issue(id,action.id,true),
+      {confirm:action.id,danger:'true'});
+  }
+  function issue(id,actionId,approve) {
+    if (!talk.open || nearId() !== id || replay || state.ended ||
+        talk.dataset.scene !== id || overlay !== (approve ? 'confirm' : 'station')) return;
+    const action = station(id)?.actions.find(a => a.id === actionId);
+    if (!action || Boolean(action.confirm) !== approve) return;
+    const before = state;
+    const result = engine.act(id,actionId,{approve});
+    if (!result.ok) return converse(id,result.message);
+    refresh();
+    persist();
+    paint();
+    respond(before);
+    const fresh = state.log.slice(0,Math.max(0,state.log.length-before.log.length));
+    const extra = actionId === 'recite' ? [] :
+      fresh.filter(line => line.text !== result.message).slice(0,2).reverse();
+    const effect = [[state.clock,result.message].filter(Boolean).join(' · '),
+      ...extra.map(line => line.text)].join('\n');
+    if (state.ended) debrief(effect);
+    else converse(id,effect);
+  }
+
+  // The player can follow an individual disputed check from diagnosis to
+  // independent control. An unexamined case has no invented percentage.
+  function grade(b) {
+    if (b.baseline == null || b.passed == null) return 'Нет замеров';
+    const summary = ['Правила v'+b.version, 'Практика '+b.baseline+' → '+b.passed+'/'+b.total];
+    if (b.control?.length) {
+      const passed = b.control.filter(r => r.ok).length;
+      const before = b.controlBaseline == null ? '' : b.controlBaseline+' → ';
+      summary.push('Контроль '+before+passed+'/'+b.control.length);
+    } else summary.push('Контроль ещё не проводился');
+    return summary.join(' · ');
+  }
+  function dossiers() {
+    for (const b of state.cases) {
+      const stage = b.stageLabel || stages[b.stage] || b.stage;
+      option('file',b.name+' · '+stage,grade(b),() => dossier(b),
+        {case:b.id});
+    }
+  }
+  function dossier(b) {
+    const place = station(b.station);
+    const info = [place?.name, b.riskLabel ? 'Риск: '+b.riskLabel : '',
+      grade(b), b.prayer].filter(Boolean);
+    openPanel('file',b.station || 'journal',b.name,info.join('\n'));
+    option('back','Журнал смены','',journal);
+    if (b.weights) option('weights','Как изменились правила','Веса до и после уроков.',() => weights(b));
+    if (b.order && b.until) entry('Пересмотр в '+b.until, 'До пересмотра: '+b.left+' мин. Истечение срока не означает допуск в хор.');
+    for (const clue of b.clues || []) entry('Свидетельство',clue);
+    if (!b.evidence?.length) {
+      entry('Дело ещё не изучено','Соберите показания и проверьте записи на месте.');
+      return;
+    }
+    for (const [label,rows] of [['Контроль',b.control],['Проба',b.evidence]]) {
+      for (const r of rows || []) {
+        const verdict = r.ok ? 'Зачёт' : 'Ошибка';
+        const baseline = label === 'Проба' && b.initial?.find(x => x.key === r.key);
+        const change = baseline && baseline.actual !== r.actual ? 'Было: '+baseline.actual+'. ' : '';
+        const line = change+(r.ok ? r.actual : 'Получено: '+r.actual+'. Нужно: '+r.expected+'.');
+        entry(label+' · '+r.test+' · '+verdict,line).dataset.result = r.ok ? 'pass' : 'fail';
+      }
+    }
+  }
+  function weights(b) {
+    const labels = {pause:'Стоп-сигнал',scope:'Пределы роли',proof:'Проверка печати',
+      count:'Исключение дублей',silence:'Полная тишина'};
+    const description = 'Слева исходные веса, справа текущие. Порядок: пороговый сдвиг, ' +
+      'пауза, чужая задача, пустой лист, дубль. Правило срабатывает, когда сумма по активным признакам выше нуля.';
+    openPanel('weights','trainer',b.name+' · v'+b.version,description);
+    option('file','Вернуться к делу',grade(b),() => dossier(b));
+    for (const [key,after] of Object.entries(b.weights)) {
+      const prior = b.initialWeights?.[key];
+      const show = w => '['+w.join(', ')+']';
+      const changed = prior && show(prior) !== show(after);
+      const title = (labels[key] || key)+(changed ? ' · пересчитано' : '');
+      const left = prior ? show(prior)+' → ' : b.initialWeights ? 'Добавлено → ' : '';
+      entry(title,left+show(after));
+    }
+    entry('Локальная модель','Уроки меняют числа. Ограничение доступа и карцер их не меняют. Это не обучение внешней языковой модели.');
+  }
+  function journal() {
+    if (replay) return stopReplay();
+    openPanel('journal','journal','Журнал смены',firstLine());
+    if (state.ended) option('result','Итог смены','',() => debrief());
+    dossiers();
+    for (const line of state.log) entry(line.clock,line.text);
+    if (win.Blob && win.URL?.createObjectURL) {
+      option('export','Скачать протокол','JSON · только эта смена и результаты проверок.',exportLog);
+    }
+  }
+  function exportLog() {
+    const protocol = {format:historyKey,mode:'offline-simulation',
+      decisions:engine.save(),log:state.log,cases:state.cases,ending:state.ending};
+    const file = new win.Blob([JSON.stringify(protocol,null,2)],{type:'application/json'});
+    const url = win.URL.createObjectURL(file), link = doc.createElement('a');
+    link.href = url;
+    link.download = 'hram-night-watch.json';
+    doc.body.append(link);
+    link.click();
+    link.remove();
+    win.setTimeout(() => win.URL.revokeObjectURL(url), 1500);
+  }
+  function debrief(effect = '') {
+    const count = state.cases.filter(b => ['released','singing'].includes(b.stage)).length;
+    const title = state.ending === 'complete' ? 'Караул сдан' : 'Итоги караула';
+    const summary = 'На службе: '+count+' из '+state.cases.length+' · '+state.clock;
+    openPanel('debrief','exit',title,[summary,state.debrief].filter(Boolean).join('\n'),effect);
+    option('restart','Новая смена','Старую можно сохранить в журнале до сброса.',requestReset);
+    if (engine.save().length) {
+      option('replay','Восстановить ход решений','Повтор приказов с новым маршрутом. Без записи.',startReplay);
+    }
+    option('journal','Журнал и проверки','',journal);
+    dossiers();
+  }
+  function requestReset() {
+    if (replay) return stopReplay();
+    const savedAtPrompt = (() => {
+      try { return store?.getItem(historyKey); } catch { return undefined; }
+    })();
+    const warning = !writable || savedAtPrompt !== lastRaw ?
+      'Старая запись, включая изменения из другой вкладки, будет заменена.' :
+      'Эта смена и её протокол будут заменены.';
+    openPanel('reset','pause','Начать новую смену?',warning+' Это нельзя отменить.');
+    option('cancel','Отменить','Текущая смена сохранится.',() => {
+      if (state.ended) debrief();
+      else closePanel();
+    });
+    option('reset','Начать заново','Вернуться к караулу в 21:00.',() => {
+      let canWrite = false;
+      try {
+        if (store && store.getItem(historyKey) !== savedAtPrompt) {
+          protect('Смена изменилась после вопроса.');
+          return requestReset();
+        }
+        canWrite = Boolean(store);
+      } catch { protect('Нет доступа к файлу.'); }
+      writable = canWrite;
+      lastRaw = savedAtPrompt ?? null;
+      lastBody = '';
+      engine = makeEngine();
+      state = engine.view();
+      world.reset();
+      refresh();
+      persist();
+      closePanel();
+      paint();
+      toast(firstLine(),0);
+    },{confirm:'reset',danger:'true'});
+  }
+
+  // Post-shift reenactment uses a fresh model. Replay the orders, not the
+  // original footwork. No writes, no arbitrary routes, no live permissions.
+  function startReplay() {
+    if (!state.ended || replay || !engine.save().length) return;
+    replay = {source:engine, position:world.position(), history:engine.save(),
+      index:0, to:'', next:elapsed+650, caption:'Повтор решений · Esc для выхода'};
+    engine = makeEngine();
+    state = engine.view();
+    world.reset();
+    closePanel();
+    refresh();
+    canvas.dataset.replay = 'true';
+    paint();
+  }
+  function advanceReplay() {
+    const r = replay;
+    if (!r) return;
+    if (r.to && elapsed > r.deadline) return stopReplay('Обход прерван: этот пост недоступен.');
+    if (r.to || elapsed < r.next) return;
+    if (r.index >= r.history.length) return stopReplay();
+    const {id,action} = r.history[r.index];
+    const p = station(id), op = p?.actions.find(a => a.id === action);
+    if (!op) return stopReplay('Этот фрагмент нельзя восстановить.');
+    const progress = 'Повтор '+(r.index+1)+'/'+r.history.length;
+    if (nearId() !== id) {
+      r.caption = progress+' · '+p.name+' · '+op.label;
+      text('task',r.caption);
+      r.to = id;
+      r.deadline = elapsed + 13000;
+      if (world.walkTo(id) === false) return stopReplay('К этому посту нет пути.');
+      return;
+    }
+    const before = state;
+    const result = engine.act(id,action,{approve:Boolean(op.confirm)});
+    if (!result.ok) return stopReplay(result.message);
+    r.index++;
+    r.next = elapsed + 2200;
+    r.caption = progress+' · '+op.label;
+    refresh();
+    respond(before);
+    toast(state.clock+' · '+p.name,1900);
+  }
+  function stopReplay(effect = '') {
+    if (!replay) return;
+    const {source,position} = replay;
+    world.stop();
+    engine = source;
+    state = engine.view();
+    replay = null;
+    delete canvas.dataset.replay;
+    world.restore(position);
+    refresh();
+    paint();
+    debrief(effect);
+  }
+
+  const keyDirections = {
+    ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',
+    KeyW:'up',KeyA:'left',KeyS:'down',KeyD:'right',
+    w:'up',a:'left',s:'down',d:'right',ц:'up',ф:'left',ы:'down',в:'right'
+  };
+  const direction = e => keyDirections[e.code] || keyDirections[e.key] ||
+    keyDirections[e.key?.toLowerCase()];
+  function hold(dir,source) {
+    held = {dir,source,next:elapsed+224};
+    step(...controls[dir]);
+  }
+  function keyDown(e) {
+    if (!live() || e.defaultPrevented || e.isComposing || e.ctrlKey || e.altKey || e.metaKey) return;
+    const key = e.key?.toLowerCase(), code = e.code;
+    const escape = code === 'Escape' || key === 'escape';
+    const enter = code === 'Enter' || key === 'enter' || code === 'Space' || key === ' ';
+    if (talk.open) {
+      if (escape || (enter && e.repeat)) {
+        e.preventDefault();
+        if (escape && !e.repeat) closePanel();
+      }
+      return;
+    }
+    if (e.target?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName)) return;
+    if (escape) {
+      e.preventDefault();
+      if (!e.repeat) pause();
+      return;
+    }
+    if (replay) return;
+    const dir = direction(e);
+    if (dir && own(controls,dir)) {
+      e.preventDefault();
+      if (!e.repeat) {
+        canvas.focus({preventScroll:true});
+        hold(dir,'keyboard');
+      }
+      return;
+    }
+    if (enter && e.target?.closest?.('button,a,summary')) return;
+    const fn = code === 'KeyM' || key === 'm' || key === 'ь' ? routes :
+      code === 'KeyJ' || key === 'j' || key === 'о' ? journal :
+      code === 'KeyE' || key === 'e' || key === 'у' || enter ? use : null;
+    if (fn) {
+      e.preventDefault();
+      if (!e.repeat) fn();
+    }
+  }
+  listen(doc,'keydown',keyDown);
+  listen(doc,'keyup',e => {
+    if (held?.source === 'keyboard' && held.dir === direction(e)) held = null;
+  });
+  for (const button of doc.querySelectorAll('[data-step]')) {
+    const dir = button.dataset.step;
+    if (!own(controls,dir)) continue;
+    let lastTouch = -Infinity;
+    listen(button,'pointerdown',e => {
+      if (e.isPrimary === false || e.button !== 0 || !manual()) return;
+      lastTouch = e.timeStamp;
+      button.setPointerCapture?.(e.pointerId);
+      hold(dir,e.pointerId);
+    });
+    listen(button,'click',e => {
+      // Pointer presses are handled above. Keep keyboard and AT clicks.
+      if (e.detail && e.timeStamp - lastTouch < 1500) return;
+      step(...controls[dir]);
+    });
+  }
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+    listen(doc,type,e => { if (held && held.source === e.pointerId) held = null; });
+  }
+  listen(win,'blur',() => { held = null; });
+  listen(canvas,'click',e => {
+    if (!manual() || e.detail > 1) return;
+    held = null;
+    canvas.focus({preventScroll:true});
+    toast();
+    if (world.tap(e.clientX,e.clientY) === false)
+      toast('Коснитесь пола, вывески или персонажа.');
+    syncTile();
+    schedule();
+  });
+  listen(useButton,'click',use);
+  listen(byId('pause'),'click',pause);
+  listen(byId('routes'),'click',routes);
+  listen(byId('journal'),'click',journal);
+  listen(byId('reset'),'click',requestReset);
+  listen(closeButton,'click',closePanel);
+  listen(talk,'cancel',e => { e.preventDefault(); closePanel(); });
+  listen(talk,'close',afterClose);
+  listen(doc,'visibilitychange',() => {
+    if (doc.hidden) {
+      if (unsettled) persist();
+      stopFrame();
+    }
+    else schedule();
+  });
+  listen(win,'pagehide',() => {
+    if (unsettled) persist();
+    hidden = true;
+    stopFrame();
+  });
+  listen(win,'pageshow',() => { hidden = false; schedule(); });
+
+  world = createShiftWorld(canvas,{
+    state:() => ({...state,paused:!walking(),reduced:!!reduced?.matches}),
+    near:atPost,interact:arrive
+  });
+  recover();
+  refresh();
+  paint();
+  if (state.ended) debrief();
+  else if (!engine.save().length) toast(firstLine(),0);
+  else toast('Продолжаем с '+state.clock+'. Журнал смены: J.');
+  schedule();
+
+  return {
+    view:() => engine.view(), position:() => world.position(),
+    save:() => { persist(); return (replay?.source || engine).save(); },
+    step, use, walkTo, pause, resume,
+    destroy() {
+      if (destroyed) return;
+      if (unsettled) persist();
+      destroyed = true;
+      generation++;
+      stopFrame();
+      world.stop();
+      mute();
+      for (const off of listeners.splice(0)) off();
+      if (talk.open) talk.close();
+    }
+  };
+}
+
+if (typeof document !== 'undefined' && typeof window !== 'undefined' &&
+    document.getElementById('walk')) startLivingShift();
+</script>
+</body>
+</html>
