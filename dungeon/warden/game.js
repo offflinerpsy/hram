@@ -57,6 +57,7 @@
   function guide(b){
     const order=['restrict','supervise','fix:proof','fix:count','fix:pause','fix:tools','fix:unknown','exam','release','recite','appeal'];
     const action=order.map(id=>b.actions.find(a=>a.id===id)).find(Boolean);
+    if(b.actions.some(a=>a.id==='isolate'))return 'Нокс: снять с дежурства. Или Иво, вверху слева: обсудить карцер.';
     if(!action)return b.stage+'. Выберите следующее дело.';
     if(b.visits>0&&b.phase==='released')return b.name+' на службе. Выберите другое дело или вернитесь к Ноксу.';
     return roles[action.role]+' · '+(roomHint[b.phase]||action.label);
@@ -87,7 +88,7 @@
     text('score','Было '+b.baseline+' → '+b.passed+' из '+b.total+' · v'+b.version);
     el('meter').max=b.total; el('meter').value=b.passed;
     text('issue',b.issues.join(' · ')||(b.phase==='released'?'Допущен к службе.':'Проверки правила пройдены.'));
-    text('sample',b.prayer||'Чтение доступно после выпуска у Нокса.');
+    text('sample',b.prayer||'После выпуска попросите Нокса начать чтение.');
     const proof=[...b.evidence.map(line),...(b.control||[]).map(e=>'Контроль: '+line(e))];
     if(['isolated','restricted','supervised'].includes(b.phase)) proof.unshift('До пересмотра: '+b.left);
     list('proof',proof);
@@ -126,6 +127,13 @@
     choices.hidden=false; choices.replaceChildren();
     el('review').hidden=true;
     if(actor==='exit'){
+      if(window.location?.protocol==='file:'||!window.location?.pathname?.includes('/warden/')){
+        text('speech','Это автономная смена. Можете вернуться на пост или закрыть вкладку.');
+        const back=document.createElement('button');
+        back.textContent='Вернуться на пост';
+        back.onclick=()=>{world.reset();dialog.close();};
+        choices.append(back);return;
+      }
       const link=document.createElement('a');
       link.href='../index.html'; link.textContent='Выйти к воротам'; choices.append(link);
       return;
@@ -141,7 +149,7 @@
     }
     const actions=b.actions.filter(a=>a.role===actor);
     actions.forEach(addButton);
-    if(!actions.length){
+    if(!actions.some(a=>a.id==='recite')){
       const msg=document.createElement('small');
       msg.textContent=guide(b); choices.append(msg);
     }
@@ -210,6 +218,7 @@
   function setMotion(next){
     paused=next;
     text('pause',paused?'Включить анимацию':'Пауза анимации');
+    el('pause').setAttribute('aria-label','Пауза анимации');
     el('pause').setAttribute('aria-pressed',String(paused));
     redraw();
   }
