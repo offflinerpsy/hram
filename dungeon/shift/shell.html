@@ -213,11 +213,36 @@
           </svg>
         </div>
         <h2 id="speaker" class="pixel-title"></h2>
+        <button class="btn btn-square" type="button" id="dialogSound" aria-pressed="false" aria-label="Включить звук">
+          <svg aria-hidden="true"><use href="#sound-off"/><use href="#sound-on"/></svg>
+        </button>
         <button class="btn btn-square" type="button" id="close" aria-label="Закрыть" aria-keyshortcuts="Escape" title="Закрыть · Esc">
           <svg aria-hidden="true"><use href="#cross"/></svg>
         </button>
       </header>
       <p id="speech"></p>
+      <p id="mixStatus" role="status" hidden></p>
+      <p id="cueLine" role="status" hidden></p>
+      <details id="mixer" hidden>
+        <summary>Громкость</summary>
+        <div>
+          <label for="mix-master">Мастер</label>
+          <input type="range" id="mix-master" min="0" max="100" step="1" value="80">
+          <span aria-hidden="true" id="level-master"></span>
+          <label for="mix-ambience">Среда</label>
+          <input type="range" id="mix-ambience" min="0" max="100" step="1" value="50">
+          <span aria-hidden="true" id="level-ambience"></span>
+          <label for="mix-sfx">События</label>
+          <input type="range" id="mix-sfx" min="0" max="100" step="1" value="85">
+          <span aria-hidden="true" id="level-sfx"></span>
+          <label for="mix-score">Музыка</label>
+          <input type="range" id="mix-score" min="0" max="100" step="1" value="42">
+          <span aria-hidden="true" id="level-score"></span>
+          <label for="mix-choir">Хор</label>
+          <input type="range" id="mix-choir" min="0" max="100" step="1" value="80">
+          <span aria-hidden="true" id="level-choir"></span>
+        </div>
+      </details>
       <p id="effect" role="status"></p>
       <div id="choices"></div>
     </dialog>
@@ -225,6 +250,7 @@
   </main>
   <script defer src="world.js"></script>
   <script defer src="engine.js"></script>
+  <script defer src="audio.js"></script>
   <script defer src="game.js"></script>
 </body>
 </html>
