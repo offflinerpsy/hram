@@ -19,3 +19,15 @@ Local model use and cloud services are optional and remain subject to their prov
 
 The generated style block in each standalone page includes both full MIT notices.
 See [Deft sources and offline build instructions](tools/deft/README.md).
+
+## Inline symbols from daisyUI component examples
+
+The dashboard reuses SVG paths from the daisyUI documentation examples for
+[Swap](https://daisyui.com/components/swap/),
+[Button](https://daisyui.com/components/button/),
+[Menu](https://daisyui.com/components/menu/) and related controls.
+No icon package is loaded. The original icon terms remain in effect:
+
+- Sun and moon: [Unicons by IconScout](https://github.com/Iconscout/unicons), [IconScout Simple License](tools/deft/notices/unicons.txt).
+- Close: [Ionicons](https://github.com/ionic-team/ionicons), [MIT](tools/deft/notices/ionicons.txt), copyright (c) 2015-present Ionic.
+- [Heroicons](https://github.com/tailwindlabs/heroicons), MIT, copyright (c) Tailwind Labs, Inc. (same notice as Tailwind CSS).
