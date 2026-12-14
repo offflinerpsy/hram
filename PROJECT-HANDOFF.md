@@ -58,3 +58,13 @@ The Mac BB tracker records the export as P-11, previous audio/dashboard work as 
 5. Complete the next issue and record evidence, limitations and commit.
 
 Next milestones: integrated Dungeon, real evaluation workflow, full localization, reproducible cloud deployment and host-independent evening delivery. Documentation alone does not mean these features are implemented.
+
+## Pixel UI deployment · 14 Dec 2026
+
+PR #5 was merged to main as `c82dfa14909ac52872cc1650c03607c89e92c8f7`. The cloud/local host detection was then corrected without hardcoded production hostnames in `24bda3f1eaadad0aba3374b349259022bdb6d261`. Both commits are on GitHub main.
+
+The main page is live on the existing protected `hram` Worker through the single D1 `current.ui` row. The Worker source and APIs were not changed. The player, memory and other D1 rows were not overwritten. The HTML SHA-256 matches GitHub main, the local production copy and D1: `01e16909b7853406dd14611cf2f40aa31dc9a2b05628cae572c8729b263b9261`. URL: https://hram.offflinerpsy.workers.dev/ (Cloudflare Access).
+
+Post-merge validation: 55 JS tests, 28 Python tests, 4 Deft build tests; Deft check reports `main: up to date` and `dungeon: up to date`. No runtime CDN/script/style requests.
+
+`dungeon/index.html` is updated but remains a separate demo, not integrated into the main city. GitHub Pages workflow cannot run because the GitHub Actions account is locked due to a billing issue (run 49300807149). Alternative publication without bypassing Access is tracked in issue #6. Do not claim that the standalone Dungeon is already live.
