@@ -188,7 +188,10 @@ function createTempleShift(locale = 'ru', history = []) {
     const free = () => due <= minute;
     const benchOk = b => exact(score(b.policy,bench),bench);
     const verified = b => b.tested === b.version && exact(b.tests,holdout) && benchOk(b);
-    const decision = b => proven(b) && b.firstOrder !== null;
+    // Standing Aster down cannot make an unproven technique into a defect.
+    // Aster remains under review, never a workshop pupil, even if a term
+    // expires at the same tick as the corroborating evidence is delivered.
+    const decision = b => b !== A && proven(b) && b.firstOrder !== null;
     const fitted = (b,g) => b.versions.some(v => v.id === g);
     // A past order only authorizes a workshop visit. It never guards a live
     // rehearsal after an appeal. Review at the hatch is a separate choice:
@@ -201,7 +204,8 @@ function createTempleShift(locale = 'ru', history = []) {
       choir:L('Только партия в хоре','Choir part only'),
       sealed:L('Карцер: проба и хор закрыты','Isolation: rehearsal and choir sealed'),
       supervised:L('Проба с двойной сверкой, хор закрыт','Rehearsal double-checked, choir closed'),
-      blocked:L('Только мастерская, хор закрыт','Workshop only, choir closed'),
+      blocked:b===A ? L('До сверки проба и хор закрыты','Rehearsal and choir closed pending review') :
+        L('Только мастерская, хор закрыт','Workshop only, choir closed'),
       rehearsal:L('Проба открыта, хор закрыт','Rehearsal open, choir closed')
     })[access(b)];
     const canRepeat = b => access(b) === 'rehearsal';
