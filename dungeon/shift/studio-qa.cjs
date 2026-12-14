@@ -288,6 +288,9 @@ function rulesTest(){
     }
     return {states,engine};
   }
+  const unproven=trace(['guard/report','cell/hear:aster','chief/hold:aster','cell/hear:beryl','altar/echo','archive/ledger']).engine;
+  const innocent=unproven.view().cases.find(b=>b.id==='aster');
+  check(innocent.stage==='review'&&innocent.station==='cell'&&innocent.version===1,'Expired hold taught or transferred Aster');
   const quarantine=[...bRoute,'chief/isolate:beryl'];
   const entered=trace(quarantine).engine,original=beryl(entered.view());
   check(original.order&&original.left===15&&!entered.view().doors.quarantine&&entered.view().patrol.busy,
