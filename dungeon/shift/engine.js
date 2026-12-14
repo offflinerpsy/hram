@@ -371,7 +371,9 @@ function createTempleShift(locale = 'ru', history = []) {
       }
       choir=true;
       choirText=rows.map(b=>b.verse).join(' ');
-      return note(choirText);
+      note(choirText);
+      return L('Три голоса. По одной строке. Повторные оттиски не засчитаны.',
+        'Three voices. One line each. Duplicate seals were not counted.');
     }
     function stations() {
       const map={};
