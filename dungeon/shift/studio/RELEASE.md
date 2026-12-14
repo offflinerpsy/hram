@@ -10,3 +10,7 @@ Exact app commit `c30809a75dec21bb5ad80b799384a4d630c14e24`, standalone HTML SHA
 - Rollback: last accepted Living Shift app commit `0d0bbc50e2517502979dec525fbed458ed9b9696` (separate owner-only preview). No main merge, production Cloudflare change, Codex review or GitHub Actions run triggered by this studio delivery.
 
 Post-publication native Web Audio (Chrome 156 OfflineAudioContext) on the exact HTML hash: 6/6 renders at 44.1 and 48 kHz, all buses at 100%. Peak −2.26 dBFS (eight gates plus three beds), −2.86 dBFS (mixed scene), −4.80 dBFS (finale). Not a headphone/speaker listening test. No change to shipped bytes.
+
+## v2 — narrow-screen confirmation
+
+Code + generated index commit `09cb12411925b75a16b593264efffa09108dea4b`, exact SHA-256 `67dc6912113c801f17b8efb8422ddf7ab2c73fcb4a635235b9166b8e0c4d1f9c`. CSS-only: separate the Cancel and Commit targets. Confirmed screenshot/Playwright full 22 decisions on actual Chromium at 1366×768 and 390×844; 320×568 two-action smoke; file:// mixer, restore and zero-network checks. Same private Site, latest archive-backed version 2. Updated portable archive contains the identical HTML. Previous release remains a rollback.
