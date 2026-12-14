@@ -191,6 +191,27 @@ function gateChecks(before,locked,reviewed) {
   must(!cold.restore({x:25,y:6}), 'cold restore placed player in sealed passage');
 }
 
+function patrolChecks() {
+  const m=mapDriver(game.createTempleShift()), w=m.w;
+  const home=w.actors().guard;
+  for(let i=0;i<90;i++){
+    m.frame();
+    const g=w.actors().guard;
+    if (dist(home,g)>=1 && !g.moving) break;
+  }
+  const patrol=w.actors().guard;
+  must(dist(home,patrol)>0 && w.tap(...screen(patrol)),'patrol never left or did not accept intercept');
+  for(let i=0;i<120&&!m.calls().length;i++)m.frame();
+  must(same(m.calls(),['guard']) && dist(m.position(),w.actors().guard)===1 && !m.position().viaBell,
+    'contact opened remotely or did not intercept guard');
+  w.leave();
+  for(let i=0;i<90;i++){
+    m.frame();
+    if(dist(w.actors().guard,m.position())>1)break;
+  }
+  must(dist(w.actors().guard,m.position())>1 && !w.use(),'conversation stayed available after guard moved');
+}
+
 function storyChecks() {
   const empty = game.createTempleShift('ru');
   for(const bad of [null,0,true,{},['guard'],'constructor','toString','__proto__']) {
@@ -451,6 +472,7 @@ async function browserChecks() {
 
 shellChecks(html);
 geometryChecks();
+patrolChecks();
 storyChecks();
 branchChecks();
 if (process.argv.includes('--browser')) browserChecks().catch(e=>{console.error(e);process.exitCode=1});
