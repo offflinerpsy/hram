@@ -12,10 +12,25 @@ and its [component guides](https://github.com/saadeghi/daisyui/tree/master/skill
 The UI uses that collection's daisyUI 5 components and its documented
 [Tailwind CSS 4 layout utilities](https://usedeft.dev/skills/saadeghi/daisyui-usage).
 The build uses the [dim theme](https://usedeft.dev/skills/saadeghi/daisyui-config)
-with the upstream palette and no runtime imports. Exact package versions and
+as a base with Hram palette and shape overrides. No runtime imports. Versions and
 integrities are in package-lock.json. The MIT notices are embedded in each page.
-The dashboard also carries the icon notices for the inline SVGs from the
-daisyUI documentation. No separate icon library is loaded.
+The game artwork and symbols are local; no icon package is loaded.
+
+## Pixel titles
+
+Use `pixel-title` on large headings (24 px or larger). The alias `HramPixel`
+uses [Tiny5](https://github.com/Gissio/font_tiny5) Regular from the locked
+`@fontsource/tiny5` package. Body text, long translations and form controls
+retain their ordinary reading face. The builder embeds only the Cyrillic
+and Latin WOFF2 files (6,804 bytes in total before base64), unchanged, and
+the full SIL Open Font License. There is no font request at runtime.
+
+If upgrading the typeface, inspect both files with
+`fc-query --format='%{charset}' <file.woff2>`. Keep all of U+0400–045F,
+including Ё, ё, О and П, and ASCII U+0020–007E. Verify the display titles in
+both languages before updating the byte hashes in `build.test.mjs`.
+
+## Component mapping
 
 - The player combines button, join, range and alert; the audio element and waveform
   are Hram media and data, not another widget library.
