@@ -14,6 +14,8 @@ The UI uses that collection's daisyUI 5 components and its documented
 The build uses the [dim theme](https://usedeft.dev/skills/saadeghi/daisyui-config)
 with the upstream palette and no runtime imports. Exact package versions and
 integrities are in package-lock.json. The MIT notices are embedded in each page.
+The dashboard also carries the icon notices for the inline SVGs from the
+daisyUI documentation. No separate icon library is loaded.
 
 - The player combines button, join, range and alert; the audio element and waveform
   are Hram media and data, not another widget library.
