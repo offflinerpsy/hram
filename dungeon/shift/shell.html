@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ru" data-theme="dim">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>Храм · Темница · Ночная смена</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Pixel lettering and emblems use integer strokes: do not interpolate them on HiDPI. -->
+    <symbol id="crest" viewBox="0 0 24 28">
+      <path fill="#67453a" d="M1 2h22v12h-1v4h-2v2h-2v2h-3v2h-2v2h-2v-2H9v-2H6v-2H4v-2H2v-4H1z"/>
+      <path fill="#e5ae62" d="M1 1h4v3h4V1h6v3h4V1h4v12h-2V6H3v7H1zM3 13h2v4h2v2h3v2h4v-2h3v-2h2v-4h2v5h-2v2h-2v2h-3v2h-4v-2H7v-2H5v-2H3z"/>
+      <path fill="#222336" d="M5 7h14v9h-3v2h-2v2h-4v-2H8v-2H5z"/>
+      <path fill="#ff8645" d="M12 7h2v4h2v3h-1v2h-2v2h-3v-2H8v-4h2v-2h2z"/>
+      <path fill="#fff1ce" d="M11 12h2v2h1v2h-4v-2h1zM1 1h4v1H1zM9 1h6v1H9zM19 1h4v1h-4z"/>
+    </symbol>
+    <symbol id="moon" viewBox="0 0 16 16">
+      <path fill="#c88855" d="M6 1h3v2H7v4h2v2h2v1h4v2h-2v2h-2v1H5v-1H3v-2H2v-2H1V5h1V3h2V2h2z"/>
+      <path fill="#fff1ce" d="M6 1h3v1H7v4h1v2h2v1h5v2h-2v1h-2v1H5v-1H3v-2H2V5h1V3h2V2h1z"/>
+      <path fill="#72e5d2" d="M12 1h1v2h2v1h-2v2h-1V4h-2V3h2z"/>
+    </symbol>
+    <symbol id="sound-on" viewBox="0 0 18 18">
+      <path fill="currentColor" d="M1 6h3V5h2V3h2V2h1v14H8v-1H6v-2H4v-1H1zM11 6h2v1h1v4h-1v1h-2v-2h1V8h-1zM14 3h2v2h1v8h-1v2h-2v-2h1V5h-1z"/>
+    </symbol>
+    <symbol id="sound-off" viewBox="0 0 18 18">
+      <path fill="currentColor" d="M1 6h3V5h2V3h2V2h1v14H8v-1H6v-2H4v-1H1zM11 6h2v1h1v1h1V7h1V6h2v2h-1v1h-1v1h1v1h1v2h-2v-1h-1v-1h-1v1h-1v1h-2v-2h1v-1h1V9h-1V8h-1z"/>
+    </symbol>
+    <symbol id="rest" viewBox="0 0 18 18"><path fill="currentColor" d="M3 2h4v14H3zM11 2h4v14h-4z"/></symbol>
+    <symbol id="book" viewBox="0 0 20 20">
+      <path fill="#905549" d="M2 2h15v16H2z"/><path fill="#e5ae62" d="M2 1h16v13H5v1H4v1h1v1h13v2H3v-1H1V2h1z"/>
+      <path fill="#774144" d="M5 3h11v9H5z"/><path fill="#fff1ce" d="M5 14h12v2H5zM9 4h3v2h2v3h-2v2H9V9H7V6h2z"/>
+      <path fill="#773535" d="M10 6h1v3h-1z"/><path fill="#72e5d2" d="M7 14h3v6H9v-1H8v1H7z"/>
+    </symbol>
+    <symbol id="plan" viewBox="0 0 20 20">
+      <path fill="#fff1ce" d="M1 4h3V3h3v1h3v1h3V4h3V3h3v13h-3v1h-3v1h-3v-1H7v-1H4v1H1z"/>
+      <path fill="#b98950" d="M7 4h2v12H7zM12 5h2v12h-2zM2 14h2v1H2zM15 14h2v1h-2z"/>
+      <path fill="#823339" d="M3 8h1V7h3v1H6v1h1v1H6v1H5v-1H4V9H3zM9 11h2v2H9zM14 8h1V7h2v2h-1v1h-2z"/>
+    </symbol>
+    <symbol id="needle" viewBox="0 0 18 18">
+      <path fill="currentColor" d="M8 0h2v2h2v2h2v2h2v2h2v2h-2v2h-2v2h-2v2h-2v2H8v-2H6v-2H4v-2H2v-2H0V8h2V6h2V4h2V2h2zM8 4v2H6v2H4v2h2v2h2v2h2v-2h2v-2h2V8h-2V6h-2V4z" fill-rule="evenodd"/>
+      <path fill="#fff1ce" d="M8 8h2v2H8z"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 16 16"><path fill="currentColor" d="M7 2h2v2h2v2h2v2h2v2h-4V9H9v6H7V9H5v1H1V8h2V6h2V4h2z"/></symbol>
+    <symbol id="again" viewBox="0 0 16 16"><path fill="currentColor" d="M1 1h2v3h1V3h2V2h6v1h2v2h1v7h-2v2h-2v1H5v-2h6v-1h1v-1h1V6h-1V5h-1V4H6v1H5v1h3v2H1z"/></symbol>
+    <symbol id="cross" viewBox="0 0 16 16"><path fill="currentColor" d="M2 1h2v2h2v2h1v1h2V5h1V3h2V1h2v3h-2v2h-1v1h-1v2h1v1h1v2h2v3h-2v-2h-2v-2H9v-1H7v1H6v2H4v2H2v-3h2v-2h1V9h1V7H5V6H4V4H2z"/></symbol>
+    <!-- Original portraits, in the colours of the overworld sprites. -->
+    <symbol id="face-guard" viewBox="0 0 24 24">
+      <path fill="#202b42" d="M0 0h24v24H0z"/>
+      <path fill="#0d1326" d="M4 7h2V5h3V3h6v2h3v2h2v4h1v4h-2v2h3v2h2v5H0v-5h2v-2h3v-2H3v-4h1z"/>
+      <path fill="#bf4838" d="M6 5V3h2V2h2V1h6v1h2v2h-4v3H9V5z"/>
+      <path fill="#ff8e46" d="M8 3h2V2h5v1h-3v2H9V4H8z"/>
+      <path fill="#596787" d="M5 8h2V6h3V5h4v1h3v2h2v3H5zM4 12h3v4h2v2H6v-2H4zM17 12h3v4h-2v2h-3v-2h2zM9 16h6v4H9zM2 21h20v3H2z"/>
+      <path fill="#9ba8c5" d="M6 8h2V7h2v1H9v1H6zM5 12h1v3H5zM10 16h4v1h-4z"/>
+      <path fill="#b97444" d="M4 10h16v2H4zM1 20h2v-2h4v1h2v2H6v1H1zM15 19h2v-1h4v2h2v2h-5v-1h-3z"/>
+      <path fill="#e5ae62" d="M4 9h16v1H4zM11 5h2v7h-2zM3 18h4v1H3zM1 20h4v1H1zM17 18h4v1h-4zM18 20h5v1h-5zM10 21h4v2h-4z"/>
+      <path fill="#72e5d2" d="M8 13h3v2H8zM13 13h3v2h-3z"/>
+      <path fill="#fff1ce" d="M11 8h2v2h-2zM8 13h1v1H8zM13 13h1v1h-1z"/>
+    </symbol>
+    <symbol id="face-chief" viewBox="0 0 24 24">
+      <path fill="#372132" d="M0 0h24v24H0z"/>
+      <path fill="#0f1120" d="M4 4h3V3h3V2h4v1h3v1h3v2h2v4h-3v5h-2v2h4v3h2v4H1v-4h2v-3h4v-2H5v-5H2V6h2z"/>
+      <path fill="#682c41" d="M3 6h2V5h3V4h8v1h3v1h2v3H3zM2 20h2v-2h3v-2h2v2h6v-2h2v2h3v2h2v4H2z"/>
+      <path fill="#9a4153" d="M5 6h3V5h8v1h2v1H5zM4 18h2v-1h2v3h2v3H3v-2h1zM16 17h2v1h2v3h1v2h-7v-3h2z"/>
+      <path fill="#613941" d="M6 10h12v2H6zM6 13h2v3H6zM16 13h2v3h-2zM9 16h6v2H9z"/>
+      <path fill="#e5ae62" d="M4 8h16v1H4zM11 4h2v1h1v2h-1v1h-2V7h-1V5h1zM5 10h14v1H5zM7 16h1v2H7zM16 16h1v2h-1zM8 18h2v2h4v-2h2v2h-1v1h-2v3h-2v-3H9v-1H8zM4 20h3v1H4zM17 20h3v1h-3z"/>
+      <path fill="#fff1ce" d="M8 12h3v2H8zM13 12h3v2h-3zM11 5h2v2h-2z"/>
+    </symbol>
+    <symbol id="face-trainer" viewBox="0 0 24 24">
+      <path fill="#17313a" d="M0 0h24v24H0z"/>
+      <path fill="#0e1524" d="M7 7h2V5h6v1h2v2h2v2h1v6h-3v2h3v2h2v4H2v-4h2v-2h3v-2H4v-6h1V8h2z"/>
+      <path fill="#258579" d="M5 10h2V8h2V7h6v1h2v2h2v5h-2v-3H7v3H5zM8 16h8v4h-2v4h-4v-4H8z"/>
+      <path fill="#46bba8" d="M8 8h2V6h4v1h2v2H8zM6 15h2v2H6zM16 15h2v2h-2zM8 18h2v1h4v-1h2v2h-2v2h-4v-2H8z"/>
+      <path fill="#e4e4c9" d="M4 19h2v-1h2v2h1v2h1v2H3v-4h1zM16 18h2v1h2v1h1v4h-7v-2h1v-2h1zM10 16h4v1h-4z"/>
+      <path fill="#c88a4c" d="M16 4h2v4h-2zM15 6h4v1h-4zM5 11h14v2H5zM7 21h2v2H7z"/>
+      <path fill="#56bafb" d="M15 2h1V1h2v1h1v2h-1v1h-2V4h-1z"/>
+      <path fill="#72e5d2" d="M6 10h5v1h2v-1h5v5h-5v-2h-2v2H6z"/>
+      <path fill="#163348" d="M7 11h3v3H7zM14 11h3v3h-3z"/>
+      <path fill="#fff1ce" d="M7 11h2v1H7zM14 11h2v1h-2zM16 2h1v1h-1z"/>
+    </symbol>
+    <symbol id="face-cell" viewBox="0 0 24 24">
+      <path fill="#222536" d="M0 0h24v24H0z"/>
+      <path fill="#10111f" d="M5 8h2V6h10v2h2v3h2v4h-2v2h-3v2h3v2h2v3H3v-3h2v-2h3v-2H5v-2H3v-4h2z"/>
+      <path fill="#997855" d="M11 4h2v3h-2zM6 8h2V7h8v1h2v8H6zM4 12h2v2H4zM18 12h2v2h-2zM5 20h3v-1h8v1h3v4H5z"/>
+      <path fill="#dfb074" d="M7 8h9v1H7zM6 20h3v1H6zM10 17h4v2h-4z"/>
+      <path fill="#141727" d="M7 10h10v5H7zM9 21h6v3H9z"/>
+      <path fill="currentColor" d="M10 3h4v2h-4zM8 11h2v3H8zM14 11h2v3h-2zM11 22h2v1h-2z"/>
+    </symbol>
+    <symbol id="face-altar" viewBox="0 0 24 24">
+      <path fill="#382331" d="M0 0h24v24H0z"/>
+      <path fill="#9a4153" d="M4 13h16v4H4zM6 17h12v4H6z"/>
+      <path fill="#e5ae62" d="M3 12h18v2H3zM4 20h16v2H4zM10 15h4v2h-4zM11 17h2v1h-2z"/>
+      <path fill="#fff1ce" d="M5 8h2v4H5zM17 8h2v4h-2zM10 10h4v2h-4z"/>
+      <path fill="#ff8e46" d="M5 5h2v2H5zM17 5h2v2h-2zM11 2h2v2h1v1h1v2h-1v1h-1v1h-2V8h-1V7H9V5h1V4h1z"/>
+    </symbol>
+    <symbol id="face-exit" viewBox="0 0 24 24">
+      <path fill="#171927" d="M0 0h24v24H0z"/>
+      <path fill="#5a617b" d="M4 9h2V6h2V4h8v2h2v3h2v12H4z"/>
+      <path fill="#72e5d2" d="M7 10h1V8h2V7h4v1h2v2h1v10H7z"/>
+      <path fill="#fff1ce" d="M10 12h1v-2h2v2h1v7h-4z"/>
+      <path fill="#343149" d="M3 19h18v3H3z"/>
+      <path fill="#e5ae62" d="M7 19h10v1H7zM5 21h14v1H5z"/>
+    </symbol>
+    <symbol id="sconce" viewBox="0 0 48 96">
+      <path fill="#171726" d="M0 0h48v6h-4v6h-4v72h4v6h4v6H0v-6h4v-6h4V12H4V6H0z"/>
+      <path fill="#242436" d="M0 2h48v3H0zM5 7h38v4H5zM9 13h30v69H9zM5 84h38v4H5zM0 90h48v4H0z"/>
+      <path fill="#393649" d="M10 15h2v63h-2zM36 15h1v63h-1zM14 18h2v17h-2zM14 42h2v22h-2zM10 13h27v1H10zM5 85h37v1H5z"/>
+      <path fill="#161725" d="M18 21h2v-3h2v-3h4v3h2v3h2v55H18zM9 34h30v1H9zM9 64h30v1H9zM14 36h2v4h-2z"/>
+      <path fill="#080c17" d="M15 45h18v6H15zM18 51h12v3H18zM21 54h6v5h-6zM23 59h2v6h-2z"/>
+      <path fill="#83543d" d="M15 44h18v3H15zM17 47h14v3H17zM19 50h10v2H19zM22 52h4v4h-4z"/>
+      <path fill="#e5ae62" d="M15 44h18v2H15zM21 47h6v2h-6zM23 49h2v3h-2z"/>
+      <path fill="#ba4537" d="M18 40h-1v-6h2v3h1v-4h2v-3h1v-5h2v4h2v3h1v5h1v-2h2v6h-1v2h-2v1h-9v-2h-1z"/>
+      <path fill="#ff8e46" d="M20 38h2v-4h2v-5h1v4h1v4h1v2h2v3h-2v2h-6v-2h-1z"/>
+      <path fill="#fff1ce" d="M22 40h1v-3h1v-2h1v4h1v5h-4z"/>
+      <path fill="#e5ae62" d="M17 27h1v2h-1zM30 28h1v1h-1zM27 21h1v1h-1z"/>
+    </symbol>
+  </defs>
+  </svg>
+  <main>
+    <div class="pillars" aria-hidden="true">
+      <svg viewBox="0 0 48 96"><use href="#sconce"/></svg>
+      <svg viewBox="0 0 48 96"><use href="#sconce"/></svg>
+    </div>
+
+    <header class="navbar">
+      <div class="nameplate">
+        <svg aria-hidden="true"><use href="#crest"/></svg>
+        <div><h1 class="pixel-title">Темница</h1><p><span>Храм · </span>Ночная смена</p></div>
+      </div>
+      <div id="watch" data-bells="0" data-alarm="normal" title="Колокол каждые 45 минут. Смена до полуночи.">
+        <span class="dial" aria-hidden="true"><svg><use href="#moon"/></svg></span>
+        <div><span class="pixel-title" id="clock">21:00</span><p id="phase"></p></div>
+      </div>
+      <div class="switches">
+        <button type="button" class="btn btn-square" id="sound" aria-pressed="false" aria-label="Звук" title="Включить звук">
+          <svg aria-hidden="true"><use href="#sound-off"/><use href="#sound-on"/></svg>
+        </button>
+        <button type="button" class="btn btn-square" id="pause" aria-label="Пауза" title="Пауза · Esc" aria-keyshortcuts="Escape" aria-haspopup="dialog">
+          <svg aria-hidden="true"><use href="#rest"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="cabinet" aria-label="Обход Темницы">
+      <div class="scene">
+        <canvas id="walk" width="480" height="288" tabindex="0" aria-label="Игровая карта Темницы" aria-describedby="help task near">
+          Для карты нужен Canvas. Кнопка «Маршруты» позволяет выбрать место из списка.
+        </canvas>
+        <i class="corner tl" aria-hidden="true"></i><i class="corner tr" aria-hidden="true"></i>
+        <i class="corner bl" aria-hidden="true"></i><i class="corner br" aria-hidden="true"></i>
+      </div>
+      <div class="console">
+        <div class="objective">
+          <p id="toast" role="status" hidden></p>
+          <p id="task" role="status"></p>
+          <svg aria-hidden="true"><use href="#needle"/></svg>
+        </div>
+        <div class="commands">
+          <div class="where">
+            <div id="room">Нижний пост</div>
+            <p id="near" aria-live="polite" aria-atomic="true"></p>
+            <svg class="portrait" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#crest" x="3" y="2" width="18" height="20"/>
+              <use href="#face-guard"/><use href="#face-chief"/><use href="#face-trainer"/>
+              <use href="#face-cell"/><use href="#face-altar"/><use href="#face-exit"/>
+              <use href="#book" x="3" y="3" width="18" height="18"/>
+              <use href="#plan" x="3" y="3" width="18" height="18"/>
+              <use href="#rest" x="5" y="5" width="14" height="14"/>
+            </svg>
+          </div>
+          <button class="btn btn-primary" type="button" id="use" aria-haspopup="dialog" aria-keyshortcuts="e Enter" title="Действие · E или Enter">Поговорить</button>
+          <div class="pad" role="group" aria-label="Сделать шаг">
+            <button type="button" class="btn btn-square" data-step="up" aria-label="Вверх"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+            <button type="button" class="btn btn-square" data-step="left" aria-label="Влево"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+            <button type="button" class="btn btn-square" data-step="down" aria-label="Вниз"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+            <button type="button" class="btn btn-square" data-step="right" aria-label="Вправо"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          </div>
+          <div class="tools">
+            <button class="btn" type="button" id="routes" title="Маршруты · M" aria-haspopup="dialog" aria-keyshortcuts="m">
+              <svg aria-hidden="true"><use href="#plan"/></svg>Маршруты
+            </button>
+            <button class="btn" type="button" id="journal" title="Журнал · J" aria-haspopup="dialog" aria-keyshortcuts="j">
+              <svg aria-hidden="true"><use href="#book"/></svg>Журнал
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="directions">
+        <p id="help">Вы в светлом плаще. Нажмите на пол, чтобы идти. <span>Шаги: <kbd>WASD</kbd> или стрелки. Действие: <kbd>E</kbd> или <kbd>Enter</kbd>.</span></p>
+        <p>Часы идут только после решений. <span id="save" role="status"></span></p>
+      </div>
+      <button class="btn" type="button" id="reset" aria-haspopup="dialog">
+        <svg aria-hidden="true"><use href="#again"/></svg>Новая смена
+      </button>
+    </footer>
+
+    <dialog id="talk" class="modal-box" aria-labelledby="speaker" aria-describedby="speech">
+      <header class="dialog-head">
+        <div class="avatar" aria-hidden="true">
+          <svg class="portrait" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#crest" x="3" y="2" width="18" height="20"/>
+            <use href="#face-guard"/><use href="#face-chief"/><use href="#face-trainer"/>
+            <use href="#face-cell"/><use href="#face-altar"/><use href="#face-exit"/>
+            <use href="#book" x="3" y="3" width="18" height="18"/>
+            <use href="#plan" x="3" y="3" width="18" height="18"/>
+            <use href="#rest" x="5" y="5" width="14" height="14"/>
+          </svg>
+        </div>
+        <h2 id="speaker" class="pixel-title"></h2>
+        <button class="btn btn-square" type="button" id="close" aria-label="Закрыть" aria-keyshortcuts="Escape" title="Закрыть · Esc">
+          <svg aria-hidden="true"><use href="#cross"/></svg>
+        </button>
+      </header>
+      <p id="speech"></p>
+      <p id="effect" role="status"></p>
+      <div id="choices"></div>
+    </dialog>
+    <noscript>Включите JavaScript для запуска смены.</noscript>
+  </main>
+  <script defer src="world.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="game.js"></script>
+</body>
+</html>
