@@ -1,0 +1,7 @@
+/* Compiled independently for each document; the build provides page.html. */
+@import "tailwindcss" source(none);
+@source "./page.html";
+@plugin "daisyui" {
+  themes: dim --default;
+  logs: false;
+}
