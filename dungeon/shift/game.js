@@ -500,7 +500,7 @@ function startLivingShift(doc, win) {
   // independent control. An unexamined case has no invented percentage.
   function grade(b) {
     if (b.baseline == null || b.passed == null) return 'Нет замеров';
-    const summary = ['Правила v'+b.version, b.baseline+' → '+b.passed+' из '+b.total];
+    const summary = ['Правила v'+b.version, 'Практика '+b.baseline+' → '+b.passed+'/'+b.total];
     if (b.control?.length) {
       const passed = b.control.filter(r => r.ok).length;
       const before = b.controlBaseline == null ? '' : b.controlBaseline+' → ';
