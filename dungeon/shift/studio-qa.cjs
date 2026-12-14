@@ -167,6 +167,20 @@ async function graphTest(){
   check(r.played.length>k+60,'Most walking sounds absent');
   r.advance(8);
   check(r.active().length<=4&&r.active().every(s=>s.loop),'Footsteps accumulated');
+  // Counterfactual: identical mix, same bell and time, only Aster differs.
+  // His layer may not leak before the 510 ms response or persist after it.
+  function firstBeat(singers){
+    a.reset();r.advance(.25);
+    a.cue({type:'bell',id:'first',minute:45,singers});
+    return r.advance(3.5,true);
+  }
+  const empty=firstBeat([]),filled=firstBeat(['aster']);
+  let answer=0,leak=0;
+  for(let i=0;i<empty.length;i++){
+    const d=Math.abs(empty[i]-filled[i]);
+    if(i/rate<.5||i/rate>2.1)leak=Math.max(leak,d);else answer=Math.max(answer,d);
+  }
+  check(answer>.02&&leak<.0001,'Missing or mistimed first voice: '+[answer,leak]);
   a.reset();a.scene({...game.createTempleShift().view(),alarm:'critical'});r.advance(.4);
   for(const type of ['lock','alarm','pass','fail','escort','end','evidence','bell','recite'])
     a.cue({type,id:'burst-'+type,minute:45,singers:['aster','beryl','cinder']});
@@ -404,7 +418,18 @@ function writeWav(groups){
   for(const [i,group] of groups.entries()){
     if(i)clips.push(new Float32Array(rate));
     console.log('Rehearsal '+['Aster','Gap','Control'][i]+': '+(clips.reduce((n,a)=>n+a.length,0)/rate).toFixed(2)+' s');
-    clips.push(...group);
+    // Align both first bells (7.94 s into each 12 s window). Keep the
+    // correction arc intact. Only soften the artificial edit points.
+    const n=Math.min((i===2?25:12)*rate,group.reduce((n,a)=>n+a.length,0));
+    const excerpt=new Float32Array(n);
+    let rest=n;
+    for(let j=group.length-1;j>=0&&rest;j--){
+      const chunk=group[j],used=Math.min(rest,chunk.length);
+      rest-=used;excerpt.set(chunk.subarray(chunk.length-used),rest);
+    }
+    const fade=Math.min(Math.floor(rate*.03),Math.floor(n/2));
+    for(let k=0;k<fade;k++){excerpt[k]*=k/fade;excerpt[n-1-k]*=k/fade;}
+    clips.push(excerpt);
   }
   const n=clips.reduce((n,a)=>n+a.length,0),bytes=n*2;
   const f=Buffer.alloc(44+bytes);
