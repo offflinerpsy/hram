@@ -28,13 +28,13 @@ async function load(input = path.join(__dirname, 'index.html')) {
 async function play(browser, html, width, height, reduced, mobile) {
   const ctx = await browser.newContext({viewport:{width,height}, reducedMotion:reduced?'reduce':'no-preference',
     hasTouch:mobile, isMobile:mobile, serviceWorkers:'block'});
-  const url = 'https://warden.invalid/dungeon';
+  const url = 'https://warden.invalid' + (mobile ? '/download.html' : '/dungeon/warden/index.html');
   const errors = [];
   await ctx.route('**/*', async route => {
     const r = route.request();
     if (r.url() === url && r.resourceType() === 'document' && r.method() === 'GET')
       return route.fulfill({status:200, contentType:'text/html; charset=utf-8', headers:{'Content-Security-Policy':csp}, body:html});
-    if (r.url() === url.replace('dungeon','favicon.ico') && r.resourceType()==='image')
+    if (r.url() === 'https://warden.invalid/favicon.ico' && r.resourceType()==='image')
       return route.fulfill({status:204});
     errors.push('unexpected request: '+r.resourceType());
     return route.abort();
@@ -86,6 +86,15 @@ async function play(browser, html, width, height, reduced, mobile) {
     });
     assert(metrics.colors>8&&metrics.width>200&&metrics.left>=-1&&metrics.right<=width+1&&metrics.overflow<=1,JSON.stringify(metrics));
     await shot('entrance');
+    if(mobile){
+      // Guard center at spawn (208,112); canvas scales from 384 × 224.
+      const size=await map.boundingBox();
+      await map.tap({position:{x:size.width*208/384,y:size.height*112/224}});
+      await talk.waitFor({state:'visible'});
+      assert.equal(await get('#talk [data-action="restrict"]').count(),1);
+      await get('#close').tap(); await talk.waitFor({state:'hidden'});
+      assert.equal(await phase(),'review','unexpected touch command');
+    }
     if(!reduced) await get('#pause').click();
     const still=await map.evaluate(async el=>{
       const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
@@ -128,7 +137,17 @@ async function play(browser, html, width, height, reduced, mobile) {
     assert.equal(await phase(),'released'); await close('chief');
     await open('guard'); await order('guard','recite'); await shot('released'); await close('guard');
     assert.match(await get('#sample').innerText(),/Алекса/);
-    await open('exit'); assert.equal(await get('#choices a').count(),1); await close('exit');
+    await open('exit');
+    if(mobile){
+      assert.equal(await get('#choices a').count(),0,'standalone exit must not navigate');
+      await get('#choices button').tap();
+      await talk.waitFor({state:'hidden'});
+      assert.equal(await near(),'guard','standalone exit did not reset position');
+      assert.equal(await phase(),'released','standalone exit lost progress');
+    } else {
+      assert.equal(await get('#choices a').getAttribute('href'),'../index.html');
+      await close('exit');
+    }
     if(!mobile){
       await p.reload(); await get('#who').selectOption('beryl');
       assert.equal(await near(),'guard'); assert.equal(await phase(),'released','replay failed');
