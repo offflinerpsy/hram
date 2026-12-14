@@ -20,9 +20,18 @@ Local model use and cloud services are optional and remain subject to their prov
 The generated style block in each standalone page includes both full MIT notices.
 See [Deft sources and offline build instructions](tools/deft/README.md).
 
-## Inline symbols from daisyUI component examples
+## Pixel display face
 
-The dashboard reuses SVG paths from the daisyUI documentation examples for
+[Tiny5 Regular](https://github.com/Gissio/font_tiny5), copyright 2026 The Tiny5 Project Authors.
+The Cyrillic and Latin subsets are distributed unchanged under the
+[SIL Open Font License 1.1](https://openfontlicense.org/), not the Hram MIT license.
+Both are served as inline data in pages using pixel titles, alongside the full license from
+[`@fontsource/tiny5` 5.3.2](https://www.npmjs.com/package/@fontsource/tiny5/v/5.3.2).
+HramPixel is a CSS alias. No font is fetched from a third party by the browser.
+
+## Earlier inline symbols from daisyUI component examples
+
+The earlier dashboard reused SVG paths from the daisyUI documentation examples for
 [Swap](https://daisyui.com/components/swap/),
 [Button](https://daisyui.com/components/button/),
 [Menu](https://daisyui.com/components/menu/) and related controls.
