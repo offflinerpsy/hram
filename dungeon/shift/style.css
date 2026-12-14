@@ -807,3 +807,19 @@ html:has(#talk[open]) { overflow: hidden; }
   #talk:not([data-panel="intro"]) .dialog-head { grid-template-columns: minmax(0,1fr) 44px 44px; }
   #talk:not([data-panel="intro"]) .dialog-head .avatar { display: none; }
 }
+
+/* Do not put a destructive confirmation on top of the station command
+   which opened it. Touch browsers may group two near taps even after
+   320 ms. Separate the targets without relaxing the double-tap guard. */
+#talk:is([data-panel="confirm"],[data-panel="reset"]) #choices {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: clamp(15px,5vw,26px);
+}
+@media (max-width: 500px) {
+  #talk:is([data-panel="confirm"],[data-panel="reset"]) #choices button {
+    padding-inline: 7px;
+    text-align: center;
+    text-wrap: balance;
+  }
+  #talk:is([data-panel="confirm"],[data-panel="reset"]) #choices button::before { display:none; }
+}
