@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru" data-theme="dim">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Храм · Ночная смена</title>
+<style id="warden-hud">
+:root{--ink:#080e1a;--plate:#15223b;--raised:#223552;--rim:#415b7c;--gold:#ffcd68;--mint:#82e4c0;--paper:#fff3ce;--dim:#b4c6d9;--rose:#ff9988;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--paper);background:repeating-linear-gradient(135deg,#1c304b25 0 2px,transparent 2px 8px),var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1260px;padding:clamp(12px,2.5vw,30px);margin:auto}
+h1,h2,p,ol,ul,blockquote{margin:0}
+h1,h2,.place{font:400 clamp(24px,3.5vw,35px)/1.14 HramPixel,var(--mono);text-shadow:2px 2px #000}
+h2,.place{font-size:24px;color:var(--gold)}
+header,.line,.tools,.title,.control{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.line,.control{justify-content:space-between}
+header{margin-bottom:16px}
+.title{flex-wrap:nowrap}
+.title svg{flex:none;width:36px;fill:var(--gold);shape-rendering:crispEdges}
+small,.hint,footer{color:var(--dim);font-size:14px}
+.kicker{font:bold 12px/1.35 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--mint)}
+.frame,dialog{background:var(--plate);color:var(--paper);border:2px solid var(--rim);box-shadow:inset 0 2px #7491ab40,0 5px #040810}
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,30%);gap:14px;align-items:start}
+.board>*{min-width:0}
+.map{background:#0c172a}
+.map>.line,.control{padding:9px 12px;background:var(--plate)}
+canvas{width:100%;height:auto;aspect-ratio:384/224;image-rendering:pixelated;display:block;touch-action:manipulation;cursor:crosshair}
+button,a,select{color:var(--paper);font:bold 14px/1.25 var(--mono);padding:8px 12px;cursor:pointer;background:var(--raised);border:2px solid #070c19;border-radius:0;box-shadow:inset 0 2px #7491ab66,inset 0 -3px #0a1020bb;min-height:44px;max-width:100%;touch-action:manipulation}
+a{display:inline-flex;align-items:center;text-decoration:none}
+button:active{translate:0 1px}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+canvas:focus-visible{outline-offset:-3px}
+@media(hover:hover){button:hover,a:hover,summary:hover,select:hover{filter:brightness(1.25)}}
+button.primary{background:var(--gold);color:#241729;box-shadow:inset 0 3px #ffe9a5,inset 0 -4px #b66d3c}
+.control{flex-wrap:nowrap;padding:12px;gap:14px;border-top:2px solid var(--rim)}
+.control>div:last-child{flex:1;display:grid;gap:5px}
+.pad{display:grid;grid-template-columns:repeat(3,45px);gap:2px}
+.pad button{font:700 20px system-ui;padding:0;user-select:none}
+.pad button:first-child{grid-column:2}
+.pad button:nth-child(2){grid-column:1}
+.guide{padding:0 14px}.guide p{margin-bottom:12px}#task{padding:12px 15px;border-top:1px solid var(--rim);color:var(--gold);font-weight:600}
+.dossier{padding:16px;display:grid;gap:13px;overflow-wrap:anywhere}
+#who{font-size:16px;width:100%}
+#phase{font-weight:700}
+#risk[data-level=high],#storage[data-error]{color:var(--rose)}
+#phase[data-phase=released],#count{color:var(--mint)}
+progress{display:block;height:10px;width:100%;accent-color:var(--mint);margin-top:8px}
+blockquote{border-left:3px solid var(--gold);padding:8px 12px;background:var(--ink);font-family:var(--mono)}
+summary{cursor:pointer;color:var(--gold);font-weight:700;padding-block:11px}
+details{border-top:1px solid var(--rim)}
+li{margin:4px 0 9px;padding-left:2px}
+ol,ul{padding-left:21px}
+footer{display:flex;justify-content:space-between;gap:10px 24px;align-items:center;flex-wrap:wrap;padding:18px 0}
+footer>div:first-child{flex:1 1 370px}
+dialog{width:min(94vw,540px);padding:18px;max-height:88dvh;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#030911ce}
+#speech{padding-block:12px}
+#choices{display:grid;gap:8px}
+#choices button{text-align:left}
+#review{padding:12px 0;border-top:1px solid var(--rim)}
+#question{margin-bottom:10px}
+#close{font-size:18px;width:44px}
+#receipt{color:var(--mint);margin-block:5px}
+#receipt:empty{margin:0}
+#storage{display:block;margin-top:3px}
+[hidden]{display:none!important}
+@media(max-width:830px){.board{grid-template-columns:1fr}header{margin-bottom:10px}.dossier{padding:12px}.control{gap:10px}.line .hint{font-size:13px}}
+@media(max-width:500px){.desktop{display:none}.title svg{width:30px}button,a{padding:8px}.place{font-size:20px}.control,.map>.line{padding:8px}.control{gap:7px}#near{font-size:13px}.kicker{font-size:11px}.tools{gap:5px}header button{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="title">
+<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 1h3v3h3V1h4v3h3V1h3v6h-1v8h2v2h-7v-6h-1V9H8v2H7v6H0v-2h2V7H1z"/></svg>
+<div><div class="kicker">Храм · Ночная смена</div><h1>Темница</h1></div></div>
+<button type="button" id="pause">Пауза анимации</button></header>
+<div class="board">
+<section class="map frame" aria-label="Обход">
+<div class="line"><h2 id="room" class="place">Коридор</h2><span id="count" class="kicker"></span></div>
+<canvas id="walk" data-near="" data-room="hall" width="384" height="224" tabindex="0" aria-label="Карта Темницы" aria-describedby="help near task">Обход требует Canvas.</canvas>
+<div class="control">
+<div class="pad" role="group" aria-label="Шаг">
+<button data-step="up" aria-label="Вверх">↑</button>
+<button data-step="left" aria-label="Влево">←</button>
+<button data-step="down" aria-label="Вниз">↓</button>
+<button data-step="right" aria-label="Вправо">→</button>
+</div>
+<div><div id="near" aria-live="polite"></div>
+<button type="button" id="use" class="primary" aria-haspopup="dialog">Осмотреть</button>
+<small class="desktop" id="help">Нажмите на карту. Ход: WASD или стрелки. Разговор: E или Enter.</small></div>
+</div><p id="task" role="status"></p>
+<details class="guide"><summary>План обхода и правила смены</summary><p>Вы начальник Темницы. Светлая фигура на карте — вы. Выберите дело, подойдите к сотруднику и отдайте распоряжение. Нажатие на пол прокладывает путь. Соседний персонаж открывает разговор.</p><p>В центре Нокс проверяет нарушения и принимает экзамен. Слева внизу Ада меняет правила. Слева вверху Иво разбирает апелляции и решает, кого вернуть в Храм. Справа камеры и карцер. Выход по центру внизу.</p></details>
+</section>
+<aside class="frame dossier" aria-label="Дело робота">
+<label for="who" class="kicker">Дело робота</label><select id="who"></select>
+<div class="line"><span id="phase"></span><span id="risk"></span></div>
+<div><div id="score"></div><progress id="meter" aria-label="Пройдено проверок"></progress></div>
+<p id="issue"></p><div><small id="sampleLabel">Голос исполнителя</small><blockquote id="sample"></blockquote></div>
+<details><summary>Протокол испытаний</summary><ol id="proof"></ol></details>
+<details><summary>Журнал решений</summary><ol id="log"></ol></details>
+</aside>
+</div>
+<footer>
+<div>Работают встроенные скрипты. Меняются их правила, а не веса модели. Внешние боты и серверы отключены.
+<small id="storage" role="status"></small></div>
+<div class="tools"><button id="export">Скачать журнал</button><button id="reset">Новая смена</button></div>
+</footer>
+<dialog id="talk" aria-labelledby="speaker" aria-describedby="speech">
+<div class="line"><h2 id="speaker"></h2><button id="close" aria-label="Закрыть">×</button></div>
+<p id="speech"></p><p id="receipt" role="status"></p>
+<div id="choices"></div>
+<div id="review" hidden><p id="question"></p><div class="tools"><button id="cancel">Отмена</button><button id="confirm" class="primary">Подтвердить</button></div></div>
+</dialog>
+<noscript>Для обхода нужен JavaScript.</noscript>
+</main>
+<script defer src="world.js"></script>
+<script defer src="lab.js"></script>
+<script defer src="game.js"></script>
+</body>
+</html>
