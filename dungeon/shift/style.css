@@ -746,3 +746,25 @@ html:has(#talk[open]) { overflow: hidden; }
   .portrait,.nameplate>svg,.tools svg,.objective svg,.dial { forced-color-adjust: none; }
   #choices button::before { border-color: ButtonText; }
 }
+
+/* Keep route portraits in the left margin rather than below the caption. */
+#choices button[data-route] { padding-inline-start: 50px; }
+#choices button[data-route]::before { display: none; }
+#choices button[data-route] svg {
+  position: absolute;
+  inset: 50% auto auto 9px;
+  width: 32px;
+  height: 32px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--trace);
+}
+#choices button[data-route="quarantine"] svg { color: var(--alarm); }
+#choices button[data-route][data-next="true"] { border-color: var(--gold); }
+#choices button[data-route][data-next="true"] strong { color: #ffce85; }
+#choices button[data-route][data-here="true"] small { color: #a4f5e3; }
+#talk[data-panel="weights"] .entry small { font: 400 14px/1.55 var(--mono); white-space: pre-wrap; }
+@media (max-width: 365px) {
+  #talk .dialog-head { position: static; }
+  #talk { scroll-padding-top: 8px; }
+}
