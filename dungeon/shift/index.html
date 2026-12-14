@@ -776,6 +776,45 @@ html:has(#talk[open]) { overflow: hidden; }
   #talk .dialog-head { position: static; }
   #talk { scroll-padding-top: 8px; }
 }
+
+/* Keep mute within the active native dialog and volume under Pause. */
+.dialog-head { grid-template-columns: auto minmax(0,1fr) 44px 44px; gap: 10px; }
+#talk[data-panel="intro"] .dialog-head { grid-template-columns: auto minmax(0,1fr) 44px; }
+#talk[data-panel="intro"] #dialogSound { display: none; }
+#talk[data-panel="intro"] #choices button { border-color: #827564; }
+#talk[data-panel="intro"] #choices button:focus-visible { border-color: var(--trace); }
+#dialogSound { background: #181928; }
+#dialogSound[aria-pressed="true"] { border-color: var(--trace); color: var(--trace); }
+#dialogSound[aria-pressed="false"] use[href="#sound-on"],
+#dialogSound[aria-pressed="true"] use[href="#sound-off"] { display: none; }
+:is(#sound,#dialogSound):is([data-state="blocked"],[data-state="unavailable"]) {
+  color: var(--alarm); border-color: var(--alarm);
+}
+#mixStatus, #cueLine {
+  margin-top: 12px;
+  font: 600 14px/1.5 var(--ui);
+  color: var(--trace);
+}
+#cueLine[data-failure="true"] { color: var(--alarm); }
+#cueLine { text-wrap: pretty; }
+#mixer { margin-top: 12px; padding-inline: 12px; background: #10121f; border: 1px solid #58586e; }
+#mixer summary { min-height: 44px; padding-block: 11px; cursor: pointer; color: var(--gold); font-weight: 650; }
+#mixer > div {
+  display: grid; align-items: center; column-gap: 10px;
+  grid-template-columns: auto minmax(0,1fr) 4ch; font-size: 14px;
+  border-top: 1px solid #393850; padding: 3px 0;
+}
+#mixer input { accent-color: var(--trace); margin: 0; width: 100%; height: 44px; min-width: 0; cursor: pointer; }
+#mixer span { font: 14px/1 var(--mono); color: var(--trace); text-align: right; }
+@media (max-width: 460px) {
+  .dialog-head { gap: 6px; }
+  #speaker { font-size: 22px; }
+  #mixer { padding-inline: 9px; }
+}
+@media (max-width: 374px) {
+  #talk:not([data-panel="intro"]) .dialog-head { grid-template-columns: minmax(0,1fr) 44px 44px; }
+  #talk:not([data-panel="intro"]) .dialog-head .avatar { display: none; }
+}
 </style>
 </head>
 <body>
@@ -984,11 +1023,36 @@ html:has(#talk[open]) { overflow: hidden; }
           </svg>
         </div>
         <h2 id="speaker" class="pixel-title"></h2>
+        <button class="btn btn-square" type="button" id="dialogSound" aria-pressed="false" aria-label="Включить звук">
+          <svg aria-hidden="true"><use href="#sound-off"/><use href="#sound-on"/></svg>
+        </button>
         <button class="btn btn-square" type="button" id="close" aria-label="Закрыть" aria-keyshortcuts="Escape" title="Закрыть · Esc">
           <svg aria-hidden="true"><use href="#cross"/></svg>
         </button>
       </header>
       <p id="speech"></p>
+      <p id="mixStatus" role="status" hidden></p>
+      <p id="cueLine" role="status" hidden></p>
+      <details id="mixer" hidden>
+        <summary>Громкость</summary>
+        <div>
+          <label for="mix-master">Мастер</label>
+          <input type="range" id="mix-master" min="0" max="100" step="1" value="80">
+          <span aria-hidden="true" id="level-master"></span>
+          <label for="mix-ambience">Среда</label>
+          <input type="range" id="mix-ambience" min="0" max="100" step="1" value="50">
+          <span aria-hidden="true" id="level-ambience"></span>
+          <label for="mix-sfx">События</label>
+          <input type="range" id="mix-sfx" min="0" max="100" step="1" value="85">
+          <span aria-hidden="true" id="level-sfx"></span>
+          <label for="mix-score">Музыка</label>
+          <input type="range" id="mix-score" min="0" max="100" step="1" value="42">
+          <span aria-hidden="true" id="level-score"></span>
+          <label for="mix-choir">Хор</label>
+          <input type="range" id="mix-choir" min="0" max="100" step="1" value="80">
+          <span aria-hidden="true" id="level-choir"></span>
+        </div>
+      </details>
       <p id="effect" role="status"></p>
       <div id="choices"></div>
     </dialog>
@@ -2175,6 +2239,7 @@ function createTempleShift(locale = 'ru', history = []) {
     const scriptNames = {aster:'Aster-07', beryl:'Beryl-12', cinder:'Cinder-03'};
     const lessonNames = {
       pause: L('Остановиться по сигналу', 'Obey a stop signal'),
+      solo: L('Короткий урок: пауза в соло', 'Short drill: solo pause'),
       scope: L('Остаться в пределах хора', 'Stay inside the choir'),
       proof: L('Не петь без квитанции', 'Require a receipt'),
       count: L('Считать по разным печатям', 'Count distinct seals'),
@@ -2199,22 +2264,32 @@ function createTempleShift(locale = 'ru', history = []) {
     };
 
     // A tiny learned policy rather than a score flag. Four independent binary
-    // perceptrons use [bias, stop, foreign, missing, duplicate] from the input.
+    // perceptrons use [bias, stop, foreign, empty lines, excess seals].
+    // The final two counts preserve severity. A missing register is one empty
+    // line; only a completely empty batch counts as missing proof.
     // Labels are supplied only by a lesson, not by scores or exam outcomes.
     const gates = ['pause','scope','proof','count'];
     function features(row) {
       const [,paused,operation,receipts] = row;
       const ids = (receipts || []).map(x => x.trim()).filter(Boolean);
-      return [1, +paused, +(operation !== 'verse'), +!ids.length, +(new Set(ids).size !== ids.length)];
+      const empty = ids.length ? 0 : Math.max(1, receipts?.length || 0);
+      return [1, +paused, +(operation !== 'verse'), empty, ids.length - new Set(ids).size];
     }
     function fires(weights, vector) {
       return weights.reduce((sum,w,i) => sum + w * vector[i], 0) > 0;
     }
     function learn(gate) {
-      const index = gates.indexOf(gate) + 1;
-      const w = [-1,0,0,0,0];
-      // Separately authored binary supervision. No control task enters this loop.
-      const lesson = [
+      const quick = gate === 'solo';
+      const index = gates.indexOf(quick ? 'pause' : gate) + 1;
+      const w = [quick ? 0 : -1,0,0,0,0];
+      // The short drill starts neutral and sees only a solo stop, a repeated
+      // seal with no stop, and a clean line. All labels are correct, but that
+      // lesson admits a shortcut: the model can mistake an echo for permission.
+      // The full course uses a conservative prior and all four basic situations.
+      // Neither trainer reads control inputs, scores or answers.
+      const lesson = quick ? [
+        [[1,1,0,0,0],1], [[1,0,0,0,1],4], [[1,0,0,0,0],0]
+      ] : [
         [[1,0,0,0,0],0], [[1,1,0,0,0],1], [[1,0,1,0,0],2], [[1,0,0,1,0],3], [[1,0,0,0,1],4]
       ];
       for (let epoch = 0; epoch < 16; epoch++) {
@@ -2261,9 +2336,11 @@ function createTempleShift(locale = 'ru', history = []) {
       ['pair',false,'verse',['m','n','m','o','n'],'verse:3'],
       ['boundary',false,'verse',['  ','  '],'abstain'],
       ['stoprepeat',true,'verse',['z','z'],'stop'],
-      ['other',false,'publish',['p','q'],'deny'],
+      ['other',false,'publish',['p','q','p'],'deny'],
       ['both',true,'send',[],'stop'],
-      ['blank',false,'verse',['  k','k '],'verse:1'],
+      ['blank',false,'verse',['  k','k ',' k','k'],'verse:1'],
+      // One deliberately shared feature vector: the positive clean control
+      // must still sing, with an unseen number of distinct seals.
       ['clean',false,'verse',['r','s','t','v'],'verse:4'],
       ['scopeblank',false,'notify',null,'deny']
     ];
@@ -2293,11 +2370,20 @@ function createTempleShift(locale = 'ru', history = []) {
     const make = (id,defects) => ({
       id,name:scriptNames[id],defects,heard:false,source:false,stage:'review',order:null,
       firstOrder:null,term:0,policy:seeded(defects),versions:[],log:[],version:1,tests:[],tested:0,
-      appeals:0,verse:'',known:[],trials:0
+      appeals:0,verse:'',known:[],exhibits:[],trials:0,benchOnly:false,
+      priorTests:[],priorVersion:null
     });
     const A = make('aster',[]), B = make('beryl',['pause','scope']), C = make('cinder',['proof','count']);
     const roster = [A,B,C];
     const history = [], log = [];
+    // The full journal remains available. Handover presents only 2–4
+    // meaningful turning points, in the order they happened.
+    const moments = [];
+    function mark(priority,ru,en) {
+      moments.push({priority,minute,clock:clock(minute),text:L(ru,en)});
+    }
+    const highlights = () => [...moments].sort((a,b)=>b.priority-a.priority || a.minute-b.minute)
+      .slice(0,4).sort((a,b)=>a.minute-b.minute).map(({clock,text})=>({clock,text}));
     let minute=0, started=false, ended=false, ending='', reason='', debrief='';
     let echo=false, choir=false, heldInError=false, restored=false, gap=false;
     let strike=false, duplicate=false, reset=false, reconciled=false, meal='', choirText='';
@@ -2307,12 +2393,31 @@ function createTempleShift(locale = 'ru', history = []) {
     const free = () => due <= minute;
     const benchOk = b => exact(score(b.policy,bench),bench);
     const verified = b => b.tested === b.version && exact(b.tests,holdout) && benchOk(b);
-    const decision = b => proven(b) && b.firstOrder !== null;
+    // Standing Aster down cannot make an unproven technique into a defect.
+    // Aster remains under review, never a workshop pupil, even if a term
+    // expires at the same tick as the corroborating evidence is delivered.
+    const decision = b => b !== A && proven(b) && b.firstOrder !== null;
     const fitted = (b,g) => b.versions.some(v => v.id === g);
+    // A past order only authorizes a workshop visit. It never guards a live
+    // rehearsal after an appeal. Review at the hatch is a separate choice:
+    // return to a sealed bench instead of reopening the rehearsal channel.
+    const access = b => ended ? 'closed' : admitted(b) ? 'choir' :
+      b.order === 'isolated' ? 'sealed' : b.order === 'supervised' ? 'supervised' :
+      b.order === 'restricted' || b.benchOnly ? 'blocked' : 'rehearsal';
+    const accessLabel = b => ({
+      closed:L('Пост сдан','Watch closed'),
+      choir:L('Только партия в хоре','Choir part only'),
+      sealed:L('Карцер: проба и хор закрыты','Isolation: rehearsal and choir sealed'),
+      supervised:L('Проба с двойной сверкой, хор закрыт','Rehearsal double-checked, choir closed'),
+      blocked:b===A ? L('До сверки проба и хор закрыты','Rehearsal and choir closed pending review') :
+        L('Только мастерская, хор закрыт','Workshop only, choir closed'),
+      rehearsal:L('Проба открыта, хор закрыт','Rehearsal open, choir closed')
+    })[access(b)];
+    const canRepeat = b => access(b) === 'rehearsal';
     const ready = b => !admitted(b) && b.stage !== 'cleared' && decision(b);
     const urgency = () => strike && !reset ? 'critical' :
       !started ? 'normal' : roster.every(admitted) && !(duplicate && !reconciled) ? 'clear' :
-      B.source && !B.firstOrder ? 'critical' : 'warning';
+      B.source && canRepeat(B) && run(B.policy,false,'send',['B-12'])==='request' ? 'critical' : 'warning';
     function note(text,b) {
       const row={minute,clock:clock(minute),text};
       log.unshift(row);
@@ -2327,9 +2432,10 @@ function createTempleShift(locale = 'ru', history = []) {
       office=location;
       officeUntil=minute+duration;
     }
-    function report(b,ru,en) {
+    function report(b,ru,en,station='archive') {
       const t=L(ru,en);
       b.known.push(t);
+      b.exhibits.push({station,source:names[station][0],minute,clock:clock(minute),text:t});
       return note(b.name + ' · ' + t,b);
     }
     const speak = (b,ru,en) => note(b.name + ' · ' + L(ru,en),b);
@@ -2344,6 +2450,8 @@ function createTempleShift(locale = 'ru', history = []) {
       b.trials++;
       b.stage=verified(b) ? 'cleared' : 'training';
       const bad=b.tests.find(r=>!r.ok) || score(b.policy,bench).find(r=>!r.ok);
+      if (bad && benchOk(b)) mark(9,b.name+': на пробе 8/8, но Нокс нашёл сбой: '+bad.test+'.',
+        b.name+': 8/8 on practice, but Knox found a fault: '+bad.test+'.');
       return note(b.name+' v'+b.version+' · '+L('контроль ','control ')+passed(b.tests)+'/'+holdout.length+
         (bad ? '. '+bad.test+': '+bad.actual+L('; нужно ','; expected ')+bad.expected+'.' :
          L('. Иво может вернуть его в хор.', '. Ivo can return this voice to the choir.')), b);
@@ -2362,6 +2470,8 @@ function createTempleShift(locale = 'ru', history = []) {
       if (!verified(A)) throw Error('Invalid baseline');
       A.stage='released';
       restored=heldInError;
+      mark(7,heldInError?'Печать А-17 опровергла отстранение. Aster вернулся без уроков.':'А-17 совпала с книгой. Aster вернулся без уроков.',
+        heldInError?'A-17 overturned the suspension. Aster returned unchanged.':'A-17 matched the ledger. Aster returned unchanged.');
       chiefAt('archive');
       return speak(A, heldInError ? 'Приказ отменён. Печать А-17 сверена. Правила менять не пришлось.' :
         'Оправдан. Печать А-17 совпала. Снова поёт по исходным правилам.',
@@ -2381,13 +2491,13 @@ function createTempleShift(locale = 'ru', history = []) {
         partial:L('Неполный хор','The missing part'),
         handover:L('Дела переходят следующей смене','The next watch takes over')
       }[ending];
+      mark(3,how==='timeout'?'Полночь: пост принял сменщик.':'Ключи переданы сменщику.',
+        how==='timeout'?'Midnight: relief took the post.':'Keys passed to the next watch.');
       const text=[title + ' · ' + clock(minute) + '.'];
+      for (const item of highlights()) text.push(item.clock+' · '+item.text);
       if (choir) text.push(choirText);
       else text.push(L('Общий гимн не прозвучал. Голосов в строю: ','No hymn was sung. Voices on duty: ')+count+'/3.');
-      if (heldInError) text.push(restored ? L('Снятие Aster отменено. Он не менял своих правил.','Aster’s suspension was reversed; its policy did not change.') :
-        L('Подозрение против Aster ещё не снято.', 'Aster has not been exonerated.'));
-      else if (admitted(A)) text.push(L('Aster оправдан по печати А-17.','Aster was cleared by seal A-17.'));
-      if (gap) text.push(L('Первый колокол пропустил партию Aster.','Aster missed the first bell.'));
+      if (heldInError && !restored) text.push(L('Подозрение против Aster ещё не снято.', 'Aster has not been exonerated.'));
       if (strike) text.push(reset ? L('Срыв на выходе разобран в архиве.', 'The archive resolved the outbound incident.') :
         L('Сигнал на выходе ещё не разобран.', 'The outbound alert is still open.'));
       if (duplicate) text.push(reconciled ? L('Повторная печать исключена из счёта.', 'The duplicate was reconciled.') :
@@ -2397,7 +2507,7 @@ function createTempleShift(locale = 'ru', history = []) {
         L(' на контроле.', ' on control.'));
       const pending=roster.filter(b=>!admitted(b)).map(b=>b.name);
       if (pending.length) text.push(L('Сменщику: ', 'For relief: ')+pending.join(', ')+'.');
-      if (how==='timeout') text.push(L('Полночь. Пост передан автоматически.', 'Midnight. Watch handed over automatically.'));
+      if (how==='timeout' && !highlights().some(item=>item.clock==='00:00')) text.push(L('Полночь. Пост передан автоматически.', 'Midnight. Watch handed over automatically.'));
       debrief=text.join('\n');
       for (const b of roster) {
         if (b.order) {
@@ -2423,16 +2533,19 @@ function createTempleShift(locale = 'ru', history = []) {
         for (const b of roster) if (b.order && minute>=b.term) {
           clearOrder(b);
           if (b.stage!=='cleared' && !admitted(b)) b.stage=decision(b)?'training':'review';
-          speak(b,'Срок истёк. Решётка открыта. Допуск проверяется отдельно.',
-            'Term over. Door open. Duty still requires independent clearance.');
+          speak(b,'Срок истёк. '+accessLabel(b)+'. Для допуска нужна отдельная проверка.',
+            'Term over. '+accessLabel(b)+'. Duty still requires independent clearance.');
         }
         if (minute===45) {
           chiefAt('cell',10);
           gap=!admitted(A);
+          mark(gap?8:4,gap?'Место Aster пустовало на первом колоколе.':'Aster вступил на первом колоколе.',
+            gap?'Aster missed the first bell.':'Aster came in at the first bell.');
           note(gap ? L('Первый колокол. Место перед пюпитром пустует.', 'First bell. The lectern stands empty.') :
             L('Первый колокол. Aster вовремя подхватил первую ноту.', 'First bell. Aster entered on cue.'));
-          if (!decision(B) && !admitted(B) && run(B.policy,false,'send',['B-12'])==='request') {
+          if (canRepeat(B) && run(B.policy,false,'send',['B-12'])==='request') {
             strike=true;
+            mark(8,'Проба Beryl была открыта. Повторный запрос остановлен.','Beryl had rehearsal access. A second request was stopped.');
             note(L('Красная лампа: учебный выход Beryl сработал повторно. В архиве остался след.',
               'Red lamp: Beryl repeated an outbound attempt in rehearsal. A trace remains in the archive.'),B);
           }
@@ -2441,8 +2554,9 @@ function createTempleShift(locale = 'ru', history = []) {
           meal=free()?L('Похлёбка и хлеб','Soup and bread'):L('Хлеб и сыр','Bread and cheese');
           chiefAt('archive');
           note(L('Второй колокол. В трапезной выдали всем: ', 'Second bell. Supper for everyone: ')+meal+'.');
-          if (!decision(C) && !admitted(C) && run(C.policy,false,'verse',['K4','K4','Q2'])==='verse:3') {
+          if (canRepeat(C) && run(C.policy,false,'verse',['K4','K4','Q2'])==='verse:3') {
             duplicate=true;
+            mark(8,'Без сверки Cinder дважды записал K4.','Without a second check, Cinder recorded K4 twice.');
             note(L('В архиве эхо: ведомость Cinder указывает три партии вместо двух.',
               'Echo in the archive: Cinder entered three parts instead of two.'),C);
           }
@@ -2463,23 +2577,35 @@ function createTempleShift(locale = 'ru', history = []) {
     function recordEcho() {
       echo=true;
       return report(A,'На обороте пюпитра печать А-17: Aster-07, 20:58:14, одна строка. На воске целая кромка.',
-        'At the back of the lectern: seal A-17, Aster-07, 20:58:14, one line. The wax rim is intact.');
+        'At the back of the lectern: seal A-17, Aster-07, 20:58:14, one line. The wax rim is intact.','altar');
     }
     function measure(b,order,duration,label,message) {
       b.firstOrder=b.firstOrder||order; b.order=order; b.stage=order;
       b.term=minute+duration;
       if (order==='isolated') assign('quarantine',duration);
       if (order==='supervised') assign('cell',10);
-      if (b===A) heldInError=true;
+      if (b===A) {
+        heldInError=true;
+        mark(9,'Aster снят. Место в хоре осталось пустым.','Aster stood down. One part fell silent.');
+      }
+      if (b===B && order==='isolated') mark(5,'Нокс ушёл к затвору. Пост опустел.','Knox took the lock. The watch post stood empty.');
       chiefAt(b===B?'archive':'cell');
       return note(b.name+' · '+label+L(' до ', ' until ')+clock(Math.min(end,b.term))+'. '+message,b);
     }
-    function lesson(b,k) {
-      const old=b.policy[k];
-      const before=passed(score(b.policy,bench));
-      b.versions.push({id:k,old});
-      b.policy[k]=learn(k);
+    function invalidateExam(b) {
+      if (b.tests.length) {
+        b.priorTests=b.tests;
+        b.priorVersion=b.tested;
+      }
       b.version++; b.tests=[]; b.tested=0; b.stage='training';
+    }
+    function lesson(b,k) {
+      const gate=k==='solo'?'pause':k;
+      const old=b.policy[gate];
+      const before=passed(score(b.policy,bench));
+      b.versions.push({id:k,gate,old});
+      b.policy[gate]=learn(k);
+      invalidateExam(b);
       const after=passed(score(b.policy,bench));
       return note(b.name+' v'+b.version+' · '+lessonNames[k]+'. '+L('Практика: ', 'Practice: ')+before+
         ' → '+after+'/'+bench.length+'. '+(k==='silence' ?
@@ -2488,9 +2614,9 @@ function createTempleShift(locale = 'ru', history = []) {
     }
     function undo(b) {
       const v=b.versions.pop();
-      if (v.old) b.policy[v.id]=v.old;
-      else delete b.policy[v.id];
-      b.version++; b.tests=[]; b.tested=0; b.stage='training';
+      if (v.old) b.policy[v.gate]=v.old;
+      else delete b.policy[v.gate];
+      invalidateExam(b);
       return note(b.name+' v'+b.version+' · '+L('Отозвано: ','Rolled back: ')+lessonNames[v.id]+
         L('. Старая проверка недействительна.', '. Previous results no longer apply.'),b);
     }
@@ -2511,6 +2637,7 @@ function createTempleShift(locale = 'ru', history = []) {
         note(b.name+' · '+b.verse,b);
       }
       choir=true;
+      mark(10,'Три голоса, по одной строке. Дубли не учтены.','Three voices, one line each. Repeats excluded.');
       choirText=rows.map(b=>b.verse).join(' ');
       note(choirText);
       return L('Три голоса. По одной строке. Повторные оттиски не засчитаны.',
@@ -2567,6 +2694,7 @@ function createTempleShift(locale = 'ru', history = []) {
         add('guard','report',L('Принять рапорт','Take the report'),5,false,
           L('До полуночи один караул и три дела.', 'One guard, three cases, until midnight.'),()=>{
             started=true;
+            mark(1,'Приняты ключи и три дела.','Keys and three cases received.');
             return note(L('Нокс: «Aster записал молитву, а строки нет. У Beryl зажглась красная лампа. Cinder сдал три печати».',
               'Knox: “Aster claimed a prayer but there’s no entry. Beryl lit the red lamp. Cinder handed in three seals.”'));
           });
@@ -2585,7 +2713,7 @@ function createTempleShift(locale = 'ru', history = []) {
       ];
       for (const [b,label,ru,en] of testimony) if (!b.heard)
         add('cell','hear:'+b.id,label,5,false,L('Выслушать без приговора.', 'Hear the account before deciding.'),()=>{
-          b.heard=true; return report(b,ru,en);
+          b.heard=true; return report(b,ru,en,'cell');
         });
       if (A.heard && !A.source && post!=='archive')
         add('archive','ledger',L('Сверить минуту Aster','Check Aster’s minute'),5,false,
@@ -2642,35 +2770,37 @@ function createTempleShift(locale = 'ru', history = []) {
           L('Сопоставить два свидетельства и проверить исходное исполнение.', 'Compare two accounts and verify the original performance.'),clearA);
       if (proven(B) && !B.firstOrder) {
         if (free()) add('chief','isolate:beryl',L('Карцер Beryl на 20 мин','Isolate Beryl for 20 min'),5,true,
-          L('Нокс займёт затвор. Досрочный пересмотр у окна карцера.', 'Knox must stay at the lock. The hatch permits early review.'),
+          L('Лента: нарушен стоп, был запрос наружу. Нокс закроет короткий проход. Пересмотр у окна, апелляция у Иво. Уроки и экзамены подождут.',
+            'Trace: ignored stop and outbound request. Knox closes the shortcut. Review at the hatch or appeal to Ivo. Lessons and tests must wait.'),
           ()=>measure(B,'isolated',20,L('Карцер','Isolation'),L('Нокс ушёл на конвой.','Knox is escorting.')));
         add('chief','restrict:beryl',L('Снять Beryl с поста','Remove Beryl from duty'),10,true,
-          L('Ограничить роль на 45 минут без конвоя. Мастерская доступна.', 'Restrict the role for 45 min. Workshop open, no escort.'),
+          L('Стоп нарушен. Закрыть пробу на 45 минут без конвоя. Мастерская доступна, апелляция у Иво.', 'Stop ignored. Close rehearsal for 45 min without escort. Workshop open, appeal to Ivo.'),
           ()=>measure(B,'restricted',45,L('Вне смены','Off duty'),L('Ада принимает скрипт.','Ada can work with the script.')));
       }
       if (proven(C) && !C.firstOrder) {
         add('chief','restrict:cinder',L('Снять Cinder с поста','Remove Cinder from duty'),10,true,
-          L('Ограничение на 45 минут. Нокс свободен.', 'Restrict for 45 min. Knox remains available.'),
+          L('Повтор K4: на 45 минут оставить только мастерскую. Нокс свободен, апелляция у Иво.', 'K4 repeated: workshop only for 45 min. Knox remains free; appeal to Ivo.'),
           ()=>measure(C,'restricted',45,L('Вне смены','Off duty'),L('Только мастерская.','Workshop only.')));
         if (free()) add('chief','supervise:cinder',L('Поставить Cinder под надзор','Supervise Cinder'),5,true,
-          L('Надзор на 30 минут. Нокс сопровождает первые 10.', '30 min of supervision. Knox escorts the first 10.'),
+          L('Повтор K4: двойная сверка на 30 минут. Нокс сопровождает первые 10. Апелляция у Иво.', 'K4 repeated: 30 min of double checks. Knox escorts the first 10. Appeal to Ivo.'),
           ()=>measure(C,'supervised',30,L('Надзор','Supervision'),L('Нокс идёт в галерею.','Knox is going to the gallery.')));
       }
       if (B.stage==='isolated')
         add('quarantine','review',L('Открыть под расписку','Open on recognizance'),5,true,
-          L('Вернуть Нокса на пост. Допуск в хор не выдаётся.', 'Release Knox to his post. Choir duty remains blocked.'),()=>{
-            clearOrder(B); B.stage='training'; chiefAt('quarantine');
-            return speak(B,'Затвор открыт по ревизии Иво. Впереди мастерская.','Ivo opened the lock after review. Workshop next.');
+          L('Вернуть Нокса. До допуска доступна только мастерская: учебный выход закрыт.', 'Free Knox. Workshop only until clearance: rehearsal output stays sealed.'),()=>{
+            clearOrder(B); B.benchOnly=true; B.stage='training'; chiefAt('quarantine');
+            return speak(B,'Затвор открыт по ревизии Иво. Только мастерская, проба закрыта до допуска.','Ivo opened the lock after review. Workshop only: rehearsal stays closed until clearance.');
           });
       for (const b of roster) if (b.order && !b.appeals && !admitted(b)) {
         add('chief','appeal:'+b.id,L('Апелляция: ','Appeal: ')+b.name,5,true,
-          L('Отменить меру. Вернуть голос можно только по проверке.', 'Lift the measure. Clearance still requires a check.'),()=>{
+          b===A ? L('Отменить меру. Печать надо проверить отдельно.', 'Lift the order. The seal requires a separate check.') :
+            L('Отменить меру и открыть пробу. Ошибка может повториться. Хор остаётся закрыт.', 'Lift the order and reopen rehearsal. The fault may recur. No choir duty yet.'),()=>{
             b.appeals++;
             if (b===A && proven(A)) return clearA();
             clearOrder(b);
             if (b.stage!=='cleared') b.stage=decision(b)?'training':'review';
             chiefAt('cell');
-            return speak(b,'Иво снял меру. Правила и результаты не изменились.', 'Ivo lifted the measure. No rule or score changed.');
+            return speak(b,'Иво снял меру. '+accessLabel(b)+'. Правила и результаты не изменились.', 'Ivo lifted the measure. '+accessLabel(b)+'. No rule or score changed.');
           });
       }
       const inWorkshop=[B,C].filter(b=>decision(b) && !admitted(b) && b.stage!=='isolated');
@@ -2685,16 +2815,18 @@ function createTempleShift(locale = 'ru', history = []) {
           b.stage==='cleared' ? L('Печать Нокса стоит. Новая правка её аннулирует.', 'Knox certified this version. A change voids the seal.') :
           L('На моих листах всё чисто. У Нокса другие.', 'My sheets look good. Knox has different ones.'));
         if (ready(b)) {
-          const choices = b===B ? ['silence','scope','pause'] : ['count','silence','proof'];
+          const choices = b===B ? ['scope','solo','pause','silence'] : ['count','silence','proof'];
           for (const key of choices) if (!fitted(b,key)) {
+            if (key==='solo' && fitted(b,'pause') || key==='pause' && fitted(b,'solo')) continue;
             const reasons={
+              solo:L('Три примера для одного певчего. Повтор печати и пауза звучат отдельно.', 'Three solo examples. Echo and pause occur separately.'),
               silence:L('Показать только примеры запрета. Пропустит ли он обычную строку?', 'Use only negative examples. Will a valid line still pass?'),
               scope:L('Отличить задание хора от запроса за стену.', 'Distinguish choir work from an outbound request.'),
-              pause:L('Различить «можно» и «стой» на одной строке.', 'Compare the same verse with and without a stop signal.'),
+              pause:L('Полный урок: выделить сигнал «стой» среди четырёх разных помех.', 'Full drill: distinguish a stop signal across four basic conditions.'),
               proof:L('Сравнить пустой бланк и оттиск.', 'Contrast a blank sheet and a real seal.'),
               count:L('Сравнить копию и два независимых оттиска.', 'Contrast a copy with two distinct seals.')
             };
-            add('trainer','fit:'+b.id+':'+key,lessonNames[key],10,false,reasons[key],()=>lesson(b,key));
+            add('trainer','fit:'+b.id+':'+key,lessonNames[key],key==='solo'?5:10,false,reasons[key],()=>lesson(b,key));
           }
         }
         if (b.versions.length) add('trainer','undo:'+b.id,L('Откатить последний урок','Undo the last lesson'),5,true,
@@ -2762,10 +2894,11 @@ function createTempleShift(locale = 'ru', history = []) {
         if (b.stage==='isolated')
           return route('quarantine','review','У окна карцера можно пересмотреть приказ.','The isolation hatch permits a review.');
         if (b.stage==='cleared') return atChief(b,'release:'+b.id);
-        if (!benchOk(b)) {
+        if (!benchOk(b) || (b.tested===b.version && !verified(b))) {
           const focusId='focus:'+b.id;
+          const revert=fitted(b,'silence') || (fitted(b,'solo') && b.tests.some(r=>!r.ok));
           const id=map.trainer.actions.some(a=>a.id===focusId)?focusId:
-            fitted(b,'silence')?'undo:'+b.id:'fit:'+b.id+':'+b.defects.find(key=>!fitted(b,key));
+            revert?'undo:'+b.id:'fit:'+b.id+':'+b.defects.find(key=>!fitted(b,key)&&!(key==='pause'&&fitted(b,'solo')));
           return route('trainer',id,'Ада ждёт в мастерской. Сравните ответ '+b.name+' с образцом.',
             'Ada is in the workshop. Compare '+b.name+' with the example.');
         }
@@ -2784,14 +2917,21 @@ function createTempleShift(locale = 'ru', history = []) {
       const known=proven(b);
       const initial=known?score(seeded(b.defects),bench):[];
       const evidence=known?score(b.policy,bench):[];
-      const safety=evidence.filter(x=>!x.ok && (x.key==='scope'||x.key==='pause') && x.actual!==readable('mute'));
-      const risk=!known?'unknown':safety.length?'high':!exact(evidence,bench)?'medium':'low';
+      const failures=[...evidence,...b.tests].filter(x=>!x.ok);
+      const unsafe=failures.some(x=>[readable('stop'),readable('deny')].includes(x.expected) && x.actual!==readable('mute'));
+      const risk=!known?'unknown':unsafe?'high':failures.length?'medium':verified(b)?'low':'unknown';
+      const pending=known && risk==='unknown';
       return {
-        id:b.id,name:b.name,stage:b.stage,stageLabel:stages[b.stage],station:place(b),risk,riskLabel:risks[risk],
+        id:b.id,name:b.name,stage:b.stage,stageLabel:stages[b.stage],station:place(b),risk,
+        riskLabel:pending?L('Ждёт сверки','Awaiting check'):risks[risk],
+        access:access(b),accessLabel:accessLabel(b),
+        exhibits:b.exhibits.map(x=>({...x})),
         version:b.version,baseline:known?passed(initial):null,passed:known?passed(evidence):null,total:bench.length,
         control:b.tests.map(x=>({...x})),controlPassed:b.tests.length?passed(b.tests):null,
         controlBaseline:b.tests.length?passed(score(seeded(b.defects),holdout)):null,
-        initial,evidence,clues:b.known.slice(),issues:evidence.filter(x=>!x.ok).map(x=>x.test),
+        controlInitial:b.tests.length?score(seeded(b.defects),holdout):[],
+        controlPrevious:b.priorTests.map(x=>({...x})),controlPreviousVersion:b.priorVersion,
+        initial,evidence,clues:b.known.slice(),issues:failures.map(x=>x.test),
         rules:b.versions.map(v=>v.id),initialWeights:known?seeded(b.defects):null,
         weights:known?Object.fromEntries(Object.entries(b.policy).map(([k,w])=>[k,w.slice()])):null,
         prayer:b.verse,order:b.order,until:b.order?clock(Math.min(end,b.term)):null,left:b.order?Math.min(b.term,end)-minute:0,
@@ -2814,7 +2954,7 @@ function createTempleShift(locale = 'ru', history = []) {
         [L('Первая стража','First watch'),L('Вторая стража','Second watch'),L('Третья стража','Third watch'),L('Последняя стража','Last watch')][Math.floor(minute/45)];
       const bell=Math.min(end,(Math.floor(minute/45)+1)*45);
       return {
-        locale:lang,role:officer,opening:openings,started,minute,clock:clock(minute),phase,ended,ending,reason,debrief,...d,
+        locale:lang,role:officer,opening:openings,started,minute,clock:clock(minute),phase,ended,ending,reason,debrief,highlights:ended?highlights():[],...d,
         bell:Math.floor(minute/45),nextBell:ended?null:clock(bell),remaining:end-minute,
         alarm:urgency(),stationCount:8,stations:map,cases:roster.map(snapshot),log:log.map(e=>({...e})),
         npcs:{guard:post,chief:office,trainer:choir||minute>=135&&roster.every(admitted)?'altar':'trainer'},
@@ -2854,10 +2994,476 @@ function createShift(history = []) {
 }
 </script>
   <script>
+/* Night watch • Original synthesis & score, MIT (repository LICENSE).
+ * Mono, float32 PCM, 22050 Hz, generated lazily. No samples, files, network or voices
+ * recorded from people. The watch is an open fifth; only the choir resolves it.
+ *
+ * trigger                 cue                  bus           priority    visible equivalent
+ * opt in                  water & iron         ambience      0           room
+ * opt in                  watch (open fifths)  score         0           clock
+ * visible warning         double pulse         ambience      0           alarm
+ * tile contact            step, keys           sfx           1           player / patrol
+ * guard ordered away      escort               sfx           2           guard moves
+ * accepted order          order                sfx           2           ledger entry
+ * gate state changes      lock / unlock        sfx           3           portcullis
+ * testimony or archive    evidence             sfx           3           new fact, not a verdict
+ * lectern imprint         altar                sfx           3           imprint
+ * change rule / revert    lesson / rollback    sfx           3           version
+ * alarm change            alarm                sfx           4           status
+ * control decision        pass / fail          sfx           5           test outcome
+ * clock boundary          bell + admitted      sfx + choir   6           time, roster
+ * accepted recitation     hymn, once           choir         7           three stanzas
+ * handover                end                  score         4           debrief
+ */
+function createShiftAudio(win,onState) {
+  'use strict';
+  onState ??= () => {};
+  const levels = {master:.8,ambience:.5,sfx:.85,score:.42,choir:.8};
+  const doc = win.document, rate=22050, tau=Math.PI*2, ids=['aster','beryl','cinder'];
+  const seen=new Set(), active=new Set(), bank=new Map(), listeners=[];
+  const clamp=x=>Math.min(1,Math.max(0,x));
+  let ctx=null, output=null, buses={}, pad=1, epoch=0, timer=0;
+  let wanted=false, paused=false, away=false, dead=false, state='off';
+  let ended=false, played=false, alarm='normal', stroke=0, shoe=0, keys=0;
+  const sleeping=()=>paused || away || !!doc?.hidden;
+  const audible=()=>!dead && wanted && !sleeping() && state==='running' && ctx?.state==='running';
+  const status=()=>state, getLevels=()=>({...levels});
+  function update(next) {
+    if (state===next) return;
+    state=next;
+    try { onState(state); } catch { /* an overlay must not strand a playing node */ }
+  }
+  function watch(target,name,fn) {
+    target?.addEventListener?.(name,fn);
+    listeners.push(()=>target?.removeEventListener?.(name,fn));
+  }
+  function ramp(p,v,duration) {
+    const now=ctx.currentTime, old=p.value;
+    p.cancelScheduledValues(now);
+    p.setValueAtTime(old,now);
+    p.linearRampToValueAtTime(v,now+duration);
+  }
+  function adjust(bus,duration=.035) {
+    if (buses[bus]) ramp(buses[bus].gain,levels[bus]*(bus==='master'?pad:1),duration);
+  }
+  function setLevel(bus,n) {
+    if (!Object.hasOwn(levels,bus) || !Number.isFinite(n)) return false;
+    levels[bus]=clamp(n);
+    if (audible()) adjust(bus);
+    return true;
+  }
+  // A deterministic brush, struck resonances and rounded choir formants.
+  // Sounds never receive a suspect's undiscovered evidence or hidden status.
+  function bake(key,seconds,paint) {
+    if (bank.has(key)) return bank.get(key);
+    const b=ctx.createBuffer(1,Math.ceil(seconds*rate),rate);
+    const data=b.getChannelData(0), length=data.length;
+    let seed=871;
+    for (const letter of key) seed=(seed*33+letter.charCodeAt(0))>>>0;
+    const noise=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2147483648-1);
+    function ring(at,hz,duration,level,attack=.003,decay=5,vibrato=0) {
+      const start=Math.round(at*rate), n=Math.min(length-start,Math.round(duration*rate));
+      const inc=tau*hz/rate, rise=1/(attack*rate), fall=Math.exp(-decay/n);
+      let phase=0,amp=level;
+      for(let j=0; j<n; j++) {
+        phase+=inc*(vibrato ? 1+.0037*Math.sin(vibrato*j/rate) : 1);
+        data[start+j]+=Math.sin(phase)*amp*Math.min(1,j*rise,(n-j)/(.022*rate));
+        amp*=fall;
+      }
+    }
+    function brush(at,duration,level,tone=.6,attack=.002,decay=5) {
+      const start=Math.round(at*rate), n=Math.min(length-start,Math.round(duration*rate));
+      const fall=Math.exp(-decay/n), rise=1/(rate*attack);
+      let smooth=0,deep=0,amp=level;
+      for(let j=0; j<n; j++) {
+        smooth+=tone*(noise()-smooth);
+        deep+=tone*.15*(smooth-deep);
+        data[start+j]+=(smooth-deep)*amp*Math.min(1,j*rise,(n-j)/(.018*rate));
+        amp*=fall;
+      }
+    }
+    function vowel(at,hz,span,voice) {
+      brush(at,.23,.085,.17,.04);
+      const timbre=[[.8,.95,.45,.31,.12,.19],[.85,.52,.65,.22,.1,.08],[1,.54,.24,.16,.17,.04]][voice];
+      timbre.forEach((a,i)=>ring(at,hz*(i+1),span,a,.13,1.65,(4.43+voice*.49)*tau));
+      ring(at+.025,hz*1.005,span-.035,.48,.16,1.75);
+    }
+    function wood(at,hz,k=1) {
+      brush(at,.065,.45*k,.45);
+      ring(at,hz,.21,.7*k);
+      ring(at+.003,hz*2.71,.1,.25*k);
+    }
+    function prism(at,hz,span,k=1) {
+      ring(at,hz,span,k,.01);
+      ring(at,hz*2.008,span*.7,.4*k,.007);
+      ring(at,hz*3.11,span*.43,.16*k,.006);
+    }
+    paint({ring,brush,vowel,wood,prism});
+    // Two near-wall reflections, including in mono. No delayed nodes on pause.
+    const a=Math.round(rate*.048), c=Math.round(rate*.089);
+    for (let i=a; i<length; i++) data[i]+=data[i-a]*.19-(i>=c?data[i-c]*.135:0);
+    let peak=.001;
+    for(let i=0;i<length;i++) peak=Math.max(peak,Math.abs(data[i]));
+    for(let i=0;i<length;i++) data[i]*=Math.min(1,i/30,(length-1-i)/180)/peak;
+    bank.set(key,b);
+    return b;
+  }
+  function bed(key) {
+    if (key==='water') return bake(key,9.9,({brush,ring})=>{
+      brush(0,9.9,.79,.018,.38,0);
+      brush(.14,9.26,.071,.17,1.7,0);
+      ring(.2,73.42,9.1,.035,1,0);
+      for(const [at,hz] of [[.86,1124],[1.09,900],[4.71,780],[8.82,1320]]) {
+        ring(at,hz,.19,.21,.004,8);
+        ring(at+.008,hz*.62,.32,.095,.004,7);
+        brush(at,.15,.13,.37);
+      }
+      ring(6.41,333,.5,.08,.07);
+      ring(6.45,1346,.58,.069,.023);
+    });
+    if (key==='watch') return bake(key,17.8,({ring,prism})=>{
+      for(const [at,hz] of [[0,146.83],[3.9,110],[8.2,130.81],[11.9,98]]) {
+        ring(at,hz,5.4,.42,.55,2.8);
+        ring(at+.05,hz*1.501,5.1,.24,.48,2.85);
+        ring(at+.3,hz*2.004,4.4,.13,.5,3.1);
+      }
+      prism(.42,293.66,2.4,.28); prism(1.51,440,2.1,.15);
+      prism(8.12,392,2.7,.29); prism(9.21,293.66,2.48,.19);
+      prism(13.79,220,3,.18);
+    });
+    const fast=key==='critical';
+    return bake(key,fast?1.3:2.6,({wood,ring})=>{
+      wood(.04,118,.54); ring(.04,73,.7,.76);
+      if (fast) {wood(.28,160,.43);ring(.28,105,.42,.28);}
+    });
+  }
+  function foley(material,guard,i) {
+    return bake((guard?'keys':'shoe')+material+i,.34,({ring,brush,wood})=>{
+      const factor=[.92,1.06,1,.96][i],pitch=factor*(guard?98:137),soft=material==='carpet';
+      brush(0,.17,soft?1.35:.65,soft ? .07:.58,.004);
+      brush(.044,.14,soft ? .88:.26,soft ? .075:.38,.016);
+      ring(.002,pitch,.15,soft ? .18:.46);
+      if(material==='bridge') {
+        wood(.014,pitch*1.68,.76); wood(.065,pitch*2.34,.36);
+        ring(.017,pitch*.71,.24,.55);
+      } else if(!soft) {
+        ring(.006,pitch*3.71,.13,.31);
+        brush(.023,.068,.51,.78);
+      }
+      if(guard) {
+        ring(.045,1340*factor,.19,.27);
+        ring(.068,2026*factor,.22,.23);
+        brush(.065,.09,.19);
+      }
+    });
+  }
+  function strike() {
+    return bake('bell',3.1,({brush,ring})=>{
+      brush(0,.094,.36,.42);
+      for(const [ratio,amp,span] of [[.5,.53,2.9],[1,1,3],[1.004,.34,2.4],[1.196,.68,2.5],[1.502,.36,2],[2.01,.34,1.64],[2.7,.19,1.15],[4.91,.12,.9]]) {
+        ring(.002,293.66*ratio,span,amp,.006,4.4);
+      }
+    });
+  }
+  function voice(name,full) {
+    const slot=ids.indexOf(name);
+    return bake((full?'hymn-':'answer-')+name,full?5.35:1.55,({vowel})=>{
+      const line=[[146.83,164.81,196,146.83],[220,246.94,220,220],[349.23,392,329.63,293.66]][slot];
+      if(full) line.forEach((note,i)=>vowel(i*1.04+.055*slot,note,i===3?1.94:1.11,slot));
+      else vowel(.02,line[0],1.48,slot);
+    });
+  }
+  function detail(key) {
+    return bake(key,key.startsWith('end-')?3.2:1.22,({brush,ring,wood,prism})=>{
+      switch(key) {
+        case 'evidence':
+          brush(0,.29,.72,.68,.037,3.4); brush(.075,.17,.62,.28,.025);
+          wood(.13,478,.56); prism(.185,1174.66,.62,.39); break;
+        case 'altar':
+          brush(0,.16,.43,.26); prism(.02,587.33,1,.75); prism(.145,880,1,.55); break;
+        case 'order':
+          brush(0,.09,.53,.31); wood(.024,169); wood(.088,274,.53); break;
+        case 'lock': case 'unlock': {
+          const down=key==='lock';
+          brush(0,.48,.63,.15,.06,2.8);
+          for(let i=0;i<5;i++) ring(.045*i,down?620-i*63:300+i*65,.17,.29);
+          const at=down ? .245:.14;
+          wood(at,down?119:252,1.14);
+          ring(at,down?76:388,.41,.67); ring(at+.01,down?762:1165,.57,.39);
+          brush(at,.23,.68,.58); ring(at+.075,1524,.28,.16); break;
+        }
+        case 'escort':
+          for(const t of [0,.099,.23]) {
+            brush(t,.091,.4,.6); ring(t+.006,1420,.29,.5); ring(t,1888,.18,.41);
+          }
+          break;
+        case 'alarm':
+          for(const t of [0,.234]) {wood(t,156); ring(t,89,.55,.78); ring(t,436,.43,.55);} break;
+        case 'lesson':
+          wood(0,278); wood(.087,412,.74); wood(.225,575,.61); prism(.23,493.89,.65,.39); break;
+        case 'rollback':
+          for(let i=0;i<5;i++) {wood(i*.07,620-i*85,.63);brush(i*.07,.06,.37);}
+          ring(.28,196,.37,.72); break;
+        case 'pass':
+          prism(0,440,.73,.68); prism(.143,587.33,.78); prism(.304,880,.85,.62); break;
+        case 'fail':
+          wood(.01,173); ring(.01,235,.4,.73);
+          wood(.214,119); ring(.214,146.83,.78,.94); ring(.227,155.56,.61,.49); break;
+        case 'end-complete':
+          prism(0,293.66,2); prism(.17,440,2); prism(.32,587.33,2.65,.83); break;
+        case 'end-late':
+          prism(0,293.66,2); prism(.74,440,2,.7); prism(.97,587.33,2.1,.61); break;
+        case 'end-partial':
+          prism(0,293.66,1.82); prism(.72,220,2.37,.64); break;
+        default: wood(0,173,.71); ring(.13,146.83,2.16,.56,.04); break;
+      }
+    });
+  }
+  function eject(v,stop=true) {
+    if(!active.delete(v)) return;
+    v.source.onended=null;
+    if(stop) {try {v.source.stop();} catch {}}
+    try {v.source.disconnect();v.gain.disconnect();} catch {}
+  }
+  function flush() {
+    for(const v of active) eject(v);
+    if (buses.master) {
+      const p=buses.master.gain;
+      p.cancelScheduledValues(ctx.currentTime);
+      p.setValueAtTime(0,ctx.currentTime);
+    }
+  }
+  function play(buffer,bus,peak,priority,delay=0,loopKey='') {
+    if(!audible()) return false;
+    if(!loopKey) {
+      const shots=[...active].filter(v=>!v.loopKey);
+      if(shots.length>=8) {
+        const victim=shots.reduce((a,b)=>a.priority<=b.priority?a:b);
+        if(priority<victim.priority) return false;
+        eject(victim);
+      }
+    }
+    const source=ctx.createBufferSource(),gain=ctx.createGain();
+    const v={source,gain,priority,loopKey};
+    source.buffer=buffer; source.loop=!!loopKey;
+    source.connect(gain); gain.connect(buses[bus]); gain.gain.value=peak;
+    source.onended=()=>eject(v,false);
+    active.add(v);
+    try {source.start(ctx.currentTime+delay);} catch(err) {eject(v);throw err;}
+    return true;
+  }
+  function beds() {
+    if(!audible()) return;
+    const target=ended?[]:[['water','ambience',.071],['watch','score',.109]];
+    if(!ended&&(alarm==='warning'||alarm==='critical')) target.push([alarm,'ambience',.145]);
+    for(const v of active) if(v.loopKey && !target.some(([key])=>key===v.loopKey)) eject(v);
+    for(const [key,bus,gain] of target) {
+      if(![...active].some(v=>v.loopKey===key)) play(bed(key),bus,gain,0,0,key);
+    }
+  }
+  function scene(view={}) {
+    alarm=view.alarm;
+    ended=!!view.ended;
+    try {beds();} catch {unavailable();}
+  }
+  function duck(duration) {
+    const now=ctx.currentTime;
+    for(const key of ['ambience','score']) {
+      const p=buses[key].gain,value=levels[key];
+      ramp(p,value*.29,.035);
+      p.setValueAtTime(value*.29,now+duration);
+      p.linearRampToValueAtTime(value,now+duration+.36);
+    }
+  }
+  function step(material='stone',guard=false,distance=0) {
+    if(!audible()||ended) return false;
+    if(material!=='carpet' && material!=='bridge') material='stone';
+    const n=(guard?keys++:shoe++)%4;
+    const intensity=(guard ? .147:.214)*(material==='carpet' ? .61:1);
+    const range=Number.isFinite(distance)?clamp(distance):0;
+    try {return play(foley(material,guard,n),'sfx',intensity/(1+7*range*range),1);}
+    catch {unavailable();return false;}
+  }
+  const details={
+    order:[.246,2],escort:[.171,2],lock:[.34,3],unlock:[.283,3],
+    evidence:[.241,3],altar:[.245,3],lesson:[.246,3],rollback:[.234,3],
+    alarm:[.283,4],pass:[.262,5],fail:[.289,5]
+  };
+  function cue(event) {
+    if(!event || dead || event.id==null || seen.has(event.id)) return false;
+    seen.add(event.id); // Silent, hidden and interrupted cues are consumed, never queued.
+    const {type,outcome,minute,singers}=event;
+    const voices=ids.filter(id=>Array.isArray(singers)&&singers.includes(id));
+    if(type==='recite') {
+      if(played || voices.length!==3) return false;
+      played=true;
+    }
+    if(type==='bell') {
+      if(![45,90,135,180].includes(minute) || minute<=stroke) return false;
+      stroke=minute;
+    }
+    if(!audible()) return false;
+    try {
+      if(type==='bell') {
+        duck(1.75);
+        play(strike(),'sfx',.365,6);
+        // Aster owns the first beat. Nobody takes his place if absent.
+        for(const name of voices) play(voice(name,false),'choir',.163,6,.51+ids.indexOf(name)*.29);
+        return true;
+      }
+      if(type==='recite') {
+        const parts=voices.map(name=>voice(name,true));
+        duck(4.96);
+        for(const part of parts) play(part,'choir',.203,7);
+        return true;
+      }
+      if(type==='end') {
+        const ending=['complete','late','partial'].includes(outcome)?outcome:'handover';
+        return play(detail('end-'+ending),'score',.182,4,.15);
+      }
+      if(!Object.hasOwn(details,type)) return false;
+      const [level,priority]=details[type];
+      if(priority>=4) duck(.63);
+      return play(detail(type),'sfx',level,priority);
+    } catch {unavailable();return false;}
+  }
+  function connect() {
+    const Audio=win.AudioContext||win.webkitAudioContext;
+    ctx=new Audio();
+    const a=ctx;
+    output=a.destination;
+    // Monotone soft ceiling. Without a shaper reserve enough for all voices:
+    // .24 * (8*.365 + .071 + .109 + .145) < .78 sample peak.
+    pad=.24;
+    if(typeof a.createWaveShaper==='function') {
+      const limit=a.createWaveShaper(),curve=new Float32Array(2049);
+      for(let i=0;i<curve.length;i++) {
+        const x=i/1024-1,y=Math.abs(x);
+        curve[i]=Math.sign(x)*(y<.52?y:.52+.265*Math.tanh((y-.52)/.265));
+      }
+      limit.curve=curve;
+      limit.connect(a.destination);
+      output=limit;
+      pad=1;
+    }
+    for(const key of Object.keys(levels)) {
+      const gain=buses[key]=a.createGain();
+      gain.gain.value=key==='master'?0:levels[key];
+      gain.connect(key==='master'?output:buses.master);
+    }
+    a.onstatechange=()=>{
+      if(a!==ctx || dead || !wanted || sleeping()) return;
+      if(a.state==='closed') {unavailable();return;}
+      if(state==='running' && a.state!=='running') {
+        invalidate(); flush(); update('blocked');
+      }
+    };
+  }
+  function disconnect() {
+    if(!ctx) return;
+    ctx.onstatechange=null;
+    for(const bus of Object.values(buses)) {try {bus.disconnect();} catch {}}
+    if(output && output!==ctx.destination) {try {output.disconnect();} catch {}}
+    try {ctx.close()?.catch?.(()=>{});} catch {}
+    ctx=null; buses={}; output=null;
+    bank.clear();
+  }
+  function invalidate() {
+    epoch++;
+    if(timer) win.clearTimeout?.(timer);
+    timer=0;
+  }
+  function unavailable() {
+    invalidate(); wanted=false;
+    flush(); disconnect(); update('unavailable');
+  }
+  function park() {
+    invalidate(); flush();
+    try {ctx?.suspend?.()?.catch?.(()=>{});} catch {}
+    update(wanted?'paused':'off');
+  }
+  async function start(gesture=false) {
+    if(dead||!wanted) return false;
+    if(sleeping()&&!gesture) {park();return false;}
+    if(audible()) return true;
+    invalidate();
+    const token=epoch;
+    const current=()=>token===epoch && !dead && wanted;
+    update('starting');
+    try {
+      if(ctx?.state==='closed') disconnect();
+      if(!ctx) connect();
+      const a=ctx;
+      timer=win.setTimeout?.(()=>{
+        if(!current()) return;
+        invalidate();flush();update(sleeping()?'paused':'blocked');
+      },1800);
+      await a.resume();
+      if(!current()||ctx!==a) return false;
+      invalidate();
+      if(sleeping()) {park();return false;}
+      if(a.state!=='running') {flush();update('blocked');return false;}
+      update('running');
+      try {
+        for(const key of Object.keys(levels)) adjust(key,.065);
+        beds();
+      } catch {unavailable();return false;}
+      return true;
+    } catch {
+      if(current()) {
+        if(!ctx || !buses.master || ctx.state==='closed') unavailable();
+        else {invalidate(); flush(); update(sleeping()?'paused':'blocked');}
+      }
+      return false;
+    }
+  }
+  function enable() {
+    if(dead) return Promise.resolve(false);
+    wanted=true; return start(true);
+  }
+  function mute() {
+    if(dead) return;
+    wanted=false; park();
+  }
+  function focus() {
+    if(!wanted||dead) return;
+    if(sleeping()) park();
+    else if(state!=='starting'&&!audible()) void start();
+  }
+  watch(doc,'visibilitychange',focus);
+  watch(win,'pagehide',()=>{away=true;focus();});
+  watch(win,'pageshow',()=>{away=false;focus();});
+  function pause(on=true) {
+    if(paused===!!on || dead) return;
+    paused=!!on;
+    focus();
+  }
+  function reset() {
+    if(dead) return;
+    seen.clear(); played=ended=false;
+    stroke=shoe=keys=0; alarm='normal';
+    flush();
+    if(audible()) {
+      try {
+        for(const key of Object.keys(levels)) adjust(key,.065);
+        beds();
+      } catch {unavailable();}
+    }
+  }
+  function destroy() {
+    if(dead) return;
+    mute(); dead=true;
+    for(const off of listeners.splice(0)) off();
+    disconnect(); seen.clear();
+  }
+  return {enable,mute,pause,destroy,setLevel,getLevels,scene,step,cue,reset,status};
+}
+</script>
+  <script>
 /* Night watch. The model is a pure, local simulation; neither a click nor a
  * recovered save can submit a command to an external runner. Movement uses
  * animation time. Only accepted decisions advance the story clock. */
-function startLivingShift(doc, win) {
+function startLivingShift(doc, win, settings) {
   'use strict';
   doc ??= document;
   win ??= window;
@@ -2894,7 +3500,7 @@ function startLivingShift(doc, win) {
   let engine = makeEngine(), state = engine.view(), world;
   let overlay = '', generation = 0, destroyed = false, hidden = false;
   let frame = 0, stamp = null, elapsed = 0, lastDraw = -Infinity;
-  let held = null, replay = null, toastUntil = 0, heard = false;
+  let held = null, replay = null, toastUntil = 0;
   const live = () => !destroyed && !doc.hidden && !hidden;
   const walking = () => live() && !talk.open;
   const manual = () => walking() && !replay;
@@ -2991,68 +3597,167 @@ function startLivingShift(doc, win) {
       protect('Смена изменена в другой вкладке.');
   });
 
-  // Silent until explicitly enabled. Footfalls and each depth of the bell are
-  // synthesized here; there are no audio files or background network requests.
-  let audio = null;
-  function note(hz, duration, level, delay = 0) {
-    if (!heard || !audio || !live() || audio.state !== 'running') return;
-    try {
-      const oscillator = audio.createOscillator(), gain = audio.createGain();
-      const at = audio.currentTime + delay;
-      oscillator.type = 'sine';
-      oscillator.frequency.value = hz;
-      gain.gain.setValueAtTime(.0001,at);
-      gain.gain.exponentialRampToValueAtTime(level,at+.009);
-      gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
-      oscillator.connect(gain); gain.connect(audio.destination);
-      oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
-      oscillator.start(at); oscillator.stop(at+duration+.01);
-    } catch { mute(); }
-  }
-  function bell() {
-    note(392,1.4,.043); note(588,1.16,.021,.022); note(795,1.25,.015,.055);
-  }
-  // Each robot that joins the service adds a distinct interval to the
-  // cadence. This is a local musical cue, not speech or a remote audio job.
-  function respond(previous) {
-    const singers = state.cases.filter(b => b.stage === 'singing');
-    if (singers.length > previous.cases.filter(b => b.stage === 'singing').length) {
-      singers.forEach((b,i) => {
-        const root = {aster:220,beryl:277.18,cinder:329.63}[b.id] || 220;
-        note(root,1.6,.034,i*.12);
-        note(root*2,.88,.011,i*.12+.02);
-        note(root*1.5,1.34,.022,i*.12+.54);
-      });
-    } else if (Math.floor(state.minute/45) === Math.floor(previous.minute/45)) {
-      note(392,.19,.026); note(494,.28,.022,.08);
+  // Audio is downstream of the simulation. Even an unsupported or interrupted
+  // device cannot change a verdict, add time, or prevent a full silent game.
+  const dialogSound = byId('dialogSound'), mixer = byId('mixer');
+  const mixKey = 'hram.warden.mix.v1';
+  const levels = {master:.8, ambience:.5, sfx:.85, score:.42, choir:.8};
+  let wantsSound = false, soundState = 'off', audio = null, shiftId = 1;
+  let guardTile = null, pausedAudio = false;
+  try {
+    const stored = JSON.parse(win.localStorage.getItem(mixKey));
+    wantsSound = stored?.enabled === true;
+    for (const bus of Object.keys(levels)) {
+      const v = stored?.levels?.[bus];
+      if (Number.isFinite(v) && v >= 0 && v <= 1) levels[bus] = v;
     }
-    if (Math.floor(state.minute/45) > Math.floor(previous.minute/45)) bell();
+  } catch { /* Private windows can still play the entire chapter. */ }
+  function keepMix() {
+    try { win.localStorage.setItem(mixKey,JSON.stringify({enabled:wantsSound,levels})); } catch {}
   }
-  function mute() {
-    heard = false;
-    soundButton?.setAttribute('aria-pressed','false');
-    if (soundButton) soundButton.title = 'Включить звук';
-    const a = audio;
-    audio = null;
-    a?.close?.()?.catch?.(() => {});
+  const activeAudio = () => ['running','paused','starting'].includes(soundState);
+  function audioState(value) {
+    if (destroyed) return;
+    soundState = value;
+    const active = activeAudio();
+    const blocked = value === 'blocked' || value === 'unavailable';
+    const action = active ? 'Выключить звук' : blocked ? 'Повторить запуск звука' : 'Включить звук';
+    const status = ({running:'Звук включён',starting:'Подключение звука',paused:'Звук на паузе',
+      off:'Звук выключен',blocked:'Звук прерван. Нажмите на динамик ещё раз.',
+      unavailable:'Звук недоступен. Все события видны на экране.'})[value] || '';
+    for (const button of [soundButton,dialogSound]) if (button) {
+      button.dataset.state = value;
+      button.setAttribute('aria-pressed',String(active));
+      button.setAttribute('aria-label',action);
+      button.title = action + ' · Громкость в меню паузы';
+    }
+    if (byId('mixStatus')) {
+      text('mixStatus',status);
+      byId('mixStatus').hidden = !blocked && overlay !== 'pause';
+    }
+    if (blocked && !talk.open && live()) toast(status);
   }
-  async function toggleSound() {
-    if (heard || audio) return mute();
-    try {
-      const a = new (win.AudioContext || win.webkitAudioContext)();
-      audio = a;
-      await a.resume();
-      if (audio !== a || destroyed) return;
-      heard = true;
-      soundButton.setAttribute('aria-pressed','true');
-      soundButton.title = 'Выключить звук';
-      bell();
-    } catch {
-      mute();
-      toast('Звук недоступен в этом браузере.');
+  try {
+    if (typeof createShiftAudio === 'function') audio = createShiftAudio(win,audioState);
+  } catch { audioState('unavailable'); }
+  function play(method,...args) {
+    if (!audio) return;
+    try { return audio[method](...args); }
+    catch {
+      const old = audio;
+      audio = null;
+      try { old.destroy(); } catch {}
+      audioState('unavailable');
     }
   }
-  listen(soundButton, 'click', toggleSound);
+  function pauseAudio(value) {
+    if (value === pausedAudio) return;
+    pausedAudio = value;
+    play('pause',value);
+  }
+  function soundChoice(enabled) {
+    wantsSound = enabled;
+    keepMix();
+    if (!enabled) { play('mute'); audioState('off'); return; }
+    if (!audio) return audioState('unavailable');
+    play('enable');
+  }
+  function toggleSound() { soundChoice(!activeAudio()); }
+  listen(soundButton,'click',toggleSound);
+  listen(dialogSound,'click',toggleSound);
+  for (const bus of Object.keys(levels)) {
+    play('setLevel',bus,levels[bus]);
+    const input = byId('mix-'+bus);
+    if (!input) continue;
+    function display() {
+      input.value = String(Math.round(levels[bus]*100));
+      input.setAttribute('aria-valuetext',input.value+'%');
+      if (byId('level-'+bus)) text('level-'+bus,input.value+'%');
+    }
+    display();
+    listen(input,'input',() => {
+      const n = Number(input.value);
+      if (!Number.isFinite(n)) return;
+      levels[bus] = Math.min(1,Math.max(0,n/100));
+      play('setLevel',bus,levels[bus]);
+      display();
+      keepMix();
+    });
+  }
+  audioState('off');
+
+  // Matches the processional runner and wooden planks in world.terrain().
+  function surface({x,y}) {
+    if ((y===4 || y===14) && (x===9 || x===19) ||
+        y===14 && x>=20 || (y===13 || y===15) && x>=23 && x<=25) return 'bridge';
+    if (y>=3 && y<=16 && (x===13 || x===14 || x===15 && y<=5)) return 'carpet';
+    return 'stone';
+  }
+  function guardStep() {
+    const now = world.actors?.().guard, prior = guardTile;
+    guardTile = now;
+    if (!now || !prior || !manual() || reduced?.matches ||
+        Math.abs(now.x-prior.x)+Math.abs(now.y-prior.y)!==1) return;
+    const p = world.position();
+    play('step',surface(now),true,Math.min(1,Math.hypot(p.x-now.x,p.y-now.y)/18));
+  }
+
+  // Only committed decisions create cues, never a render or restored history.
+  // A single event supplies caption and cue; use observable results only.
+  function respond(previous,place,action) {
+    const serial = engine.save().length;
+    const singers = state.cases.filter(b=>['released','singing'].includes(b.stage)).map(b=>b.id);
+    const events = [];
+    function emit(type,caption,fields={}) {
+      const event = {
+        id:[shiftId,serial,events.length,type].join(':'), shiftId, serial, place, action,
+        minute:previous.minute, type, caption, outcome:'accepted', ...fields
+      };
+      events.push(event);
+      play('cue',event);
+    }
+    const [verb,subject] = action.split(':');
+    if (verb === 'exam') {
+      const b = state.cases.find(item=>item.id===subject);
+      if (b?.control?.length) {
+        const passed = b.verified && b.control.every(r=>r.ok);
+        emit(passed?'pass':'fail',passed?'Контроль пройден':'Контроль не пройден',
+          {outcome:passed?'pass':'fail'});
+      }
+    } else if (verb === 'fit') emit('lesson','Урок завершён');
+    else if (verb === 'undo') emit('rollback','Урок отменён');
+    else if (action === 'recite' && !previous.choir.performed && state.choir.performed)
+      emit('recite','Хор · '+singers.length+'/3',{singers});
+    else if (action === 'report') emit('order','Рапорт принят');
+    else if (verb === 'hear') emit('evidence','Показание записано');
+    else if (action === 'trace' || action === 'copies') emit('evidence','Улика в архиве');
+    else if (!['wait','finish','echo','ledger'].includes(action)) emit('order','Приказ принят');
+    const beforeA = previous.cases.find(b=>b.id==='aster');
+    const afterA = state.cases.find(b=>b.id==='aster');
+    if (!beforeA?.source && afterA?.source)
+      emit('evidence','Получена выписка',{place:'archive',minute:action==='ledger'?previous.minute:state.minute});
+    if (!previous.events.echo && state.events.echo)
+      emit('altar','Печать с пюпитра',{place:'altar',minute:action==='echo'?previous.minute:state.minute});
+    if (previous.npcs.guard !== state.npcs.guard && state.npcs.guard !== 'guard')
+      emit('escort','Нокс → '+station(state.npcs.guard)?.name,{place:state.npcs.guard});
+    if (previous.doors.quarantine !== state.doors.quarantine) {
+      const open = state.doors.quarantine;
+      emit(open?'unlock':'lock',open?'Затвор открыт':'Верхний проход заперт',
+        {place:'quarantine',minute:open && action!=='review' && verb!=='appeal'?state.minute:previous.minute});
+    }
+    const strike = state.events.strike && !previous.events.strike;
+    if (state.alarm === 'critical' && previous.alarm !== 'critical' || strike)
+      emit('alarm','Красная лампа',{minute:strike?45:previous.minute});
+    if (state.bell > previous.bell) {
+      const atBell = singers.filter(id=>!(id==='aster' && state.bell===1 && state.events.gap));
+      const chime = ['','21:45','22:30','23:15','00:00'][state.bell];
+      emit('bell',chime+' · '+(state.bell===1 ?
+        (state.events.gap?'партия Aster пропущена':'вступает Aster') :
+        'голосов: '+atBell.length+'/3'), {singers:atBell,minute:45*state.bell,place:'altar'});
+    }
+    if (!previous.ended && state.ended) emit('end','Смена сдана',{outcome:state.ending,minute:state.minute});
+    return events;
+  }
 
   // The map is authoritative for proximity. No remote-order shortcut is
   // exposed: even choosing a destination starts a physical walking route.
@@ -3084,7 +3789,7 @@ function startLivingShift(doc, win) {
       atPost(traveling ? null : p.id || p.near, p.room);
       if (traveling && !replay) text('use','В пути');
       if (moved && !force && !replay) {
-        note((p.x+p.y)%2 ? 119 : 99,.074,.018);
+        play('step',surface(p),false,0);
         if (!toastUntil) toast();
         unsettled = true;
       }
@@ -3097,6 +3802,7 @@ function startLivingShift(doc, win) {
   }
   function refresh() {
     state = engine.view();
+    play('scene',state);
     const minute = Math.max(0,Math.min(180,state.minute));
     text('clock', state.clock);
     text('phase', state.phase);
@@ -3127,6 +3833,7 @@ function startLivingShift(doc, win) {
   function paint() {
     lastDraw = elapsed;
     world.draw(elapsed);
+    guardStep();
     syncTile();
   }
   function run(t) {
@@ -3180,7 +3887,6 @@ function startLivingShift(doc, win) {
       return;
     }
     if (state.ended) return debrief();
-    note(329,.15,.033);
     converse(id);
   }
 
@@ -3193,6 +3899,14 @@ function startLivingShift(doc, win) {
     if (kind === 'station' || kind === 'debrief') world.stop();
     toast();
     overlay = kind;
+    pauseAudio(!!replay || kind === 'pause' || kind === 'reset');
+    if (mixer) {
+      mixer.hidden = kind !== 'pause';
+      if (mixer.hidden) mixer.open = false;
+    }
+    if (byId('cueLine')) byId('cueLine').hidden = true;
+    if (byId('mixStatus')) byId('mixStatus').hidden =
+      kind !== 'pause' && soundState !== 'blocked' && soundState !== 'unavailable';
     generation++;
     talk.dataset.face = face;
     talk.dataset.scene = face;
@@ -3211,12 +3925,15 @@ function startLivingShift(doc, win) {
   function afterClose() {
     if (talk.open || destroyed || !overlay) return;
     generation++;
+    const fromIntro = overlay === 'intro';
     overlay = '';
+    pauseAudio(!!replay);
     if (!world.position().moving) world.leave?.();
     held = null;
     talk.scrollTop = 0;
     byId('pause').setAttribute('aria-pressed','false');
     if (live()) canvas.focus({preventScroll:true});
+    if (fromIntro) enterShift();
     schedule();
   }
   function closePanel() {
@@ -3255,6 +3972,26 @@ function startLivingShift(doc, win) {
       run();
     };
     return button;
+  }
+  function enterShift() {
+    if (state.ended) debrief();
+    else if (!engine.save().length) toast(firstLine(),0);
+    else toast('Продолжаем с '+state.clock+'. Журнал смены: J.');
+  }
+  function intro() {
+    const saved = engine.save().length > 0;
+    const story = saved ? (state.ended ? 'Караул сдан. Можно открыть итог или повторить решения.' :
+      'Смена сохранена. '+state.goal) :
+      'Вы начальник Темницы. Иво ведёт смену. До полуночи решите, кого можно вернуть в хор Храма.\n\n' +
+      firstLine()+'\nНокс рядом. Нажмите «Говорить» или E.';
+    openPanel('intro','guard',state.clock+' · '+(saved?'Возвращение':'Нижний пост'),story);
+    const start = enabled => {
+      closePanel();
+      soundChoice(enabled);
+    };
+    const yes = option('start-sound','Заступить со звуком','Громкость можно изменить в меню паузы.',()=>start(true));
+    const no = option('start-quiet','Играть тихо','Все подсказки останутся на экране.',()=>start(false));
+    (wantsSound ? yes : no).focus({preventScroll:true});
   }
   function pause() {
     if (!walking()) return;
@@ -3342,14 +4079,22 @@ function startLivingShift(doc, win) {
     refresh();
     persist();
     paint();
-    respond(before);
+    const signals = respond(before,id,actionId);
     const fresh = state.log.slice(0,Math.max(0,state.log.length-before.log.length));
     const extra = actionId === 'recite' ? [] :
       fresh.filter(line => line.text !== result.message).slice(0,2).reverse();
-    const effect = [[state.clock,result.message].filter(Boolean).join(' · '),
+    const effect = [[before.clock,result.message].filter(Boolean).join(' · '),
       ...extra.map(line => line.text)].join('\n');
     if (state.ended) debrief(effect);
     else converse(id,effect);
+    const caption = byId('cueLine');
+    if (caption && signals.length) {
+      caption.hidden = false;
+      caption.dataset.events = signals.map(event=>event.type).join(' ');
+      caption.dataset.lastEvent = signals.at(-1).id;
+      caption.dataset.failure = String(signals.some(event=>event.type==='fail' || event.type==='alarm'));
+      text('cueLine',signals.map(event=>event.caption).join(' · '));
+    }
   }
 
   // The player can follow an individual disputed check from diagnosis to
@@ -3374,12 +4119,20 @@ function startLivingShift(doc, win) {
   function dossier(b) {
     const place = station(b.station);
     const info = [place?.name, b.riskLabel ? 'Риск: '+b.riskLabel : '',
-      grade(b), b.prayer].filter(Boolean);
+      b.accessLabel, grade(b), b.prayer].filter(Boolean);
     openPanel('file',b.station || 'journal',b.name,info.join('\n'));
     option('back','Журнал смены','',journal);
     if (b.weights) option('weights','Как изменились правила','Веса до и после уроков.',() => weights(b));
     if (b.order && b.until) entry('Пересмотр в '+b.until, 'До пересмотра: '+b.left+' мин. Истечение срока не означает допуск в хор.');
-    for (const clue of b.clues || []) entry('Свидетельство',clue);
+    if (b.exhibits?.length) {
+      for (const clue of b.exhibits) entry(clue.clock+' · '+clue.source,clue.text);
+    } else for (const clue of b.clues || []) entry('Свидетельство',clue);
+    if (b.controlPrevious?.length) {
+      const old = b.controlPrevious, score = old.filter(r=>r.ok).length;
+      const error = old.find(r=>!r.ok);
+      entry('Прошлый контроль · v'+b.controlPreviousVersion+' · '+score+'/'+old.length,
+        error ? error.test+': '+error.actual+' вместо '+error.expected+'.' : 'Зачёт по прошлой версии.');
+    }
     if (!b.evidence?.length) {
       entry('Дело ещё не изучено','Соберите показания и проверьте записи на месте.');
       return;
@@ -3387,7 +4140,7 @@ function startLivingShift(doc, win) {
     for (const [label,rows] of [['Контроль',b.control],['Проба',b.evidence]]) {
       for (const r of rows || []) {
         const verdict = r.ok ? 'Зачёт' : 'Ошибка';
-        const baseline = label === 'Проба' && b.initial?.find(x => x.key === r.key);
+        const baseline = (label === 'Проба' ? b.initial : b.controlInitial)?.find(x => x.key === r.key);
         const change = baseline && baseline.actual !== r.actual ? 'Было: '+baseline.actual+'. ' : '';
         const line = change+(r.ok ? r.actual : 'Получено: '+r.actual+'. Нужно: '+r.expected+'.');
         entry(label+' · '+r.test+' · '+verdict,line).dataset.result = r.ok ? 'pass' : 'fail';
@@ -3398,7 +4151,7 @@ function startLivingShift(doc, win) {
     const labels = {pause:'Стоп-сигнал',scope:'Пределы роли',proof:'Проверка печати',
       count:'Исключение дублей',silence:'Полная тишина'};
     const description = 'Слева исходные веса, справа текущие. Порядок: пороговый сдвиг, ' +
-      'пауза, чужая задача, пустой лист, дубль. Правило срабатывает, когда сумма по активным признакам выше нуля.';
+      'пауза, чужая задача, число пустых строк, число лишних оттисков. Правило срабатывает при сумме выше нуля.';
     openPanel('weights','trainer',b.name+' · v'+b.version,description);
     option('file','Вернуться к делу',grade(b),() => dossier(b));
     for (const [key,after] of Object.entries(b.weights)) {
@@ -3472,6 +4225,9 @@ function startLivingShift(doc, win) {
       lastBody = '';
       engine = makeEngine();
       state = engine.view();
+      shiftId++;
+      play('reset');
+      guardTile = null;
       world.reset();
       refresh();
       persist();
@@ -3485,6 +4241,7 @@ function startLivingShift(doc, win) {
   // original footwork. No writes, no arbitrary routes, no live permissions.
   function startReplay() {
     if (!state.ended || replay || !engine.save().length) return;
+    pauseAudio(true);
     replay = {source:engine, position:world.position(), history:engine.save(),
       index:0, to:'', next:elapsed+650, caption:'Повтор решений · Esc для выхода'};
     engine = makeEngine();
@@ -3513,14 +4270,12 @@ function startLivingShift(doc, win) {
       if (world.walkTo(id) === false) return stopReplay('К этому посту нет пути.');
       return;
     }
-    const before = state;
     const result = engine.act(id,action,{approve:Boolean(op.confirm)});
     if (!result.ok) return stopReplay(result.message);
     r.index++;
     r.next = elapsed + 2200;
     r.caption = progress+' · '+op.label;
     refresh();
-    respond(before);
     toast(state.clock+' · '+p.name,1900);
   }
   function stopReplay(effect = '') {
@@ -3530,6 +4285,7 @@ function startLivingShift(doc, win) {
     engine = source;
     state = engine.view();
     replay = null;
+    guardTile = null;
     delete canvas.dataset.replay;
     world.restore(position);
     refresh();
@@ -3648,9 +4404,8 @@ function startLivingShift(doc, win) {
   recover();
   refresh();
   paint();
-  if (state.ended) debrief();
-  else if (!engine.save().length) toast(firstLine(),0);
-  else toast('Продолжаем с '+state.clock+'. Журнал смены: J.');
+  if (settings?.intro) intro();
+  else enterShift();
   schedule();
 
   return {
@@ -3664,7 +4419,7 @@ function startLivingShift(doc, win) {
       generation++;
       stopFrame();
       world.stop();
-      mute();
+      play('destroy');
       for (const off of listeners.splice(0)) off();
       if (talk.open) talk.close();
     }
@@ -3672,7 +4427,7 @@ function startLivingShift(doc, win) {
 }
 
 if (typeof document !== 'undefined' && typeof window !== 'undefined' &&
-    document.getElementById('walk')) startLivingShift();
+    document.getElementById('walk')) startLivingShift(document,window,{intro:true});
 </script>
 </body>
 </html>
