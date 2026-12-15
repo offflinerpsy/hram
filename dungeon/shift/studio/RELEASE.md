@@ -14,3 +14,12 @@ Post-publication native Web Audio (Chrome 156 OfflineAudioContext) on the exact 
 ## v2 — narrow-screen confirmation
 
 Code + generated index commit `09cb12411925b75a16b593264efffa09108dea4b`, exact SHA-256 `67dc6912113c801f17b8efb8422ddf7ab2c73fcb4a635235b9166b8e0c4d1f9c`. CSS-only: separate the Cancel and Commit targets. Confirmed screenshot/Playwright full 22 decisions on actual Chromium at 1366×768 and 390×844; 320×568 two-action smoke; file:// mixer, restore and zero-network checks. Same private Site, latest archive-backed version 2. Updated portable archive contains the identical HTML. Previous release remains a rollback.
+
+
+## v3 — карта этажа и объём сцены (2026-12-15)
+
+Application commit `e6b70381bc908822ae9be4a7e8bcd351c5d181f6`; HTML SHA-256 `3fa2e79d6abb131bb96338c82840997c192c9fd21ef894a738f28807c6b63ab0`. The atlas projects the same tile grid, current gate state and shortest walking path that the world uses. Art adds local lights, visual occlusion and state-driven motion; engine and audio files unchanged. Verified open → isolation → review from the same starting tile (6 → 20 → 6 steps). Map and walking do not advance the shift clock.
+
+Independent Chromium 158: 11/11 suites; 6 runs of the 22-decision route at 1366×768, 390×844 and 320×568, web-shape and offline; same 23:05 ending and history as v2; 4,272 BFS comparisons; save, reroute, mute, real bell and reduced-motion checks. Published owner-only. Read back live HTTP 200 with the prescribed Site service credential: application bytes match after stripping one hosting-injected footer script. Anonymous check HTTP 401; game not exposed. Portable ZIP validated against the same SHA. No Safari/device certification.
+
+Rollback: redeploy the previous owner-only Sites v2 using its matching artifact; open the v2 ZIP if needed. No main merge, Cloudflare production/D1 edit, GitHub Actions workflow, Codex review, Azure schedule or budget change.
