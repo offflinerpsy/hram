@@ -495,6 +495,28 @@ http.createServer((req, res) => {
   let url;
   try { url = new URL(req.url, 'http://x'); }
   catch { res.writeHead(400); return res.end(); }
+  // The loopback server hosts the practice file only; live data stays at the owner's P6 origin.
+  if (url.pathname === '/dungeon' || url.pathname === '/dungeon/') {
+    if (!['::1', '127.0.0.1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress)) {
+      res.writeHead(404);
+      return res.end();
+    }
+    try {
+      const file = path.resolve(ROOT, '../dungeon/shift/index.html');
+      const html = fs.readFileSync(file);
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Content-Length': html.length,
+        'X-Frame-Options': 'DENY',
+        'X-Robots-Tag': 'noindex, nofollow, noarchive',
+        'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; media-src 'none'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+      });
+      return res.end(req.method === 'HEAD' ? undefined : html);
+    } catch {
+      res.writeHead(503);
+      return res.end();
+    }
+  }
   if(url.pathname==='/api/voice'){
     const local=['::1','127.0.0.1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
     const at=url.searchParams.get('at');

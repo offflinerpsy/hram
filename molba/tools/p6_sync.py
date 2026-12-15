@@ -169,18 +169,13 @@ def publish():
     save(S/'hram-memory.json',m)
     print(pack(dict(at=at,updated=updated,bytes=sum(len(z[1][-1]) for z in batch),days=len(hist),recent=len(m['recent']),people=len(ap['people']))))
 if __name__=='__main__':
+    if '--page' in sys.argv:
+        raise SystemExit('Legacy --page is disabled: it overwrites the paired city and Dungeon release. See dungeon/shift/studio/WEB-RELEASE.ru.md')
     os.umask(0o077)
     with (S/'hram-sync.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         try:
-            if '--page' in sys.argv:
-                html=(ROOT.parent/'electronic-church/public/index.html').read_text()
-                dungeon=(ROOT.parent/'dungeon/index.html').read_text()
-                assert '<title>Храм' in html and 'p6-state' in html and not re.search('мольб|церк|молитв',html,re.I)
-                assert '<title>Храм · Темница</title>' in dungeon and 'Демо-счётчик, реальные платежи не подключены.' in dungeon
-                at=now()
-                print(push([(WRITE,['ui',at,body(html)]),(WRITE,['dungeon',at,body(dungeon)])]))
-            else:publish()
+            publish()
         except Exception as e:
             save(S/'hram-error.json',dict(at=now(),error=type(e).__name__,line=__import__('traceback').extract_tb(e.__traceback__)[-1].lineno))
             if '--debug' in sys.argv: raise

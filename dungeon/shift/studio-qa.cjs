@@ -207,7 +207,7 @@ async function graphTest(){
 
 function el(tag='div'){
   const ev=new Map(),nop=()=>{};
-  const node={dataset:{},attrs:{},style:{setProperty:nop},classList:{toggle:nop,add:nop,remove:nop},
+  const node={get lastElementChild(){return this.children.at(-1)},dataset:{},attrs:{},style:{setProperty:nop},classList:{toggle:nop,add:nop,remove:nop},
     tagName:tag.toUpperCase(),children:[],textContent:'',open:false,disabled:false,hidden:false,
     addEventListener(k,f){if(!ev.has(k))ev.set(k,new Set());ev.get(k).add(f);},
     removeEventListener(k,f){ev.get(k)?.delete(f);},
@@ -223,7 +223,7 @@ function el(tag='div'){
   const paint=new Proxy({canvas:node,measureText:t=>({width:t.length*6})},{get:(o,k)=>o[k]??nop});
   return node;
 }
-function mount(mode,store=new Map(),record=false){
+function mount(mode,store=new Map(),record=false,overrides={}){
   const dom=el('document'),win=el('window'),nodes={},queue=new Map(),r=rig(),observed={cue:[],step:[]};
   hooks.set(win,observed);let frameId=0,ms=0;
   const blank=tag=>Object.assign(el(tag),{ownerDocument:dom});
@@ -240,6 +240,7 @@ function mount(mode,store=new Map(),record=false){
     cancelAnimationFrame:id=>queue.delete(id),matchMedia:()=>({matches:false}),
     setTimeout:()=>1,clearTimeout(){},localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v))}});
   if(mode!=='missing')win.AudioContext=r.Context;
+  Object.assign(win, overrides);
   const api=game.startLivingShift(dom,win,{intro:true}),choices=get('choices'),dialog=get('talk');
   const choice=(k,v)=>choices.children.find(b=>b.dataset[k]===v);
   function press(action){
@@ -442,7 +443,54 @@ function writeWav(groups){
   check(p>.001,'Empty recording');fs.writeFileSync(wav,f,{flag:'wx'});
   console.log('Simulated mono signal (not a hardware capture): '+(n/rate).toFixed(2)+' s, '+(20*Math.log10(p)).toFixed(2)+' dBFS');
 }
+async function templeViewTest() {
+  let calls=0, city=0, denied=false;
+  function source(origin) {
+    const at=1800000000000;
+    return {location:{origin,pathname:'/dungeon/',assign(p){check(p==='/','bad city URL');city++}},
+      Date,performance:{now:()=>0},AbortController:class {signal={aborted:false};abort(){this.signal.aborted=true;}},
+      fetch:async (url,init)=>{
+        ++calls;
+        check(url==='/api/memory'&&init.method==='GET'&&init.redirect==='error'&&init.mode==='same-origin','unexpected network');
+        return {status:denied?403:200,headers:{get:()=>'application/json; charset=utf-8'},
+          json:async()=>({snapshotAt:at,sync:{at,mode:'cloud',cloudAt:at+6000},cycles:784,events:233,
+            nodes:[{name:'Память · SQLite',status:'live',at},{name:'Azure · голос',status:'live',at,detail:'PRIVATE'}],
+            identity:{name:'PRIVATE'}})};
+      }};
+  }
+  for (const origin of ['null','https://templatefap.top.example','https://hram-studio-shift.offflinerpsy.chatgpt.site']) {
+    const t=mount('quiet', new Map(), false, source(origin));
+    check(t.get('speech').textContent.includes('без связи с Храмом')&&!t.choice('action','temple-home'),'demo disclosure');
+    await t.enter();t.api.pause();check(!t.choice('action','observation'),'mock live control in demo');
+    t.api.destroy();
+  }
+  check(!calls,'offline fetch');
+  const t=mount('quiet',new Map(),false,source('https://templatefap.top'));
+  const copy=()=>t.get('choices').children.flatMap(x=>x.children.map(y=>y.textContent)).join(' ');
+  const initial=t.api.save();
+  await flush();
+  check(calls===1&&t.get('speaker').textContent==='Дозор Храма','no initial temple view');
+  check(copy().includes('784')&&copy().includes('233')&&!copy().includes('PRIVATE'),'redaction');
+  check(copy().includes('Azure · голос: свежие данные')&&copy().includes('Azure · смысл: нет данных'),'receipt display');
+  check(!t.r.all.length,'unexpected audio');
+  t.press('temple-home');check(city===1,'city URL');
+  t.close();check(t.choice('action','start-quiet')&&t.choice('action','start-sound'),'escape skipped training choice');
+  t.press('observe-intro');t.dialog.close();check(t.choice('action','start-quiet'),'native close skipped choice');
+  t.press('observe-intro');t.press('practice');await t.enter();same(t.api.save(),initial,'view altered decisions');
+  t.api.pause();t.press('observation');check(copy().includes('784'),'observation not accessible');
+  t.dom.hidden=true;t.dom.fire('visibilitychange');check(!copy().includes('784'),'stale retained on hide');
+  denied=true;t.dom.hidden=false;t.dom.fire('visibilitychange');await flush();
+  check(copy().includes('Нет подтверждённого')&&!copy().includes('784'),'access failure');
+  denied=false;t.win.fire('pageshow');await flush();check(copy().includes('784'),'restore');
+  t.press('practice');same(t.api.save(),initial,'return altered decisions');
+  t.get('journal').click();t.press('observation');check(copy().includes('784'),'journal link');
+  t.press('practice');for (const token of clean) t.act(token);
+  check(t.api.view().ending==='complete'&&t.api.view().clock==='23:05','training broken');
+  check(!JSON.stringify([...t.store]).includes('PRIVATE'),'persistent leak');
+  const n=calls;t.api.destroy();t.win.fire('pageshow');await flush();check(n===calls,'late fetch');
+}
 async function main(){
+  await templeViewTest();
   rulesTest();await graphTest();await uiTest();
   console.log('Not certified by this test: browser rendering, human listening, mobile or hardware output.');
 }

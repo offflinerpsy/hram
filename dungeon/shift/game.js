@@ -1,3 +1,116 @@
+// Owner-only P6 projection. No game actions, private fields, persistent cache or cross-origin requests.
+function createTempleBridge(win, publish) {
+  const schema = [
+    ['swarmMac', 'MacBook', 100000], ['swarmLinux', 'Linux', 100000],
+    ['compute', 'Cloudflare · расчёты', 200000], ['editor', 'Cloudflare · редактор', 2100000],
+    ['archive', 'Память · SQLite', 100000], ['calendar', 'Календарь · Минск', 180000],
+    ['semantic', 'Azure · смысл', 14400000], ['voice', 'Azure · голос', 14400000]
+  ];
+  const empty = mode => Object.freeze({mode, snapshotAt:null, ageMs:null, cycles:null, events:null,
+    nodes:Object.freeze(Object.fromEntries(schema.map(([key]) => [key,'unknown'])))});
+  const allowed = () => win.location.origin === 'https://templatefap.top' &&
+    /^\/dungeon\/?$/.test(win.location.pathname);
+  if (!allowed()) {
+    publish(empty('demo'));
+    return {refresh:async () => {}, stop() {}};
+  }
+  const doc = win.document;
+  const clock = () => win.Date.now();
+  const mono = () => win.performance.now();
+  const stamp = n => Number.isSafeInteger(n) && n >= 1000000000000 && n < 10000000000000;
+  let dead = false, suspended = false, request = null, timer, expiry, lastAt = 0;
+  function project(data, elapsed) {
+    const at = data?.snapshotAt, server = data?.sync?.cloudAt;
+    if (!stamp(at) || !stamp(server) || at > server || at < lastAt ||
+        data.sync.mode !== 'cloud' || data.sync.at !== at || !Array.isArray(data.nodes) ||
+        data.nodes.length > 64 || !data.nodes.some(n => n?.name === 'Память · SQLite'))
+      throw Error('Invalid projection');
+    const ageMs = server - at + elapsed;
+    const stale = ageMs > 100000;
+    const nodes = {}, limits = {};
+    for (const [key, name, ttl] of schema) {
+      const hits = data.nodes.filter(n => n?.name === name);
+      const n = hits.length === 1 ? hits[0] : null;
+      if (stamp(n?.at)) limits[key] = Math.min(100000, n.at - at + ttl);
+      nodes[key] = !stamp(n?.at) || n.at > at + 10000 || !['live','stale'].includes(n.status)
+        ? 'unknown' : stale || n.status === 'stale' || server + elapsed - n.at > ttl
+        ? 'stale' : 'live';
+    }
+    lastAt = at;
+    const count = n => Number.isSafeInteger(n) && n >= 0 ? n : null;
+    return {at,ageMs,nodes,limits,cycles:count(data.cycles),events:count(data.events)};
+  }
+  function discard() {
+    win.clearTimeout(timer);
+    win.clearTimeout(expiry);
+    if (request) { const q=request; request=null; q.abort(); }
+  }
+  function show(view) {
+    win.clearTimeout(expiry);
+    if (!view.at) {publish(view); return;}
+    const start = clock(), high = mono();
+    function redraw() {
+      if (dead || suspended) return;
+      const ageMs = view.ageMs + Math.ceil(Math.max(0,clock()-start,mono()-high));
+      let next = 100001;
+      const nodes = {};
+      for (const [key,status] of Object.entries(view.nodes)) {
+        nodes[key] = status === 'live' && ageMs > view.limits[key] ? 'stale' : status;
+        if (nodes[key] === 'live') next = Math.min(next,view.limits[key]+1);
+      }
+      const mode = ageMs > 100000 ? 'stale' : 'snapshot';
+      if (mode === 'snapshot') expiry = win.setTimeout(redraw,next-ageMs);
+      publish(Object.freeze({mode,snapshotAt:view.at,ageMs,cycles:view.cycles,
+        events:view.events,nodes:Object.freeze(nodes)}));
+    }
+    redraw();
+  }
+  async function refresh() {
+    if (dead || suspended || doc.hidden || request) return;
+    win.clearTimeout(timer);
+    if (!allowed()) { stop(); show(empty('demo')); return; }
+    const q = new win.AbortController();
+    request = q;
+    const timeout = win.setTimeout(() => q.abort(), 8000);
+    const start = clock(), high = mono();
+    let view;
+    try {
+      const r = await win.fetch('/api/memory', {method:'GET', mode:'same-origin', credentials:'same-origin',
+        redirect:'error', cache:'no-store', signal:q.signal, headers:{Accept:'application/json'}});
+      if (r.status !== 200 || r.redirected || !/^application\/json(?:;|$)/i.test(r.headers.get('content-type') || ''))
+        throw Error('Unavailable');
+      const data = await r.json();
+      if (request !== q) return;
+      const elapsed = Math.ceil(Math.max(0,clock()-start,mono()-high));
+      if (q.signal.aborted || elapsed >= 8000) throw Error('Timeout');
+      view = project(data,elapsed);
+    } catch {
+      view = empty('unavailable');
+    } finally {
+      win.clearTimeout(timeout);
+    }
+    if (request !== q || dead) return;
+    request = null;
+    timer = win.setTimeout(refresh, 30000);
+    show(view);
+  }
+  function hide() { suspended=true; discard(); show(empty('unavailable')); }
+  function resume() { suspended=false; if (!doc.hidden) void refresh(); }
+  function visibility() { if (doc.hidden) hide(); else resume(); }
+  function stop() {
+    dead=true; discard();
+    doc.removeEventListener('visibilitychange',visibility);
+    win.removeEventListener('pagehide',hide);
+    win.removeEventListener('pageshow',resume);
+  }
+  doc.addEventListener('visibilitychange',visibility);
+  win.addEventListener('pagehide',hide);
+  win.addEventListener('pageshow',resume);
+  show(empty('unavailable'));
+  void refresh();
+  return {refresh,stop};
+}
+
 /* Night watch. The model is a pure, local simulation; neither a click nor a
  * recovered save can submit a command to an external runner. Movement uses
  * animation time. Only accepted decisions advance the story clock. */
@@ -437,7 +550,7 @@ function startLivingShift(doc, win, settings) {
     if (kind === 'station' || kind === 'debrief') world.stop();
     toast();
     overlay = kind;
-    pauseAudio(!!replay || kind === 'pause' || kind === 'reset');
+    pauseAudio(!!replay || kind === 'pause' || kind === 'temple' || kind === 'reset');
     if (mixer) {
       mixer.hidden = kind !== 'pause';
       if (mixer.hidden) mixer.open = false;
@@ -463,6 +576,7 @@ function startLivingShift(doc, win, settings) {
   }
   function afterClose() {
     if (talk.open || destroyed || !overlay) return;
+    if (overlay === 'intro' && receiptPanel?.generation === generation) return intro();
     generation++;
     const fromIntro = overlay === 'intro';
     overlay = '';
@@ -476,6 +590,7 @@ function startLivingShift(doc, win, settings) {
     schedule();
   }
   function closePanel() {
+    if (talk.open && overlay === 'intro' && receiptPanel?.generation === generation) return intro();
     if (talk.open) talk.close();
     afterClose();
   }
@@ -523,13 +638,15 @@ function startLivingShift(doc, win, settings) {
       'Смена сохранена. '+state.goal) :
       'Вы начальник Темницы. Иво ведёт смену. До полуночи решите, кого можно вернуть в хор Храма.\n\n' +
       firstLine()+'\nНокс рядом. Нажмите «Говорить» или E.';
-    openPanel('intro','guard',state.clock+' · '+(saved?'Возвращение':'Нижний пост'),story);
+    openPanel('intro','guard','Тренировка · '+state.clock,
+      (bridge ? 'Дела вымышлены. ' : 'Тренировка без связи с Храмом. ') + story);
     const start = enabled => {
       closePanel();
       soundChoice(enabled);
     };
     const yes = option('start-sound','Заступить со звуком','Громкость можно изменить в меню паузы.',()=>start(true));
     const no = option('start-quiet','Играть тихо','Все подсказки останутся на экране.',()=>start(false));
+    if (bridge) option('observe-intro','Дозор Храма','Только чтение',()=>observe(true));
     (wantsSound ? yes : no).focus({preventScroll:true});
   }
   function pause() {
@@ -540,6 +657,7 @@ function startLivingShift(doc, win, settings) {
       'В полночь караул сменится. Подойдите к человеку или нажмите на него на карте.\n\n' +
       'Уроки меняют веса маленьких местных классификаторов. Внешние боты и большие языковые модели не подключены.');
     option('resume','Продолжить обход','Esc',closePanel);
+    observationOption();
     option('routes','Посты и комнаты','M',routes);
     option('journal','Открыть журнал','J',journal);
     option('reset','Начать заново','Потребуется подтверждение.',requestReset);
@@ -886,7 +1004,8 @@ function startLivingShift(doc, win, settings) {
   }
   function journal() {
     if (replay) return stopReplay();
-    openPanel('journal','journal','Журнал смены',firstLine());
+    openPanel('journal','journal','Журнал тренировки',firstLine());
+    observationOption();
     if (state.ended) option('result','Итог смены','',() => debrief());
     dossiers();
     for (const line of state.log) entry(line.clock,line.text);
@@ -1117,6 +1236,51 @@ function startLivingShift(doc, win, settings) {
   });
   listen(win,'pageshow',() => { hidden = false; schedule(); });
 
+  // Separate observation from the deterministic shift and its export.
+  const ownerPath = () => win.location?.origin === 'https://templatefap.top' &&
+    /^\/dungeon\/?$/.test(win.location.pathname);
+  let receipt = null, receiptPanel = null;
+  const bridge = ownerPath() ? createTempleBridge(win, next => {
+    receipt = next;
+    if (receiptPanel?.generation === generation && talk.open) receiptPanel.render();
+  }) : null;
+  function observe(first = false) {
+    if (!bridge || !ownerPath()) return;
+    openPanel(first ? 'intro' : 'temple', 'archive', 'Дозор Храма',
+      'Только наблюдение. Состояние узлов не доказывает ошибку исполнителя. ' +
+      'Дела и приказы в тренировке не меняют работу Храма.');
+    const statusLine = entry('Снимок Храма','…').lastElementChild;
+    statusLine.setAttribute('role','status');
+    const swarm = entry('Рой','…').lastElementChild;
+    const result = entry('Формулы и звук','…').lastElementChild;
+    const render = () => {
+      const {mode, snapshotAt, cycles, events, nodes} = receipt;
+      const label = key => ({live:'свежие данные', stale:'устарело', unknown:'нет данных'})[nodes[key]];
+      const count = n => n === null ? 'нет данных' : n.toLocaleString('ru-RU');
+      if (snapshotAt === null) {
+        statusLine.textContent = 'Нет подтверждённого снимка. Проверка каждые 30 секунд.';
+        swarm.textContent = result.textContent = 'Нет данных';
+        return;
+      }
+      const stamp = new Date(snapshotAt).toLocaleString('ru-RU',{timeZone:'Europe/Minsk'});
+      statusLine.textContent = (mode === 'snapshot' ? 'Обновлён' : 'Устарел') + ' · ' + stamp + ' · Минск';
+      swarm.textContent = 'Циклы: ' + count(cycles) + ' · События: ' + count(events) +
+        '\nУзел 1: ' + label('swarmMac') + ' · Узел 2: ' + label('swarmLinux');
+      result.textContent = 'Расчёты: ' + label('compute') + ' · Отбор: ' + label('editor') +
+        '\nAzure · смысл: ' + label('semantic') + '\nAzure · голос: ' + label('voice') +
+        '\nЭто отметки об обновлении, не расходы Azure.';
+    };
+    receiptPanel = {generation,render};
+    render();
+    option('practice',first ? 'Начать тренировку' : 'Вернуться к тренировке',
+      'Три учебных дела. Без команд серверу.', first ? intro : closePanel);
+    option('temple-home','Вернуться в Храм','Открыть город',() => {
+      if (ownerPath()) win.location.assign('/');
+    });
+  }
+  function observationOption() {
+    if (bridge && ownerPath()) option('observation','Дозор Храма','Снимок без управления',() => observe());
+  }
   world = createShiftWorld(canvas,{
     state:() => ({...state,paused:!walking(),reduced:!!reduced?.matches}),
     near:atPost,interact:arrive
@@ -1124,7 +1288,7 @@ function startLivingShift(doc, win, settings) {
   recover();
   refresh();
   paint();
-  if (settings?.intro) intro();
+  if (settings?.intro) { if (bridge) observe(true); else intro(); }
   else enterShift();
   schedule();
 
@@ -1136,6 +1300,7 @@ function startLivingShift(doc, win, settings) {
       if (destroyed) return;
       if (unsettled) persist();
       destroyed = true;
+      bridge?.stop();
       generation++;
       stopFrame();
       world.stop();

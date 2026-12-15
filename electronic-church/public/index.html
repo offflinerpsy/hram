@@ -457,7 +457,7 @@ body {
   #temple .menu a { font-size:clamp(.6875rem, 3.25vw, .75rem); }
 }
 
-/* The city extends downhill into six walkable gateways, leaving the canvas
+/* The city extends downhill into seven walkable gateways, leaving the canvas
    and its original pointer/touch targets completely unobstructed. */
 .px-arcade {
   background:#0e1a30;
@@ -467,7 +467,7 @@ body {
 .px-arcade .menu {
   width:100%;
   display:grid;
-  grid-template-columns:repeat(6,minmax(0,1fr));
+  grid-template-columns:1fr 1.14fr 1fr 1fr .86fr 1fr 1fr;
   gap:0;
   padding:0;
 }
@@ -502,8 +502,10 @@ body {
 }
 .px-arcade a:focus-visible { outline-color:var(--px-mint); }
 .cinema .px-arcade { display:none; }
-@media(max-width:36rem) {
-  .px-arcade .menu { grid-template-columns:repeat(3,minmax(0,1fr)); }
+@media(max-width:40rem) {
+  .px-arcade .menu { grid-template-columns:repeat(12,minmax(0,1fr)); }
+  .px-arcade li { grid-column:span 3; }
+  .px-arcade li:nth-child(-n+3) { grid-column:span 4; }
   .px-arcade a { font-size:.75rem; }
   .px-arcade a svg { width:4rem; height:3rem; }
 }
@@ -1136,7 +1138,7 @@ setTrack(kind);
         <span class="truncate"></span>
       </button>
     </div>
-<!-- Six real passages from the square. All destinations use the existing room hashes. -->
+<!-- Six city rooms and one same-origin passage to the Dungeon. -->
     <nav class="px-arcade" aria-label="Переходы с площади">
       <ul class="menu menu-horizontal">
         <li>
@@ -1265,6 +1267,30 @@ setTrack(kind);
               <use href="#px-scroll" x="14" y="1" width="12" height="12" color="#ffe9be"/>
             </svg>
             <span>Летопись</span>
+          </a>
+        </li>
+        <li>
+          <a id="dungeon-gate" href="/dungeon" title="Темница · Разбор событий Храма">
+            <svg aria-hidden="true" viewBox="0 0 40 30" shape-rendering="crispEdges">
+              <!-- A blue stone keep with two braziers and a bronze portcullis. -->
+              <path fill="#081227" d="M4 8h10V5h5V0h1v5h6v3h10v15h2v3h2v3H0v-3h2v-3h2z"/>
+              <path fill="#b75e56" d="M20 0h10v1h-2v2h2v1H20z"/>
+              <path fill="#ef957a" d="M20 0h9v1h-9z"/>
+              <path fill="#2b3f61" d="M3 8h3v2h3V8h3v2h3V8h2v17H3zm20 0h2v2h3V8h3v2h3V8h3v17H23z"/>
+              <path fill="#64809e" d="M3 8h3v2H3zm6 0h3v2H9zm19 0h3v2h-3zm6 0h3v2h-3zM3 10h12v2H3zm22 0h12v2H25zM4 12h2v11H4zm30 0h2v11h-2z"/>
+              <path fill="#536d91" d="M12 5h3v2h3V5h4v2h3V5h3v5h-1v14H13V10h-1z"/>
+              <path fill="#9fb8cf" d="M12 5h3v1h-3zm6 0h4v1h-4zm7 0h3v1h-3zM12 8h16v1H12z"/>
+              <path fill="#253759" d="M12 10h16v2H12zm2 3h3v1h-3zm9 0h3v1h-3zM7 20h4v1H7zm22 0h4v1h-4z"/>
+              <path fill="#091428" d="M18 15h4v1h2v2h1v7H15v-7h1v-2h2zM8 13h2v4H8zm22 0h2v4h-2z"/>
+              <path fill="#db9453" d="M18 15h4v1h-4zm-2 1h2v1h-2zm6 0h2v1h-2zm-6 2h8v1h-8zm1 1h1v5h-1zm2 0h2v5h-2zm3 0h1v5h-1z"/>
+              <path fill="#b95435" d="M7 17h4v3H7zm22 0h4v3h-4zM19 11h2v3h-2z"/>
+              <path fill="#ffcd68" d="M8 15h2v4H8zm22 0h2v4h-2zm-11-4h2v2h-2z"/>
+              <path fill="#fff3ce" d="M8 16h1v2H8zm22 0h1v2h-1z"/>
+              <path fill="#445c80" d="M3 24h34v2H3zM1 26h38v2H1z"/>
+              <path fill="#7796b0" d="M3 24h34v1H3zm10 2h14v1H13z"/>
+              <path fill="#ae7455" d="M16 24h8v1h-8zm-2 2h12v1H14zm-2 2h16v1H12z"/>
+            </svg>
+            <span>Темница</span>
           </a>
         </li>
       </ul>
