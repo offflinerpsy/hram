@@ -200,6 +200,7 @@ function createShiftWorld(canvas, hooks) {
     stamp = -1000;
     contact = null;
     scene = snapshot;
+    wipeEchoes();
     sync();
     return true;
   }
@@ -217,6 +218,11 @@ function createShiftWorld(canvas, hooks) {
       viaBell:staff.includes(active) && (!person || manhattan(person.p,player)>1)};
   }
   const stations = () => Object.fromEntries(names.map(id => [id, {x: posts[id][0], y: posts[id][1]}]));
+  // The plan and the playfield read one graph. The atlas is a detached
+  // snapshot; inspecting a route cannot issue an order or redirect a walk.
+  const mapSnapshot = () => ({tiles: floor.slice(), shutter});
+  const pathTo = id => idOf(id) ?
+    (route(player, tile(...posts[id]), 1) || []).map(n => [tx(n),ty(n)]) : [];
   const actors = () => Object.fromEntries(Array.from(crew, ([id, a]) =>
     [id, {x: tx(a.p), y: ty(a.p), station: a.station, moving: !!a.path.length, stage: a.stage}]));
 
@@ -353,32 +359,51 @@ function createShiftWorld(canvas, hooks) {
     box(a-6,b-11,5,1,brass);
     gem(a,b-10,2,brass,ink);
   }
+  // Broad faces read at phone size. Narrow bevels at the light-facing edge,
+  // staggered chips and soot on the underside keep the blocks from floating.
   function masonry(x,y,k,front) {
-    const tints = ['#46455f','#44425a','#514c65','#555169','#424258'];
-    box(x,y,T,T,ink);
-    for (let i=0; i<2; i++) {
-      const b = y+i*7, shift = (k+i*3)%5;
-      box(x,b,15,6,tints[shift]);
-      box(x+1,b,12,1,i ? '#5e5971' : '#87849c');
-      box(x+13,b+2,2,4,'#36364b');
-      box(x+1,b+5,12,1,'#292940');
-      if (k%4===0) box(x+4+i*6,b+1,2,3,'#323348');
+    const row = y/T, column = x/T;
+    const perimeter = !column || column === cols-1;
+    const shade = ['#474965','#433f5c','#48495f','#534b65','#43435a'];
+    box(x,y,T,T,'#151526');
+    for (let i = 0; i < 2; i++) {
+      const b=y+i*7, chip=(k*5+i*7)%11;
+      box(x+1,b,14,6,shade[(k+i*3)%5]);
+      box(x,b+1,1,4,'#68657e');
+      box(x+1,b,13,1,i?'#5b5974':'#8c8795');
+      box(x+1,b+5,14,1,'#28283e');
+      box(x+13,b+2,2,3,'#302f49');
+      box(x+chip+1,b,2,2,'#383a54');
+      if(k%3) box(x+chip+2,b+2,2,1,'#75728f66');
     }
     if (front) {
-      box(x,y+13,16,3,'#272739');
-      box(x,y+12,16,1,'#767185');
+      box(x,y+10,16,6,'#0a0c1f62');
+      box(x,y+12,16,1,'#636683');
+      box(x,y+13,16,3,'#1e1e35');
+    }
+    if(perimeter || !row) box(x,y,16,16,'#070d237b');
+    if(perimeter && row>1) {
+      const e=x+(column?0:13);
+      box(e,y,3,16,'#0f1528');
+      box(e+(column?0:2),y+1,1,14,column?'#6c7288':'#373b57');
     }
   }
   function paving(x,y,k,z) {
-    const colors = {archive:'#453444', chief:'#453542', quarantine:'#312536',
-      altar:'#484052', trainer:'#213741', bridge:'#223344', cell:'#2c3044'};
-    box(x,y,T,T,colors[z] || '#343148');
-    if (k%3) box(x,y,16,16,k%2 ? '#b8c8ef08' : '#110a1e17');
-    box(x,y+15,16,1,'#181929');
-    box(x+15,y,1,15,'#1e1c30');
-    box(x+1,y+1,13,1,'#ffffff0e');
-    box(x+3+k%7,y+4+k%6,1+k%4,1,'#14152366');
-    if (k%7 === 2) {
+    const colors = {archive:'#463643',chief:'#4d3741',quarantine:'#382837',
+      altar:'#4b4355',trainer:'#243d47',bridge:'#203247',cell:'#26334a',exit:'#39334a'};
+    box(x,y,T,T,colors[z] || '#39384d');
+    if (k%3) box(x,y,16,16,k%2?'#b8c8ef09':'#100c2012');
+    box(x,y+15,16,1,'#1114239c');
+    box(x+15,y,1,15,'#13152785');
+    box(x+1,y,12,1,'#f5ebe415');
+    box(x,y+1,1,11,'#bfcdf311');
+    const a=x+3+k%7,b=y+4+k%6;
+    box(a,b,1+k%4,1,'#10132055');
+    if(k%4===1) {
+      box(a,b+1,2,1,'#c7c3d43a');
+      box(a-2,b-3,1,1,'#15162992');
+    }
+    if(k%7===2) {
       box(x+8,y,1,4,'#12122177');
       box(x+6,y+4,3,1,'#12122177');
       box(x+5,y+5,1,2,'#12122177');
@@ -467,6 +492,122 @@ function createShiftWorld(canvas, hooks) {
     }
   }
 
+  // Permanent architectural lighting and carved details live on the cached
+  // plate. These are whole-pixel bands, not a full-frame filter or a shader.
+  const torches = [[41,95],[120,92],[321,98],[113,179],[322,176],[446,178],[204,252],[259,252]];
+  function shade(x,y,w,h,side=1) {
+    for (let j=0;j<h;j+=2) {
+      const d=Math.floor(j*.55)*side;
+      box(x+d,y+j,w,2,j<h*.3?'#04071883':j<h*.75?'#04071858':'#060a1b37');
+    }
+  }
+  function pool(x,y,rx,ry,color,strength) {
+    // Layer translucent ellipses, preserving the tile and carving underneath.
+    for(let i=0;i<6;i++) {
+      const k=1-i*.155;
+      oval(x,y,Math.round(rx*k),Math.round(ry*k),color+strength);
+    }
+  }
+  function vault() {
+    // An instrument inset in the carpet marks the crossing and the four
+    // watches. No hand advances until the turn engine has spent minutes.
+    for(const [r,col] of [[27,'#16192e'],[26,'#796050'],[25,'#352638'],
+      [24,'#623845'],[21,'#282337'],[19,'#b07853'],[18,'#3e293a']]) {
+      oval(235,146,r,Math.round(r*.82),col);
+    }
+    for(let i=0;i<32;i++) {
+      const a=i*Math.PI/16,x=235+Math.cos(a)*22,y=146+Math.sin(a)*18;
+      box(x-1,y-1,i%4?1:3,i%4?1:2,i%4?'#9a6752':'#e4a762');
+    }
+    for(let i=-1;i<=1;i+=2) for(let j=-1;j<=1;j+=2) {
+      for(let n=1;n<13;n++) {
+        const w=5-Math.floor(n/3);
+        box(235+i*n-w,146+j*Math.round(n*.78),w*2,1,'#76474b');
+      }
+    }
+    for(let n=-6;n<=6;n++) {
+      const d=6-Math.abs(n);
+      box(235-d*3,146+n,d*6+1,1,n<0?'#c58251':'#894f43');
+      box(235+n,146-d*3,1,d*6+1,n<0?'#e0a263':'#904b42');
+    }
+    gem(235,146,8,'#3e293a');gem(235,146,6,'#ca844f','#562d42');
+    gem(235,146,2,'#e4ad66');
+  }
+  function ribs() {
+    // Broken transverse arches. The open middle is always a clear passage.
+    for(const y of [104,184]) for(const d of [-1,1]) {
+      const x=d<0?200:280;
+      shade(x-8,y+8,16,14,d);
+      for(let i=0;i<18;i++) {
+        const a=x+d*i, b=y-24+Math.floor(i*i/29);
+        box(a,b,1,10,'#111326');
+        box(a,b+1,1,5,'#50516b');
+        box(a,b+1,1,1,'#9691a5');
+        box(a,b+6,1,1,'#262840');
+        if(i%6===0) box(a,b+2,1,5,'#24243a');
+        box(a,b+8,1,1,'#ad7856');
+      }
+      for(const u of [x+24*d,x+54*d]) {
+        box(u-3,y-9,7,14,'#151629');
+        box(u-2,y-8,4,10,'#464865');
+        box(u-2,y-8,1,10,'#888496');
+        box(u-4,y-9,9,2,'#67647c');
+        box(u-4,y,9,1,'#79798a');
+        gem(u,y+3,2,'#55536a');
+      }
+    }
+  }
+  function ribShadow() {
+    for(const y of [112,192]) {
+      for(let i=1;i<cols-1;i++) if(floor[y/T-1][i]==='#') {
+        const n=(i*11+y)%5;
+        box(i*T,y,16,8+n,'#05081c34');
+        box(i*T,y,16,4,'#06081955');
+        if(floor[y/T-1][i-1]!== '#') shade(i*T-1,y,7,13,-1);
+      }
+    }
+    for(const x of [144,304]) for(const y of [32,192]) {
+      for(const h of [0,48]) {
+        box(x+16,y+h,6,32,'#07091e47');
+        box(x-3,y+h,3,32,'#07091e38');
+      }
+    }
+  }
+  function barsOfLight(x,y,w,h,d,col) {
+    for(let i=0;i<h;i++) {
+      const dx=Math.floor(i*d), width=w+Math.floor(i*.25);
+      const opacity=i<h*.42?'20':i<h*.7?'17':i<h*.88?'11':'0a';
+      for(let j=-1;j<=1;j++) {
+        const offset=j*Math.floor(width*.37);
+        box(x+offset+dx-Math.floor(width*.12),y+i,Math.round(width*.25),1,col+opacity);
+      }
+    }
+  }
+  function nightLights() {
+    // Narrow windows cast cool shafts through the bars; pools on the floor
+    // agree with the actual sconce positions, not a generic screen vignette.
+    for(const x of [344,392,440]) barsOfLight(x,18,23,71,-.35,'#72ceff');
+    for(const x of [72,182,282]) barsOfLight(x,16,15,72,-.27,'#8cffff');
+    for(const x of [342,440]) pool(x,224,32,36,'#15acd2','0d');
+    pool(232,32,66,68,'#ff9327','12');
+    pool(192,144,28,21,'#15b3cd','0f');
+    pool(71,148,37,29,'#ff9955','10');
+    pool(416,141,41,27,'#ed2947','0b');
+    pool(23,218,48,38,'#23ddd0','0c');
+    for(const [x,y] of torches) {
+      pool(x,y-4,46,39,'#ff7119','10');
+      oval(x,y+11,22,7,'#ff9d2b14');
+    }
+    // Foreground arcade falls to indigo. A soft separation between the
+    // playable stone and the outside of the map avoids a bright picture frame.
+    for(let i=0;i<6;i++) {
+      const w=6+i*5;
+      box(0,0,w,H,'#0409211e');box(W-w,0,w,H,'#0409211e');
+      box(0,0,W,2+i*3,'#07082512');box(0,H-w,W,w,'#04071a22');
+    }
+    for(const [x,y] of [[20,50],[115,50],[87,77],[25,122],[94,122],[64,162],
+      [353,63],[401,63],[449,63],[409,160],[22,208],[103,208]]) shade(x-2,y,27,9);
+  }
   function terrain() {
     box(0,0,W,H,dark);
     for(let j=0;j<rows;j++) for(let i=0;i<cols;i++) {
@@ -505,10 +646,21 @@ function createShiftWorld(canvas, hooks) {
       gem(232,j+8,7,'#a14250','#74334c');
       gem(232,j+8,3,'#b56051');
     }
-    for(let k=0;k<14;k++) {
-      const h=1+(k*3)%7;
-      box(216+k*2,132+(k%4),2,h,'#353045');
-      box(216+k*2,142,2,h,'#353045');
+    ribShadow();
+    vault();
+    // Woven red runners in command, a cooler chevron on the work floor.
+    for (const [x,y,w,h,tint,thread] of [
+      [33,49,42,39,'#5b2b41','#a97455'],[33,212,94,34,'#1a3541','#478488']]) {
+      box(x,y,w,h,'#111322');box(x+1,y+1,w-2,h-2,tint);
+      for(const b of [y+2,y+h-4]) {
+        box(x+2,b,w-4,1,thread);
+        for(let i=4;i<w-5;i+=6) box(x+i,b+1,2,1,thread);
+      }
+      for(const a of [x+3,x+w-4]) box(a,y+3,1,h-7,thread);
+      for(let i=x+11;i<x+w-5;i+=14) {
+        gem(i,y+(h>>1),6,thread,tint);
+        gem(i,y+(h>>1),2,thread);
+      }
     }
     for(let j of [96,176]) {
       for(let x=0;x<cols;x++) if(floor[j/T][x]==='#') {
@@ -521,6 +673,14 @@ function createShiftWorld(canvas, hooks) {
       box(x,y,T,2,'#181627'); box(x,y+14,T,2,'#826851');
       for(let n=1;n<16;n+=4) box(x+n,y+2,2,12,'#765045');
       box(x+2,y+6,12,1,'#bf8154');
+    }
+    // A shadowline under each interior arcade ties the isolated posts
+    // to the wall and keeps the lintels separate from walkable tile.
+    for(const y of [96,176]) {
+      for(let i=1;i<cols-1;i++) if(floor[y/T][i]==='#') {
+        box(i*T,y-3,16,5,'#151628');box(i*T,y-2,16,1,'#898397');
+        box(i*T,y-1,15,2,'#52506b');
+      }
     }
     // Clerestory, tracery and shafts of light.
     for(const x of [72,182,282]) {
@@ -585,6 +745,16 @@ function createShiftWorld(canvas, hooks) {
     // Record stacks. The glow behind the open manuscript is the first lead.
     books(18,95,39); books(84,95,42);
     for(const x of [21,116]) chain(x,86,14);
+    // Spine supports, rail and sorted folios along the stacks.
+    box(18,121,39,4,ink);box(84,121,42,4,ink);
+    for(const x of [18,48,84,117]) {
+      box(x,105,7,20,'#452539');box(x,105,2,19,'#996342');
+      box(x-1,108,8,2,'#bc8250');box(x-1,122,9,2,'#925d44');
+    }
+    for(const x of [30,110]) {
+      box(x-6,85,13,9,'#2b2031');box(x-5,86,11,7,'#874c45');
+      box(x-5,86,11,1,'#dd9f6c');box(x,85,2,9,'#cca360');
+    }
     desk(57,149,31);scroll(65,148);scroll(78,147);
     for(let j=0; j<5;j++) {
       box(17+j%2*2,126+j*8,11,6,j%2?'#87634f':'#503448');
@@ -613,6 +783,19 @@ function createShiftWorld(canvas, hooks) {
       box(a+2,122,2,16,'#b07d80');box(a-1,130,10,3,'#2b1f33');
     }
     for(let x of [358,456]) chain(x,94,40);
+    // The vault has a dark ceiling and a double-stepped sill. The main
+    // chamber must remain readable as a destination when the gate closes.
+    for(const x of [390,442]) {
+      box(x-5,147,9,17,ink);box(x-4,148,7,14,'#46273c');
+      box(x-4,148,1,12,'#916174');
+      for(const y of [147,159]) {
+        box(x-6,y,11,4,'#2d1c33');box(x-5,y,9,1,'#b37d72');
+      }
+    }
+    for(let i=0;i<3;i++) {
+      box(393-i*2,161+i*3,45+i*4,3,'#1a1529');
+      box(394-i*2,161+i*3,43+i*4,1,'#805366');
+    }
     // Mixing benches with copper coils and a glass condenser.
     for(let x of [16,98]) {
       desk(x,194,45);
@@ -651,6 +834,37 @@ function createShiftWorld(canvas, hooks) {
       box(a-8,201,16,21,'#1d4c64');
       box(a-10,202,21,3,'#443a54');
     }
+    // Aqueduct. Recess the banks, darken the undercroft of the span and
+    // notch each crossing plank. Support piles are outside the walk lane.
+    for(const x of [320,416]) {
+      box(x,205,48,5,'#0a1525');box(x,205,48,1,'#455567');
+      box(x,240,48,9,'#060f1fa6');box(x,240,48,4,'#100f21aa');
+      for(let n=0;n<48;n+=8) {
+        box(x+n+1,224,1,13,'#e8a869');box(x+n+6,224,1,14,'#542e31');
+        box(x+n+2,230+(n%3),3,1,'#af6a46');
+        box(x+n+2,236,2,2,'#442837');box(x+n+2,236,1,1,'#f6bd73');
+      }
+    }
+    for(let i=0;i<6;i++) {
+      const x=368+i*8;
+      box(x,208,8,44,'#382537');
+      box(x+1,208,7,43,i%2?'#8b5643':'#7b4437');
+      box(x+2,209,1,41,'#b5744b');
+      box(x+4,212+(i*3)%11,1,17,'#502e305f');
+      for(const y of [210,248]) {
+        box(x+3,y,2,2,'#382435');box(x+3,y,1,1,'#ffbe6d');
+      }
+    }
+    for(const y of [216,239]) for(const x of [321,366,417,461]) {
+      oval(x,y+6,6,2,'#060713a6');
+      box(x-3,y-3,7,11,'#0d1527');box(x-2,y-3,5,9,'#693f38');
+      box(x-2,y-3,1,9,'#c08759');box(x-3,y+1,7,1,'#d0935a');
+      box(x-3,y-4,7,3,'#432738');box(x-2,y-4,5,2,'#be895b');
+    }
+    for(const x of [321,417]) for(let n=3;n<43;n++) {
+      const y=215+Math.floor(5*Math.sin(n*Math.PI/45));
+      box(x+n,y,1,2,'#1a1421');box(x+n,y,1,1,'#c5956c');
+    }
     // Stairwell cut into the foreground ledge.
     box(207,241,51,36,ink);
     for(let i=0;i<6;i++) {
@@ -658,6 +872,7 @@ function createShiftWorld(canvas, hooks) {
       box(210+i*2,242+i*5,45-i*4,1,'#a79887');
       box(211+i*2,243+i*5,43-i*4,1,'#6f6475');
     }
+    ribs();
     for(let x of [192,264]) column(x,260);
     for(let x of [136,328]) column(x,90);
     for(let y of [104,184]) for(let x of [200,280]) column(x,y+3);
@@ -670,13 +885,7 @@ function createShiftWorld(canvas, hooks) {
       box(k+1,277,13,3+k%7,'#1d2037');
     }
     for(let x of [6,25,155,311,459]) chain(x,262,26);
-    for(let [x,y] of [[41,95],[120,92],[321,98],[113,179],[322,176],[446,178],[204,252],[259,252]]) {
-      aura(x,y,32,'#f8904c');
-    }
-    aura(232,34,53,'#ffb548');
-    aura(22,218,35,'#399e99');
-    aura(419,141,38,'#b53952');
-    aura(192,142,26,'#2b9dbe');
+    nightLights();
   }
 
   // Silhouettes, not palette swaps: pointed mantle, plumed visor, high
@@ -702,6 +911,28 @@ function createShiftWorld(canvas, hooks) {
       '#wppsd#ddsd#spw#.',
       '#ppssg#gdgg#gsp#.',
       '#sssg#ddddd#ggs#.',
+      '.###pwwgggwwp##..',
+      '....#########....'
+    ],
+    back: [
+      '.......###.......',
+      '.....##ppp#......',
+      '....#pwwwwp#.....',
+      '...#pwwwwwpp#....',
+      '..#pwwwwwwppp#...',
+      '..#wwpppppggp#...',
+      '.#pwpgggggggp#...',
+      '.#wpppssspppp#...',
+      '.#wpppssssppp#...',
+      '.#ppgppsspppg#...',
+      '..#gppggggggp#...',
+      '..#wppppgppps#...',
+      '.#wwppggwggpsp#..',
+      '.#wppgssgssgpp#..',
+      '#wwpssgggggsppp#.',
+      '#wppssppgppsspp#.',
+      '#ppsssppgppsssp#.',
+      '#sssggggggggggs#.',
       '.###pwwgggwwp##..',
       '....#########....'
     ],
@@ -803,18 +1034,60 @@ function createShiftWorld(canvas, hooks) {
   };
   function person(key,a,b,dir,hop,agent,f) {
     const hero=key==='hero', bot=agent?.slot>=0;
-    const pose=bot?'bot':key, art=atlas[pose], w=art[0].length;
+    const pose=bot?'bot':hero&&facing===-cols?'back':key;
+    const art=atlas[pose], w=art[0].length;
     const singing = agent?.stage==='singing' && !agent.path.length;
     const swatch = bot ? {...base,a:chips[agent.slot],b:'#465371'} : palette[key]||base;
     const feety=b+4;
+    const beat=calm()?0:Math.floor(now/100);
+    const resting=hero ? now-stamp>stride : !agent.path.length && now-agent.time>agent.speed;
+    // Directional contact shadow. Keep the hero ring and the station
+    // emblems ahead of the vertical edges as the player passes behind.
+    oval(a+dir*4,b+6,bot?8:12,3,'#02051970');
     if (hero) {
       oval(a,b+5,11,5,dark); oval(a,b+5,10,4,brass);
       oval(a,b+5,8,3,'#4e353a');
       box(a-8,b+7,4,1,ivory); box(a+5,b+7,3,1,ivory);
     } else oval(a,b+5,bot?7:9,3,'#05061899');
     foot(a,feety,dir,hop,bot ? swatch.a : swatch.g);
-    const top=feety-art.length-hop+(singing?2:0);
+    const breath=!!beat && resting && (beat+(hero?1:agent.p))%24<7 ? 1:0;
+    const top=feety-art.length-hop+(singing?2:0)-breath;
+    if(hero && !resting && !calm()) {
+      // The travelling mantle streams opposite the stride.
+      const rear=a-dir*6;
+      for(let i=0;i<6;i++) {
+        const x=rear-dir*i,y=top+12+i+(beat%2);
+        box(x,y,1,6-i,ink);
+        if(i<5) box(x,y+1,1,4-i,'#e4d5bf');
+        box(x,y+4-i,1,1,brass);
+      }
+    }
     sketch(a-Math.floor(w/2),top,art,swatch,dir<0);
+    if(key==='guard') {
+      // Nox carries his pool of light with him, even on escort duty.
+      const x=a+dir*10, y=top+13+(resting?0:bob(beat));
+      box(Math.min(a+dir*6,x),y,5,2,brass);
+      box(x-3,y,7,8,ink);box(x-2,y+1,5,6,'#cc7b38');
+      box(x-1,y+2,3,4,'#ffe997');box(x,y+2,1,3,ivory);
+      box(x-3,y+6,7,1,brass);
+      if(!resting && !calm()) box(a-dir*7,top+1+beat%2,4,1,'#ed684b');
+    } else if(key==='chief' && resting && agent.station==='chief') {
+      // Check a docket, dip the quill, resume writing.
+      const pen=beat%31, lift=pen<20 ? 0 : 2;
+      const x=a+9, y=top+13-lift;
+      box(x-4,y,9,8,ink);box(x-3,y+1,7,5,'#e5c88c');
+      box(x-3,y+1,7,1,ivory);
+      box(x-2,y+3,2+(pen%5),1,'#694245');
+      box(x-2,y+5,3,1,'#694245');
+      const tip=x+(pen<20?pen%5-2:4);
+      for(let i=0;i<6;i++) box(tip+i,y+3-i,1,i<2?1:2,i<2?ink:ivory);
+    } else if(key==='trainer' && resting && agent.station==='trainer') {
+      const x=a-9,y=top+9+(beat%22<10?2:0);
+      box(x-1,y-3,3,6,ink);box(x-2,y+1,5,6,ink);
+      box(x-1,y+2,3,4,aqua);box(x-1,y+2,1,2,ivory);
+      if(beat%22<5) box(x,y-4-(beat%5),1,1,aqua);
+      if(beat%29===11) box(a-6,top+8,8,1,ivory);
+    }
     if(hero) {
       const v = top-8+bob(f/2);
       gem(a,v,5,ink); gem(a,v,4,brass); gem(a,v,2,ivory);
@@ -870,8 +1143,137 @@ function createShiftWorld(canvas, hooks) {
     }
   }
 
+  // Observe committed transitions only. Restoring a shift, repainting a
+  // paused frame, or enabling animation must never replay an old impact.
+  let watch=null, latch=null, strikeAt=-Infinity, slideAt=-Infinity;
+  let lastFoot=-Infinity;
+  const wakes=[];
+  function wipeEchoes() {
+    watch=latch=null;
+    strikeAt=slideAt=-Infinity;
+    wakes.length=0;
+    lastFoot=stamp;
+  }
+  function trackChanges() {
+    const count=scene.bell || 0;
+    if(calm()) wipeEchoes();
+    if(watch!==null && count>watch) strikeAt=now;
+    if(latch!==null && latch!==shutter) slideAt=now;
+    watch=count;
+    latch=shutter;
+    if(stamp!==lastFoot && stamp>=0) {
+      if(ty(player)===14 && tx(player)>=20 && tx(player)<=28) {
+        wakes.push({x:cx(player),at:stamp});
+        if(wakes.length>5) wakes.shift();
+      }
+      lastFoot=stamp;
+    }
+  }
+  function lightFloor() {
+    // Small moving pools stop at the first solid tile. Markers, controls
+    // and faces are composited later and never dimmed by the light mask.
+    function spill(x,y,r,tint) {
+      for(let j=-r;j<=r;j+=4) for(let i=-r;i<=r;i+=4) {
+        const d=i*i+j*j;
+        if(d>=r*r) continue;
+        const xx=Math.floor((x+i)/T), yy=Math.floor((y+j)/T);
+        if(floor[yy]?.[xx]!=='.' || shutter&&gate(xx,yy)) continue;
+        const mx=Math.floor((x+i*.5)/T),my=Math.floor((y+j*.5)/T);
+        if(floor[my]?.[mx]!=='.' || shutter&&gate(mx,my)) continue;
+        const opacity=d<r*r*.12?'36':d<r*r*.36?'26':d<r*r*.64?'16':'09';
+        box(x+i-2,y+j-2,4,4,tint+opacity);
+      }
+    }
+    const [x,y]=tween(previous,player,stamp,stride);
+    spill(x,y,28,'#ffca72');
+    const guard=crew.get('guard');
+    if(guard) {
+      const [a,b]=tween(guard.from,guard.p,guard.time,guard.speed);
+      spill(a+guard.dir*9,b,24,'#ff922a');
+    }
+  }
+  function submerged(f) {
+    // Wake lines trail only actual steps on the wooden crossing.
+    for(const {x,at} of wakes) {
+      const age=now-at;
+      if(age<65 || age>770) continue;
+      const r=Math.floor(age/62);
+      for(const d of [-1,1]) {
+        const y=245+r;
+        for(let i=0;i<4;i++) {
+          const a=x+d*(r+i);
+          if(a<321 || a>459 || a>364&&a<417&&y<255) continue;
+          box(a,y+(i<2?1:0),2,1,r<6?'#adf7eb':'#5cc5d3a1');
+        }
+      }
+    }
+    // Staggered crests reflect the two spillways. No noise or wall clock.
+    for(const x of [342,440]) for(let j=0;j<8;j++) {
+      const d=(j*7+f)%18;
+      box(x-13+(j*5+f)%22,246+d,3+(j%4),1,d<10?'#75e5e97a':'#5991ab70');
+    }
+    for(const x of [321,417]) for(let n=3;n<43;n++) {
+      const y=238+Math.floor(5*Math.sin(n*Math.PI/45));
+      box(x+n,y,1,3,'#191529');
+      box(x+n,y,1,1,'#c58a53');
+    }
+  }
+  function dial() {
+    const age=now-strikeAt;
+    // Four elapsed watches and a single minute hand are readings, not a timer.
+    for(let i=0;i<4;i++) {
+      const x=235+(i<2?1:-1)*17,y=146+(!i||i===3?-14:14);
+      gem(x,y,4,'#161522');
+      gem(x,y,3,watch>i?ivory:'#98614a',watch>i?brass:'#292436');
+    }
+    const angle=(scene.minute || 0)*Math.PI/90;
+    for(let i=3;i<=15;i++) {
+      const x=235+Math.sin(angle)*i,y=146-Math.cos(angle)*i*.73;
+      box(x,y,2,2,'#472838');box(x,y,1,1,ivory);
+    }
+    if(age>=1450 || calm()) return;
+    // A brass resonance runs over the procession stones toward the doors.
+    // It follows the bell counter, never an idle animation or pointer event.
+    const t=age/1450;
+    const fade=t<.28?'bd':t<.65?'84':t<.89?'4c':'24';
+    for(let i=0;i<96;i++) {
+      const a=Math.PI*i/48;
+      const r=13+Math.round(209*t);
+      const x=235+Math.sin(a)*r,y=145-Math.cos(a)*r*.71;
+      if(floor[Math.floor(y/T)]?.[Math.floor(x/T)]!=='.') continue;
+      box(x-1,y,i%3?2:4,1,'#ffde8a'+fade);
+      if(i%4===0) box(x,y-1,1,3,'#ffeaba'+fade);
+    }
+    if(age<640) aura(232,144,30+Math.floor(age/16),brass);
+  }
+  function liftGate() {
+    const t=Math.min(1,(now-slideAt)/560);
+    const travel=calm()?1:1-(1-t)**3;
+    const tint=shutter?red:aqua;
+    for(const x of [380,420]) {
+      box(x-4,85,9,26,ink);box(x-3,86,7,24,'#474255');
+      box(x-3,86,1,24,'#a79a99');
+      chain(x,83+(shutter?1:-1)*Math.round(travel*8)%4,20);
+      gem(x,91,5,ink); gem(x,91,4,'#928594','#3d3650');
+      const a=travel*Math.PI*2;
+      box(x+2*Math.sin(a),90+2*Math.cos(a),2,2,brass);
+      box(x-4,107,9,3,'#64586a');box(x-4,107,8,1,'#9290a0');
+    }
+    // The threshold always shows the actual collision state, including
+    // the first frame. Only the moving gate above it has visual inertia.
+    const y=96-Math.round(12*(shutter?1-travel:travel));
+    if(shutter || travel<1) grille(384,y,32,true,tint);
+    box(384,96,32,3,ink);box(385,97,30,1,tint);
+    if(shutter) {
+      box(384,109,32,3,ink);box(384,110,32,1,red);
+      if(t>.4 && t<1) for(let i=0;i<10;i++) {
+        box(383+i*4,109-(1+i%4)*(t-.4)*4,2,1,'#e7cba68e');
+      }
+    }
+  }
   function life(f) {
-    for(let [a,b] of [[41,95],[120,92],[321,98],[113,179],[322,176],[446,178],[204,252],[259,252]]) lamp(a,b,f);
+    dial();
+    for(const [a,b] of torches) lamp(a,b,f);
     for(let a of [175,181,282,288,215,220,244,249]) lamp(a,a<190||a>260?33:47,f,true);
     for(let j=0;j<4;j++) {
       const n=(j*5+f)%11;
@@ -888,6 +1290,7 @@ function createShiftWorld(canvas, hooks) {
       box(x-10,219,20,1,aqua);box(x-8,221,16,1,'#85c0d3');
       for(let i=0;i<12;i++) box(x-18+(i*7+f)%33,243+(i*13+f)%29,3+i%5,1,i%2?'#22647a':'#347f91');
     }
+    submerged(f);
     for(let i=0;i<23;i++) {
       const a=200+(i*53+Math.floor(f/3))%67,b=41+(i*13+91-f%91)%91;
       box(a,b,1,1,i%2?'#ffdb9f66':'#ffecbf99');
@@ -910,7 +1313,7 @@ function createShiftWorld(canvas, hooks) {
     box(262,150,5,2,alert);
     // A real shortcut seals, not the only route. The western side door and
     // the water bridge stay open for review, appeal and reassessment.
-    grille(384,96,32,shutter,shutter?red:aqua);
+    liftGate();
     if(shutter || alert===red) aura(415,138,23+f%3,red);
     box(371,130,7,14,ink);box(372,132,5,6,shutter?red:aqua);
     box(373,139,3,3,'#93605d');
@@ -951,6 +1354,16 @@ function createShiftWorld(canvas, hooks) {
       if (!bot) continue;
       const x=344+48*i, tint=chips[i];
       const atAltar=bot.station==='altar';
+      if(i===0 && scene.bell>=1) {
+        // The first watch is a historical record. Late readmission lights
+        // the live seal below, but cannot retroactively fill the missed beat.
+        box(196,46,9,2,ink);box(198,40,5,6,'#97745d');box(198,40,2,6,'#dfbb8c');
+        if(events.gap) {
+          box(199,38,2,3,ink);box(194,46,13,2,'#483340');
+        } else {
+          aura(200,38,13,brass);lamp(200,40,f,true);
+        }
+      }
       const light=atAltar ? brass : bot.stage==='isolated' ? red : bot.heard ? tint : '#514759';
       gem(x,10,4,ink);gem(x,10,3,light,ink);
       if (bot.source) box(x-1,9,3,3,ivory);
@@ -1064,6 +1477,21 @@ function createShiftWorld(canvas, hooks) {
       badges.push({x,y:b,id,p});
     }
   }
+  function foreground(px,py) {
+    // Only the feet can pass behind the near lip. Draw the upright in a
+    // thin lower strip rather than reprinting a column over a face or clue.
+    for(const y of [104,184]) for(const x of [200,280]) {
+      const above=Math.abs(px-x)<13 && py<y;
+      if(above && py+7>=y-10) {
+        box(x-8,y-8,16,4,'#12162a');box(x-7,y-8,14,1,'#89859b');
+        box(x-6,y-7,12,2,'#565571');
+      }
+    }
+    for(const x of [321,366,417,461]) if(Math.abs(px-x)<10 && py>=227 && py<=236) {
+      box(x-3,236,7,8,ink);box(x-2,236,5,7,'#714333');
+      box(x-2,236,5,2,'#d09a5d');box(x-3,240,7,1,brass);
+    }
+  }
   function occupants(f) {
     const [px,py,hop]=tween(previous,player,stamp,stride);
     // Passing sprites politely yield; the player is always drawn last.
@@ -1096,6 +1524,7 @@ function createShiftWorld(canvas, hooks) {
     }
     markers(f,px,py);
     person('hero',px,py,east,hop,null,f);
+    foreground(px,py);
   }
   function draw(ms=0) {
     scene=state?.() || {};
@@ -1134,9 +1563,11 @@ function createShiftWorld(canvas, hooks) {
     if (plate) screen.drawImage(plate,0,0);
     else terrain();
     const f=calm()?0:Math.floor(now/137);
+    trackChanges();
     life(f);
+    lightFloor();
     guide(f);
     occupants(f);
   }
-  return {draw,step,use,tap,stop,leave,reset,restore,position,stations,actors,walkTo};
+  return {draw,step,use,tap,stop,leave,reset,restore,position,stations,actors,walkTo,atlas:mapSnapshot,pathTo};
 }

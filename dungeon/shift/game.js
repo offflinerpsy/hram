@@ -453,6 +453,7 @@ function startLivingShift(doc, win, settings) {
     text('speech', speech);
     text('effect', effect);
     byId('effect').hidden = !effect;
+    delete choices.dataset.atlas;
     choices.replaceChildren();
     if (!talk.open) talk.showModal();
     talk.scrollTop = 0;
@@ -546,20 +547,200 @@ function startLivingShift(doc, win, settings) {
   function resume() {
     if (overlay === 'pause') closePanel();
   }
+  // The atlas is a paused projection, not a second world. Tile geometry,
+  // open gates and paths all come from the same world that resolves a walk.
+  // No scene tick, engine action, timer or save is started by previewing.
+  function routeAtlas(plan) {
+    if (!doc.createElementNS || !world.atlas || !world.pathTo) return null;
+    const {tiles,shutter} = world.atlas(), posts = world.stations();
+    if (!tiles?.length || !plan.every(id => posts[id])) return null;
+    const pos = world.position(), w=tiles[0].length, h=tiles.length;
+    const sheet=doc.createElement('canvas'), ctx=sheet.getContext?.('2d');
+    if (!ctx) return null;
+    const unit=16, X=x=>(x+.5)*unit, Y=y=>(y+.5)*unit;
+    sheet.width=w*unit; sheet.height=h*unit;
+    sheet.setAttribute('aria-hidden','true');
+    sheet.className='atlas-sheet';
+    const rect = (x,y,dx,dy,c) => { ctx.fillStyle=c; ctx.fillRect(x,y,dx,dy); };
+    const ink='#0a101c', amber='#ffd183', trail='#78efd8';
+    const stone = t => !t || t==='#' || t==='|' || t==='o';
+    const water = (x,y) => tiles[y]?.[x]==='~';
+    rect(0,0,w*unit,h*unit,ink);
+    for(let j=0;j<h;j++) for(let i=0;i<w;i++){
+      const t=tiles[j][i], x=i*unit,y=j*unit, seed=(i*17+j*53+i*j*7)%13;
+      if(stone(t)){
+        // Split-faced masonry: highlights on the roof, black floor contact.
+        rect(x,y,16,16,'#161c2b');
+        rect(x+1,y+1,14,10,seed<5?'#273045':'#232a40');
+        rect(x+1,y+1,14,1,'#303954');
+        if(!stone(tiles[j+1]?.[i])){
+          rect(x,y+11,16,3,'#101523'); rect(x,y+14,16,2,'#657184');
+        }
+        if(!stone(tiles[j-1]?.[i])) rect(x,y,16,2,'#69708a');
+        if(!stone(tiles[j][i-1])) rect(x,y,2,16,'#626780');
+        if(!stone(tiles[j][i+1])) rect(x+14,y,2,16,'#505c74');
+        if(t==='o'){
+          rect(x,y,16,15,ink); rect(x+2,y+1,12,10,'#7e8495');
+          rect(x+4,y+3,8,6,'#414a63'); rect(x+3,y+11,10,2,'#363f59');
+        }
+      } else if(t==='~'){
+        rect(x,y,16,16,'#102739');
+        rect(x+1+seed%6,y+3,8,2,seed<6?'#36768b':'#1f485c');
+        rect(x+5,y+11,5+seed%6,1,'#408191');
+        if(!water(i,j-1)) rect(x,y,16,2,'#0b1626');
+        if(!water(i,j+1)) rect(x,y+14,16,2,'#377182');
+      } else {
+        rect(x,y,16,16,seed<6?'#403d48':'#3c3b46');
+        rect(x,y,16,1,'#323240'); rect(x,y,1,16,'#37343f');
+        if(seed<5) rect(x+4+seed,y+7,3,1,'#50505e');
+        if(stone(tiles[j-1]?.[i])) rect(x,y,16,5,'#17192468');
+        if(t==='s'){
+          rect(x+1,y+4,14,11,'#211e28'); rect(x+1,y+2,14,10,'#554445');
+          rect(x+2,y+2,12,2,'#897061'); rect(x+3,y+7,10,2,'#362a33');
+        }
+        if(water(i,j-1)&&water(i,j+1)){
+          for(let a=0;a<16;a+=4) rect(x+a,y+1,3,14,'#8d6650');
+          rect(x,y+1,16,2,'#cf9c6a'); rect(x,y+13,16,2,'#584041');
+        }
+      }
+    }
+    // The east grille is a door, not the isolation room itself. Even when
+    // shut, the other entrance remains available via the ordinary pathfinder.
+    for(const x of [24,25]){
+      const left=x*unit, top=6*unit;
+      if(shutter) {
+        rect(left,top,16,16,'#241b29');
+        for(let k=1;k<16;k+=5) rect(left+k,top,2,16,'#df7166');
+        rect(left,top+6,16,3,'#ff9d7b');
+      } else rect(left+(x===24?0:13),top,3,16,'#6a997f');
+    }
+    const diamond=(x,y,d,color)=>{
+      for(let j=1-d;j<d;j++) rect(x-d+Math.abs(j),y+j,2*(d-Math.abs(j)),1,color);
+    };
+    const target=state.ended?'':state.nextStation;
+    for(const [id,p] of Object.entries(posts)){
+      const x=X(p.x),y=Y(p.y);
+      rect(x-1,y-12,2,10,'#b19474'); diamond(x,y,7,ink);
+      diamond(x,y,5,id===target?trail:'#d9b286'); diamond(x,y,2,ink);
+    }
+    // The only animation in the paused map is a directional ink trail.
+    const ns='http://www.w3.org/2000/svg';
+    const vector=(tag,attrs)=>{
+      const node=doc.createElementNS(ns,tag);
+      for(const [k,v] of Object.entries(attrs)) node.setAttribute(k,String(v));
+      return node;
+    };
+    const trace=vector('svg',{'aria-hidden':'true',class:'atlas-trace',
+      viewBox:'0 0 '+sheet.width+' '+sheet.height,preserveAspectRatio:'none'});
+    // A faint, non-interactive copy crosses wall plaques, so a trail
+    // never appears to dead-end at an unrelated post.
+    const over=vector('svg',{'aria-hidden':'true',class:'atlas-trace atlas-over',
+      viewBox:'0 0 '+sheet.width+' '+sheet.height,preserveAspectRatio:'none'});
+    const ghost=vector('polyline',{fill:'none',stroke:trail,'stroke-width':3,'stroke-dasharray':'7 5'});
+    over.append(ghost);
+    const shadow=vector('polyline',{fill:'none',stroke:ink,'stroke-width':6});
+    const line=vector('polyline',{fill:'none',stroke:trail,'stroke-width':3,'stroke-dasharray':'7 5'});
+    const dest=vector('rect',{width:8,height:8,stroke:ink,'stroke-width':2,fill:trail});
+    const pointer=vector('path',{d:'M0 -10 L10 0 L0 10 L-10 0 Z',fill:amber,
+      stroke:ink,'stroke-width':3,transform:'translate('+X(pos.x)+' '+Y(pos.y)+')'});
+    trace.append(shadow,line,dest,pointer);
+    const note=doc.createElement('div'), here=doc.createElement('span'), aim=doc.createElement('span');
+    note.className='atlas-note';
+    here.textContent='◆ '+(pos.room||'Вы здесь');
+    note.append(here,aim);
+    const message=doc.createElement('p');
+    message.className='atlas-goal';
+    const occupants = id => state.cases.filter(c=>c.station===id).map(c=>c.name);
+    const where = id => id==='cell'?'Камеры':station(id)?.name || names[id];
+    const work = id => {
+      if(!id || id===target || state.ended) return state.goal;
+      if(!state.started) return 'Сначала примите у Нокса ключи от смены.';
+      const people=occupants(id);
+      if(people.length && ['cell','quarantine','trainer'].includes(id))
+        return where(id)+': '+people.join(', ')+'.';
+      if(id==='guard' && state.patrol.busy)
+        return 'Нокс на задании до '+state.patrol.until+'. Экзамены подождут.';
+      const cue={
+        chief:'У Иво можно оформить приказ или оспорить меру.',
+        altar:'К хору допущено: '+state.choir.ready+' из 3. Здесь звучит молитва.',
+        cell:'Койки пусты. В галерее никого не осталось.',
+        archive:'Здесь хранятся записи дежурного и копии печатей.',
+        guard:'Нокс принимает экзамены и ходит за уликами.',
+        quarantine:'Карцер пуст. Изоляция не заменяет урок.',
+        trainer:'Ада проводит уроки. Проверку принимает Нокс.',
+        exit:'Незакрытые дела останутся сменщику.'
+      };
+      return cue[id]||state.goal;
+    };
+    const paths=Object.fromEntries(plan.map(id=>[id,world.pathTo(id)]));
+    function steps(n){
+      const last=n%10;
+      return n+' '+(n%100>=11&&n%100<=14?'шагов':last===1?'шаг':last>=2&&last<=4?'шага':'шагов');
+    }
+    const preview = id => {
+      const path=paths[id] || [], end=path.at(-1);
+      const points=[[pos.x,pos.y],...path].map(([x,y])=>X(x)+','+Y(y)).join(' ');
+      for(const pathLine of [line,shadow,ghost]) pathLine.setAttribute('points',points);
+      dest.setAttribute('visibility',end?'visible':'hidden');
+      if(end) {dest.setAttribute('x',X(end[0])-4); dest.setAttribute('y',Y(end[1])-4);}
+      const name=station(id)?.speaker;
+      const near=!end && ['guard','chief','trainer'].includes(id)&&state.npcs[id]===id;
+      aim.textContent=id?'→ '+where(id)+' · '+(end?steps(path.length):near?name:'рядом'):'Смена сдана';
+      message.textContent=(shutter?'Затвор закрыт. ':'')+work(id);
+    };
+    const wrap=doc.createElement('div');
+    wrap.className='atlas-floor';
+    wrap.append(sheet,trace,over);
+    choices.dataset.atlas='true';
+    choices.append(wrap,note,message);
+    preview(target);
+    function pin(btn,id){
+      const p=posts[id], main=btn.querySelector('strong'), small=btn.querySelector('small');
+      const actor=['chief','guard','trainer'].includes(id)?station(id).speaker:'';
+      const secondary = actor ? actor+(state.npcs[id]!==id?' · связь':'') :
+        id==='cell'?'В камерах: '+occupants(id).length :
+        id==='altar'?'Голосов: '+state.choir.ready+'/3' :
+        id==='quarantine'?(shutter?'Затвор закрыт':'Свободен'):'';
+      const full=(id==='cell'?'Камеры · ':'')+main.textContent+' · '+(small?.textContent||'')+' · '+steps(paths[id].length);
+      btn.setAttribute('aria-label',full); btn.title=full;
+      main.textContent=where(id);
+      if(small) small.textContent=secondary;
+      btn.style.setProperty('--post-x',((p.x+.5)*100/w)+'%');
+      // Keep the player's diamond clear. Place any overlapping plaque
+      // outside the hero's row ONCE on open, never under a moving cursor.
+      // At a 322px map height a 46px plaque fits within 2.58 tiles.
+      let edge=p.y-.20;
+      if(id==='quarantine' && shutter) edge=10.8;
+      if(Math.abs(pos.x-p.x)<=5 && pos.y+.5>=edge-3.4 && pos.y+.5<=edge+.8) {
+        const ceiling=p.y<=4 ? 2.7 : p.y<=9 ? 6.7 : 11.7;
+        edge=pos.y-.28>=ceiling ? pos.y-.28 : pos.y+3.94;
+      }
+      btn.style.setProperty('--post-y',(edge*100/h)+'%');
+      btn.addEventListener('pointerenter',()=>preview(id));
+      btn.addEventListener('focus',()=>preview(id));
+      btn.addEventListener('pointerleave',()=>preview(doc.activeElement?.dataset?.route || target));
+      btn.addEventListener('blur',()=>preview(target));
+      wrap.append(btn);
+    }
+    // A patrolling guard at your elbow is not the fixed watch desk.
+    return {pin,atDesk:id=>paths[id].length===0};
+  }
   function routes() {
     if (replay) return stopReplay();
-    openPanel('routes','routes','Посты и комнаты',
-      'Выберите, куда идти. По дороге можно свернуть. Приказ отдаётся только на месте.');
+    openPanel('routes','routes','Карта темницы',
+      'Выберите пост. Шаги не тратят время.');
     const plan = ['chief','altar','cell','archive','guard','quarantine','trainer','exit'];
     const ids = new Set([...plan,...Object.keys(state.stations)]);
+    const atlas = ids.size===plan.length ? routeAtlas(plan) : null;
     for (const id of ids) {
       const p = station(id);
       if (!p) continue;
-      const hint = [nearId() === id ? 'Вы здесь' : '', p.speaker !== p.name ? p.speaker : '',
+      const here = atlas ? atlas.atDesk(id) : nearId()===id;
+      const hint = [here ? 'Вы здесь' : '', p.speaker !== p.name ? p.speaker : '',
         id === state.nextStation ? 'Следующая зацепка' : ''].filter(Boolean);
       const btn = option('walk',p.name || names[id],hint.join(' · ') || role[id],
         () => { closePanel(); walkTo(id); },{route:id});
-      if (nearId() === id) btn.dataset.here = 'true';
+      if (here) btn.dataset.here = 'true';
       if (state.nextStation === id) btn.dataset.next = 'true';
       if (doc.createElementNS && plan.includes(id)) {
         const ns = 'http://www.w3.org/2000/svg';
@@ -573,6 +754,7 @@ function startLivingShift(doc, win, settings) {
         svg.append(stamp);
         btn.append(svg);
       }
+      atlas?.pin(btn,id);
     }
   }
   function price(a) {
