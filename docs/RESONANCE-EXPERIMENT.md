@@ -107,6 +107,46 @@ $$R = \left|\frac{1}{N}\sum_{k=1}^{N} e^{i\phi_k}\right|,\qquad \phi_k = 2\pi\fr
 
 Azure может выполнять полезные задачи подготовки, анализа и оценки в рамках отдельного инфраструктурного решения. Требования стартап-программы и подтверждение расходов остаются отдельной задачей; этот документ не подтверждает выполнение Tier 4.
 
+## 9. Физический выход вычислений: уточнение исследовательской задачи
+
+Уточнение от 16 декабря 2026: интерес представляет физическое поведение вычислительной аппаратуры — токи, поля, механические колебания и возможность их согласованного сложения. Предыдущий проект аудиоплеера отвечает на задачу доставки композиции, но не доказывает и не реализует управление побочными излучениями процессоров. Эти задачи необходимо различать.
+
+### Установленные физические эффекты
+
+Нагрузка вычислительной системы связана с электрическим потреблением и выделением тепла [8]. Импульсная электроника питания может создавать электромагнитные помехи; электрические пульсации способны вызывать механические колебания компонентов и платы [9]. Это реальные измеримые эффекты. Их величина и спектр зависят от конкретной аппаратуры, которую в этой работе не измеряли.
+
+Наличие колебаний не означает автоматического резонанса. Резонанс требует определённой системы и её отклика на возбуждение. Конструктивная интерференция означает сложение согласованных волн в указанной точке. Квантовая когерентность и гравитационные волны — другие понятия; нельзя заменять одно другим только потому, что везде употребляется слово «волна».
+
+### Условия согласованного сложения
+
+В фазированных решётках управляют фазами, задержками и амплитудами конкретных излучателей с учётом распространения сигнала [10]. Одновременная команда запуска программ не задаёт фазу излучения платы и не компенсирует путь от разных дата-центров до приёмника.
+
+Cloudflare Workers исполняются в управляемой платформой среде V8 isolates; запросы не привязаны гарантированно к одному и тому же экземпляру [11]. Из этой модели следует инженерное ограничение: API запуска задания не является интерфейсом фазового управления физическими излучателями. Документ не предлагает обходить изоляцию или аппаратные ограничения платформы.
+
+Для любых расчётов объединения источников сначала нужны вид волны, рабочий диапазон, положение источников и приёмника, измеренная передача сигнала, достижимая синхронизация и общий энергетический бюджет. Согласование способно перераспределить энергию в пространстве и времени; рост числа заданий не заменяет эти данные.
+
+### Близкие исследования
+
+- Фазированные решётки: управляемое усиление сигнала в выбранном направлении [10].
+- Обращение волн во времени: Prada и Fink исследовали управление массивом преобразователей по измеренному отклику среды, включая экспериментальную проверку избирательной фокусировки [12]. Это работа с акустическим полем; термин не означает изменение течения времени.
+- Физические побочные эффекты электроники: тепловые, электромагнитные и акустические процессы [8, 9]. Их существование не устанавливает влияние содержания вычислений на личные события.
+
+### Граница вывода о пространстве-времени
+
+LIGO описывает гравитационные волны как изменения геометрии пространства-времени и отмечает чрезвычайную слабость излучения обычных земных движущихся объектов [13]. Шум платы или электромагнитные помехи не являются измерением гравитационной волны. У проекта нет расчёта и измерений, позволяющих заявлять значимое управляемое воздействие вычислительной нагрузки на пространство-время, личную удачу или внешние события. Такие утверждения не включаются в критерии готовности.
+
+### Проверяемый следующий шаг
+
+Исследовательская формулировка: «Можно ли при фиксированном общем энергетическом бюджете управляемо изменить измеренную амплитуду и распределение конкретного физического сигнала в заданной точке?»
+
+Для первого лабораторного макета подходят контролируемые источники малой мощности и отдельный датчик, например акустические источники и микрофон. Это проверка суперпозиции/управления акустическим полем. Она не доказывает гипотезу воздействия дата-центров на пространство-время. Высокомощное воздействие на человека и генерация помех не являются частью предложения.
+
+До испытаний зафиксировать ожидаемый эффект, способ измерения, контрольные условия и предел различения. Сравнивать фон, отдельные источники, согласованный и рассогласованный режимы при сопоставимом энергетическом бюджете. Не считать корреляцию нагрузки и показания датчика доказательством неизвестного поля: обычные акустические, электрические и измерительные связи должны быть учтены.
+
+Если исследуется собственная аппаратура, сначала использовать обычную рабочую нагрузку и доступную телеметрию, не менять питание, аппаратные защиты и ограничения охлаждения. Эта запись не запускает нагрузочные циклы и не подтверждает наличие измерительного оборудования.
+
+**Статус уточнения:** проверены первоисточники и уточнена постановка. Физические измерения, новое оборудование, изменение облачной нагрузки и генерация экспериментальных сигналов не выполнялись.
+
 ## English implementation summary
 
 **Status: proposal only. No runtime, schedule, volume, cloud expenditure or deployment changed.** Audited source commit: `30567e69233c73c933e2e6e10f03b6070eedfa2b`.
@@ -121,6 +161,12 @@ First test preloaded local scheduling against the existing path using the same s
 
 Keep personal data and receipts private. Use the pixel city to show real pipeline states. Dungeon cases represent evidence-backed temporary quarantine of a failing version, followed by correction and independent re-evaluation. This document neither deploys that integration nor verifies Azure programme eligibility.
 
+### Physical-output clarification
+
+The clarified research interest concerns the physical output of computation itself. CPU/system load can change electrical demand, heating and incidental electromagnetic or mechanical emissions; this does not establish a controlled coherent emitter. Simultaneous workloads across data centres do not supply the propagation calibration, phase control and receiver measurements required for coherent wave combination. The audio-player proposal must not be presented as implementing that hardware hypothesis.
+
+Relevant disciplines include phased arrays and time-reversal acoustics. A controlled low-power source/receiver bench can test a specific physical field at fixed energy, with background and phase controls. Such a result concerns that measured field only. It cannot establish spacetime control or changes to personal luck. No hardware measurements, new workloads or physical emissions experiments were performed for this clarification.
+
 ## Источники / Sources
 
 1. [NIST — How Do Atomic Clocks Work?](https://www.nist.gov/atomic-clocks/how-do-atomic-clocks-work). Physical resonance, energy transitions and measured feedback.
@@ -132,3 +178,10 @@ Keep personal data and receipts private. Use the pixel city to show real pipelin
 7. [Novikov et al. — AlphaEvolve: A coding agent for scientific and algorithmic discovery](https://arxiv.org/abs/2506.13131). Research white paper; using the evaluation principle is not a claim that AlphaEvolve has been installed.
 
 Repository evidence: [feedback.py](https://github.com/offflinerpsy/hram/blob/30567e69233c73c933e2e6e10f03b6070eedfa2b/molba/src/molba/feedback.py), [resonance.py](https://github.com/offflinerpsy/hram/blob/30567e69233c73c933e2e6e10f03b6070eedfa2b/molba/src/molba/resonance.py), [mix.cjs](https://github.com/offflinerpsy/hram/blob/30567e69233c73c933e2e6e10f03b6070eedfa2b/hram-azure-p9/evening/mix.cjs).
+
+8. [Intel — Power Management in Intel Architecture Servers](https://cdrdv2-public.intel.com/840405/power_management_of_intel_architecture_servers.pdf). Background on electrical power and thermal behaviour; historical architecture white paper, not a measurement of current Hram hardware.
+9. [Texas Instruments — Lowering Audible Noise in Automotive Applications with TI's DRSS Technology](https://www.ti.com/document-viewer/lit/html/SSZT183/GUID-FAF687B2-E4E1-4100-9942-17541F8BC7EA). Switching supply emissions and mechanical coupling in components; no claim of a measured signal from a Hram host.
+10. [Analog Devices — Phased Array Antenna Patterns, Part 1](https://www.analog.com/en/resources/analog-dialogue/articles/phased-array-antenna-patterns-part1.html). Phase, path delay and coherent combination.
+11. [Cloudflare — How Workers works](https://developers.cloudflare.com/workers/reference/how-workers-works/). Managed isolates and distributed execution.
+12. [Prada & Fink, Wave Motion 20 (1994), 151–163](https://www.institut-langevin.espci.fr/IMG/pdf/PradaFink_WaveMotion_1994.pdf). Eigenmodes of the time reversal operator and experimentally checked selective focusing.
+13. [LIGO Scientific Collaboration — Gravitational-wave background](https://ligo.org/science-summaries/GW150914Stoch/). Gravitational waves and the weakness of ordinary terrestrial sources.
