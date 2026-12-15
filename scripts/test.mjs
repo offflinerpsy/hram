@@ -14,9 +14,13 @@ run(process.execPath,['--test',
  'molba/deploy/cloudflare/p4/test.mjs',
  'molba/deploy/cloudflare/p5/editor.test.mjs',
  'molba/deploy/cloudflare/p5/scholar.test.mjs',
- 'molba/deploy/cloudflare/p8/editor.test.mjs']);
+ 'molba/deploy/cloudflare/p8/editor.test.mjs',
+ 'dungeon/shift/studio/temple-origin.test.mjs',
+ 'dungeon/shift/studio/project-round.test.mjs',
+ 'dungeon/shift/studio/azure-window.test.mjs']);
 for(const name of ['test_feedback.py','test_growth.py','test_engine_scale.py']){
  run(env.PYTHON||'python3',['-m','unittest','discover','-s','molba/tests','-p',name]);
 }
 run(env.PYTHON||'python3',['test_local.py'],path.join(root,'hram-azure-p9/evening'));
 run(process.execPath,['scripts/smoke.mjs']);
+run(process.execPath,['dungeon/shift/build.mjs','--check']);
