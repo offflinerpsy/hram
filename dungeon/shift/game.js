@@ -5,8 +5,9 @@ const LIVE_DUNGEON_ORIGINS = Object.freeze([
   'https://templatefap.top'
 ]);
 function isLiveDungeonLocation(location) {
+  const path = location?.pathname;
   return !!location && LIVE_DUNGEON_ORIGINS.includes(location.origin) &&
-    /^\\/dungeon\\/?$/.test(location.pathname);
+    (path === '/dungeon' || path === '/dungeon/');
 }
 function createTempleBridge(win, publish) {
   const schema = [
