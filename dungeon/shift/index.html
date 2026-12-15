@@ -3999,6 +3999,16 @@ function createShiftAudio(win,onState) {
 </script>
   <script>
 // Owner-only P6 projection. No game actions, private fields, persistent cache or cross-origin requests.
+// Exact origins configured on the protected Hram Worker. Never use a wildcard.
+const LIVE_DUNGEON_ORIGINS = Object.freeze([
+  'https://hram.offflinerpsy.workers.dev',
+  'https://templatefap.top'
+]);
+function isLiveDungeonLocation(location) {
+  const path = location?.pathname;
+  return !!location && LIVE_DUNGEON_ORIGINS.includes(location.origin) &&
+    (path === '/dungeon' || path === '/dungeon/');
+}
 function createTempleBridge(win, publish) {
   const schema = [
     ['swarmMac', 'MacBook', 100000], ['swarmLinux', 'Linux', 100000],
@@ -4008,8 +4018,7 @@ function createTempleBridge(win, publish) {
   ];
   const empty = mode => Object.freeze({mode, snapshotAt:null, ageMs:null, cycles:null, events:null,
     nodes:Object.freeze(Object.fromEntries(schema.map(([key]) => [key,'unknown'])))});
-  const allowed = () => win.location.origin === 'https://templatefap.top' &&
-    /^\/dungeon\/?$/.test(win.location.pathname);
+  const allowed = () => isLiveDungeonLocation(win.location)
   if (!allowed()) {
     publish(empty('demo'));
     return {refresh:async () => {}, stop() {}};
@@ -5237,8 +5246,7 @@ function startLivingShift(doc, win, settings) {
   listen(win,'pageshow',() => { hidden = false; schedule(); });
 
   // Separate observation from the deterministic shift and its export.
-  const ownerPath = () => win.location?.origin === 'https://templatefap.top' &&
-    /^\/dungeon\/?$/.test(win.location.pathname);
+  const ownerPath = () => isLiveDungeonLocation(win.location)
   let receipt = null, receiptPanel = null;
   const bridge = ownerPath() ? createTempleBridge(win, next => {
     receipt = next;
