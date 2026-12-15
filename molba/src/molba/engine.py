@@ -110,7 +110,6 @@ class Worker:
         self.rng = random.Random(os.urandom(16) + str((idx, profile.family_number)).encode())
         self.ready_at = now + (idx % 4) * TICK_SECONDS
         self.pending = None
-        self.trace = b""
         self.last_id = None
         self.control = idx % 8 == 0
         self.changes = (False, False, False)
@@ -141,7 +140,6 @@ class Worker:
                                     ctx.get("current"))
         duration = min(0.03 * cycles, 2.0)
         if chorus:
-            self.trace = feedback.reading(spell["text"], cycles, self.trace)
             # Identical mean extra duration for the control and treatment arms.
             duration = feedback.shifted(duration, wall, 0. if self.control else chorus.gain)
         self.ready_at = now + duration
