@@ -5,13 +5,29 @@ from pathlib import Path
 import sqlite3
 import sys
 import time
+import urllib.request
 
 
 def sample(root, now):
     def read(name):
         return json.loads((root / (name + '.json')).read_text(encoding='utf8'))
-    swarm, lab, pulse = read('swarm'), read('p5'), read('pulse')
-    if not swarm['running'] or not 0 <= now - swarm['updated_at'] <= 100:
+    if str(root)=='loopback':
+        class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, *args):
+                return None
+        client = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect)
+        def fetch(key):
+            with client.open('http://127.0.0.1:7788/api/'+key,timeout=2) as response:
+                return json.loads(response.read(512000))
+        swarm, lab = fetch('swarm'), fetch('p5')
+        pulse = swarm['network']['mac']
+        if pulse['status'] != 'live' or swarm['status'] != 'live':
+            raise ValueError('inactive')
+    else:
+        swarm, lab, pulse = read('swarm'), read('p5'), read('pulse')
+        if not swarm['running']:
+            raise ValueError('inactive')
+    if not -2 <= now - swarm['updated_at'] <= 100:
         raise ValueError('stale swarm')
     if not -10 <= now - pulse['at']/1000 <= 100 or not -10 <= now - lab['at']/1000 <= 240:
         raise ValueError('stale input')
@@ -20,7 +36,7 @@ def sample(root, now):
                 learned=swarm['learned_uses'], readings=pulse['readings'],
                 unique=lab['local']['unique'], used=lab['local']['read'],
                 selected=lab['local']['selected'], compared=lab['cloud']['compared'],
-                editorAt=lab['cloud']['at'], lag=swarm['lag_ms'])
+                editorAt=lab['cloud']['at'], lag=pulse['lag'])
 
 
 def advance(prev, current, seconds):
