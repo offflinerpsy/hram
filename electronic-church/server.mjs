@@ -102,6 +102,13 @@ const historyPath = path.join(STATE_DIR, 'last-feed.json');
 let previous;
 try {
   const data = JSON.parse(fs.readFileSync(historyPath, 'utf8'));
+  const legacy = /господ|молит|мольб|благослов|ковен|алтар|обряд|жертв|шаман|джап|сигил|хо.опоно|псалом|аминь|литург|(?:^|[^а-яё])бог(?:а|у|ом)?(?![а-яё])/iu;
+  const visible = item => !legacy.test([item?.text,item?.rite,item?.method,item?.clan,item?.title,item?.label].join(' '));
+  if (Array.isArray(data.feed)) data.feed = data.feed.filter(visible);
+  for (const [id,items] of Object.entries(data.recent || {})) {
+    if (Array.isArray(items)) data.recent[id] = items.filter(visible);
+  }
+
   if (data.startedAt === state.startedAt && data.totalRites <= state.totalRites) previous = data;
 } catch (error) {
   if (error.code !== 'ENOENT') console.warn('История недоступна', error.message);
