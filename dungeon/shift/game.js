@@ -148,12 +148,12 @@ function startLivingShift(doc, win, settings) {
   };
   const names = {
     guard:'Нокс', chief:'Иво', trainer:'Ада', cell:'Камеры',
-    archive:'Архив', quarantine:'Карцер', altar:'Алтарь', exit:'Выход'
+    archive:'Архив', quarantine:'Карцер', altar:'Резонатор', exit:'Выход'
   };
   const role = {
     guard:'Караул', chief:'Начальник смены', trainer:'Наставница',
     cell:'Показания', archive:'Записи', quarantine:'Режим изоляции',
-    altar:'Служба', exit:'Сдача смены'
+    altar:'Резонанс', exit:'Сдача смены'
   };
   const historyKey = 'hram.warden.shift.v1';
   const makeEngine = (history = []) => createTempleShift('ru', history);
@@ -167,7 +167,7 @@ function startLivingShift(doc, win, settings) {
   const station = id => own(state.stations, id) ? state.stations[id] : null;
   const nearId = () => world.position().id || world.position().near || '';
   const firstLine = () => {
-    const opening = state.opening || 'В журнале пусто. А я слышал молитву.';
+    const opening = state.opening || 'В журнале пусто. А я слышал формулу.';
     return /^Нокс/.test(opening) ? opening : 'Нокс: ' + opening;
   };
   function toast(message = '', duration = 3800) {
@@ -789,7 +789,7 @@ function startLivingShift(doc, win, settings) {
         return 'Нокс на задании до '+state.patrol.until+'. Экзамены подождут.';
       const cue={
         chief:'У Иво можно оформить приказ или оспорить меру.',
-        altar:'К хору допущено: '+state.choir.ready+' из 3. Здесь звучит молитва.',
+        altar:'К хору допущено: '+state.choir.ready+' из 3. Здесь звучит формула.',
         cell:'Койки пусты. В галерее никого не осталось.',
         archive:'Здесь хранятся записи дежурного и копии печатей.',
         guard:'Нокс принимает экзамены и ходит за уликами.',
