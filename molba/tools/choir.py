@@ -2,6 +2,9 @@
 """Local reader and single-consumer rollback queue. Does not expose a network route."""
 import argparse
 import hashlib
+import re
+
+RELIGIOUS = re.compile(r"\b(?:бог(?:а|у|и|ов|е|ом)?\b|бож|господ|всевыш|молит|молюсь|аминь|псал|свят|благослов|ангел|аллах|христ|мольб|жертв|шаман|церк|алтар|god\b|lord\b|pray|amen\b)", re.I)
 import json
 import os
 from pathlib import Path
@@ -34,7 +37,7 @@ def request(topic, state=STATE):
 
 def main():
     parser = argparse.ArgumentParser(description='Тексты Gemma остаются на этом компьютере')
-    parser.add_argument('--undo', choices=TOPICS, help='Вернуть прежнюю проверенную мольбу')
+    parser.add_argument('--undo', choices=TOPICS, help='Вернуть прежнюю проверенную формулу')
     args = parser.parse_args()
     if not args.undo:
         selected = json.loads((ROOT/'state/choir-accepted.json').read_text())
