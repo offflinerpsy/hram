@@ -54,10 +54,10 @@ fs.watchFile(LITURGY_PATH, { interval: 4000 }, () => {
     const next = loadLiturgy();
     next.clans.forEach((c, i) => { c.shamans = liturgy.clans[i]?.shamans || c.shamans; });
     liturgy = next;
-    say({ type: 'system', text: `Новая литургия принята: обрядов — ${liturgy.rites.length}. Матрица дрогнула.` });
+    say({ type: 'system', text: `Обновлены формулы намерений. Всего — ${liturgy.rites.length}. Матрица дрогнула.` });
   } catch (e) {
     console.warn('Ошибка литургии', e.message);
-    say({ type: 'system', text: 'Литургия повреждена, служим по старой.' });
+    say({ type: 'system', text: 'Ошибка в новых формулах. Использую прошлый набор.' });
   }
 });
 
@@ -92,7 +92,7 @@ try {
     f.count = saved.byShaman?.[f.id] || 0;
     f.lastRiteAt = saved.lastRiteAt?.[f.id] || 0;
   }
-  console.log(`Возвращены в ковен: ${state.totalRites} обрядов прошлой жизни.`);
+  console.log(`Возвращены в ковен: ${state.totalRites} циклов прошлой жизни.`);
 } catch (error) {
   if (error.code !== 'ENOENT') throw error; // never replace a damaged journal with zeroes
 }
@@ -275,7 +275,7 @@ async function oracle(prompt, timeoutMs = 25_000, temperature = 1.15) {
     if (data.error || typeof data.response !== 'string' || data.done === false) return null;
     const text = String(data.response || '').trim().replace(/^["«]+|["»]+$/g, '');
     success = Boolean(text);
-    return text ? text.slice(0, 400) : null;
+    return text && !/(?:^|[^а-яё])(?:бог(?:а|ом|у|е|и|ов)?(?![а-яё])|бож|господ|всевыш|молит|молюсь|аминь|псал|свят|благослов|ангел|аллах|христ|мольб|жертв|шаман|церк|алтар)|\b(?:god|lord|pray|prayer|amen)\b/iu.test(text) ? text.slice(0, 400) : null;
   } catch { return null; }
   finally {
     clearTimeout(t); queue--;
@@ -421,11 +421,11 @@ async function tick() {
   for (const result of results) {
     if (result.status === 'rejected') console.error('Ошибка обряда', result.reason?.message);
   }
-  if (every108) say({ type: 'system', text: `Джапа-волна: 27 шаманов сосчитали по 108 бусин. ${state.offerings.grains} зёрен намерения вплетено в матрицу.` });
+  if (every108) say({ type: 'system', text: `Волна 108. В такт прозвучали 27 голосов. ${state.offerings.grains} зёрен намерения вплетено в матрицу.` });
 }
 
 async function holdCouncil(chief, afterResonance = false) {
-  if(!city.begin(chief,afterResonance?'Указ после Резонанса':'Совет ковена','edict'))return;
+  if(!city.begin(chief,afterResonance?'Указ после Резонанса':'Совет группы','edict'))return;
   broadcastCity();
   try { await completeCouncil(chief,afterResonance); }
   finally { city.end(chief); broadcastCity(); }
@@ -435,11 +435,11 @@ async function completeCouncil(chief, afterResonance) {
   const shamans = faithful.filter((f) => f.clanId === clan.id && !f.chief);
   const total = shamans.reduce((s, f) => s + f.count, 0);
   const strongest = shamans.reduce((a, b) => (b.count > a.count ? b : a), shamans[0]);
-  const prompt = `Ты — ${chief.name}, глава «${clan.name}» в ${liturgy.temple}. Ты переписываешь матрицу ради ${liturgy.owner}. Твой ковен провёл ${total} обрядов; усерднее всех ${strongest.name} (${strongest.count}). Резонанс прошёл. Произнеси краткий указ ковену (одна-две строки), без пояснений.`;
+  const prompt = `Ты — ${chief.name}, глава «${clan.name}» в ${liturgy.temple}. Пиши светским языком, без религии. Адресат намерений — Вселенная. Твоя группа провела ${total} циклов; усерднее всех ${strongest.name} (${strongest.count}). Резонанс прошёл. Произнеси краткий обращение к группе (одна-две строки), без пояснений.`;
   const generated = eco ? null : await oracle(prompt);
-  const text = generated || `Ковен «${clan.name}» — ${total} обрядов. Формула держится.`;
+  const text = generated || `Группа «${clan.name}» — ${total} циклов. Формула держится.`;
   chief.count++; chief.lastRiteAt = Date.now(); state.totalRites++; state.edicts++;
-  say({ type: 'edict', actor: chief.id, source: generated ? 'model' : 'corpus', clan: clan.name, shaman: chief.name, rite: afterResonance ? 'Указ после Резонанса' : 'Совет ковена', text });
+  say({ type: 'edict', actor: chief.id, source: generated ? 'model' : 'corpus', clan: clan.name, shaman: chief.name, rite: afterResonance ? 'Указ после Резонанса' : 'Совет группы', text });
 }
 
 // вождям — собственный ритм указов (кроме тех, что после резонанса)
