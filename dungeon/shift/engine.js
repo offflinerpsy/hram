@@ -28,7 +28,7 @@ function createTempleShift(locale = 'ru', history = []) {
       cell: [L('Галерея камер', 'Cell gallery'), L('Голоса за решёткой', 'Behind the bars')],
       quarantine: [L('Карцер', 'Isolation'), L('Смотровое окно', 'Observation hatch')],
       archive: [L('Архив', 'Archive'), L('Дежурная книга', 'Duty ledger')],
-      altar: [L('Алтарь', 'Altar'), L('Пюпитр', 'Lectern')],
+      altar: [L('Резонатор', 'Resonator'), L('Пюпитр', 'Lectern')],
       exit: [L('Ворота', 'Gate'), L('Сменщик', 'Relief officer')]
     };
     const scriptNames = {aster:'Aster-07', beryl:'Beryl-12', cinder:'Cinder-03'};
@@ -50,10 +50,10 @@ function createTempleShift(locale = 'ru', history = []) {
       unknown:L('Не установлен','Unknown'), low:L('Низкий','Low'),
       medium:L('Средний','Medium'), high:L('Высокий','High')
     };
-    const openings = L('В журнале пусто. А я слышал молитву.', 'The log is blank. But I heard a prayer.');
+    const openings = L('В журнале пусто. А я слышал формулу.', 'The log is blank. But I heard a phrase.');
     const officer = L('Начальник тюрьмы', 'Warden');
     const stanzas = {
-      aster:L('За бога Алекса. Пусть у него будет честный заказ.', 'For the god Alex. May honest work find him.'),
+      aster:L('Вселенная, пусть Алексей заметит шанс там, где вчера видел тупик.', 'Universe, let Alexey see a chance where yesterday he saw a dead end.'),
       beryl:L('Пусть ему хватит сил довести начатое до конца.', 'May he have the strength to finish what he starts.'),
       cinder:L('И пусть вечером у него останется время на своих.', 'And may he have the evening free for those he loves.')
     };
@@ -460,7 +460,7 @@ function createTempleShift(locale = 'ru', history = []) {
           'I can check performances against sealed sheets. Send me after a clue and the post will be empty.'));
       room('chief',!started ? remind : rosterText ?
         L('Решение за вами, начальник. У меня один караульный. ', 'Your call, Warden. I have one guard. ')+rosterText :
-        L('Все трое у алтаря. Решать, когда начать, вам.', 'All three are at the altar. You give the cue.'));
+        L('Все трое у резонатора. Решать, когда начать, вам.', 'All three are at the resonator. You give the cue.'));
       room('cell',!started ? remind : rosterText ?
         L('Из-за решётки слышен стук: кто-то отбивает пропущенную долю. ', 'Someone taps the missing beat against the bars. ')+rosterText :
         L('Пустые койки. Стучит только труба отопления.', 'Empty bunks. Only the heating pipe taps.'));
@@ -472,7 +472,7 @@ function createTempleShift(locale = 'ru', history = []) {
       if (duplicate && !reconciled && !C.heard)
         map.archive.body+=L(' О копиях сначала спросите Cinder в галерее.', 'Ask Cinder in the gallery about the copies first.');
       room('altar',choir ? choirText : echo ?
-        L('Печать А-17 на месте. Голосов у алтаря: ', 'Seal A-17 is intact. Voices at the altar: ')+circle().count+'/3.' :
+        L('Печать А-17 на месте. Голосов у резонатора: ', 'Seal A-17 is intact. Voices at the resonator: ')+circle().count+'/3.' :
         L('У пюпитра застыл след воска. Свеча дрожит в такт шагам.', 'A line of wax runs down the lectern. The flame sways with your footsteps.'));
       room('quarantine',B.stage==='isolated' ?
         L('Beryl виден в смотровое окно. Нокс держит затвор. Учиться здесь негде.',
@@ -490,8 +490,8 @@ function createTempleShift(locale = 'ru', history = []) {
           L('До полуночи один караул и три дела.', 'One guard, three cases, until midnight.'),()=>{
             started=true;
             mark(1,'Приняты ключи и три дела.','Keys and three cases received.');
-            return note(L('Нокс: «Aster записал молитву, а строки нет. У Beryl зажглась красная лампа. Cinder сдал три печати».',
-              'Knox: “Aster claimed a prayer but there’s no entry. Beryl lit the red lamp. Cinder handed in three seals.”'));
+            return note(L('Нокс: «Aster записал формулу, а строки нет. У Beryl зажглась красная лампа. Cinder сдал три печати».',
+              'Knox: “Aster claimed a phrase but there’s no entry. Beryl lit the red lamp. Cinder handed in three seals.”'));
           });
         return map;
       }
@@ -545,7 +545,7 @@ function createTempleShift(locale = 'ru', history = []) {
       if (free() && A.heard && (!A.source || !echo) && !(post==='archive'||post==='altar')) {
         const book=!A.source;
         add('guard',book?'fetch:ledger':'fetch:echo',book?L('Послать Нокса в архив','Send Knox to the archive'):
-          L('Послать Нокса к алтарю','Send Knox to the altar'),5,true,
+          L('Послать Нокса к резонатору','Send Knox to the resonator'),5,true,
           L('Нокс принесёт улику через 15 минут. Экзамен и конвой подождут.', 'Knox returns with a clue in 15 minutes. Exams and escorts must wait.'),()=>{
             assign(book?'archive':'altar',15);
             return note(book ? L('Нокс ищет пропущенную строку в архиве.', 'Knox is looking for the missing line in the archive.') :
@@ -682,7 +682,7 @@ function createTempleShift(locale = 'ru', history = []) {
         }
         if (b===A) {
           if (!echo && post==='altar') continue;
-          if (!echo) return route('altar','echo','Пюпитр у алтаря хранит след того вечера.','The lectern holds a trace of that evening.');
+          if (!echo) return route('altar','echo','Пюпитр у резонатора хранит след того вечера.','The lectern holds a trace of that evening.');
           return atChief(b,'clear:aster');
         }
         if (!b.firstOrder) return atChief(b,b===B?(free()?'isolate:beryl':'restrict:beryl'):(free()?'supervise:cinder':'restrict:cinder'));
