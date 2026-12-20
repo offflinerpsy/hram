@@ -45,8 +45,8 @@ def merge(data):
             raise ValueError(f"Уже есть обряд с таким кодом {key}")
         old.append({
             'id': key, 'origin': 'molba-v1', 'topic': code, 'name': title,
-            'method': 'Авторская мольба · достаток', 'weight': weight,
-            'prompt': 'Короткая мольба от первого лица о достатке и спокойствии. Образ — {rite}.',
+            'method': 'Личное намерение · достаток', 'weight': weight,
+            'prompt': 'Светская формула намерения от первого лица о достатке и спокойствии. Образ — {rite}.',
             'phrases': [s['text'] for s in source['spells'] if code in s['intentions']],
         })
     data["rites"] = old
