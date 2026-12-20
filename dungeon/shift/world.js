@@ -39,7 +39,7 @@ function createShiftWorld(canvas, hooks) {
     guard: [16, 9], quarantine: [25, 9], trainer: [4, 14], exit: [14, 15]
   };
   const chambers = {
-    chief: ['Начальник смены', 'Office'], altar: ['Придел Храма', 'Chapel'],
+    chief: ['Начальник смены', 'Office'], altar: ['Зал волн', 'Wave Hall'],
     cell: ['Камеры', 'Cells'], archive: ['Архив', 'Archive'],
     guard: ['Галерея', 'Gallery'], quarantine: ['Карцер', 'Isolation'],
     trainer: ['Мастерская', 'Workshop'], exit: ['Лестница', 'Stairs'],
