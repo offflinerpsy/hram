@@ -1,3 +1,15 @@
+const themes = [
+ ['Силы','Я замечаю усталость и даю себе передышку.','Я выбираю посильный темп и оставляю силы на завтра.','Я могу начать с короткой прогулки или отдыха.'],
+ ['Внимание','Я выбираю одно дело и даю ему десять спокойных минут.','Я записываю отвлекающие мысли и возвращаюсь к главному.','Мне достаточно увидеть один следующий шаг.'],
+ ['Устойчивость','Я могу испытывать тревогу и всё же принимать взвешенные решения.','Я отделяю то, что знаю, от того, чего опасаюсь.','Я могу попросить поддержки, когда мне трудно.'],
+ ['Эмоции','Я замечаю, что чувствую, и не тороплю себя.','Мне можно остановиться и перевести дух.','Я оставляю в этом дне место для того, что мне нравится.'],
+ ['Идеи','Какие две знакомые мне вещи можно соединить впервые?','Как бы я решил эту задачу, если бы у меня был только час?','Какую свою недавнюю находку я мог бы применить в новом деле?'],
+ ['Возможности','Я замечаю неожиданные возможности и проверяю их.','Я открыт новым знакомствам и интересным предложениям.','Я замечаю, где мой опыт может принести пользу.']
+];
+function plan(slot) {
+ const lines=themes.map(([title,...phrases],i)=>[title,phrases[(slot+Math.floor(slot/3**(i+1))+i)%3]]);
+ return lines;
+}
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 
@@ -77,7 +89,7 @@ function focusPanel(raw) {
  by('next').onclick=()=>{if(a.length){i=(i+1)%a.length;show()}};
  async function refresh(){try{const r=await fetch('/api/focus',{cache:'no-store',redirect:'error'});if(!r.ok)throw Error();const d=await r.json();if(!Array.isArray(d.lines)||d.lines.length!==6)throw Error();
  if(stamp!==d.at){stamp=d.at;a=d.lines;i=Math.floor(stamp/900000)%6;show()}
- by('time').textContent=(d.fresh?'Облако · ':'Архив · ')+new Date(stamp).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Minsk'})+' · Минск';
+ by('time').textContent=(d.fresh?'Облако · ':'Расчёт при открытии · ')+new Date(stamp).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Minsk'})+' · Минск';
  }catch{if(!a.length)by('text').textContent='Серия временно недоступна';by('time').textContent='Нет связи с облаком'}}
  refresh();setInterval(()=>{if(!document.hidden)refresh()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})})();</script>`;
  return raw.slice(0,end+10)+panel+raw.slice(end+10);
@@ -96,9 +108,9 @@ async function serve(req, env) {
   if(path==='/api/focus'){
     try {
       const row=await env.DATA.prepare('SELECT body FROM hram_focus_v1 ORDER BY slot DESC LIMIT 1').first();
-      if(!row)return reply('Pending',503);
-      const {at,checked,lines}=JSON.parse(row.body);
-      return finish(JSON.stringify({at,lines,fresh:Date.now()-checked<180000 && Date.now()-checked>=0}));
+      const now=Date.now(), slot=Math.floor(now/900000), d=row?JSON.parse(row.body):{};
+      const fresh=d.at===slot*900000 && now-d.checked>=0 && now-d.checked<180000;
+      return finish(JSON.stringify({at:slot*900000,lines:fresh?d.lines:plan(slot),fresh}));
     } catch {return reply('Unavailable',503)}
   }
   if (path === '/dungeon' || path === '/dungeon/') { const dungeon = await env.DATA.prepare('SELECT body FROM current WHERE name=?').bind('dungeon').first(); if (!dungeon) return reply('Dungeon unavailable',503); const html = await unpack(dungeon.body); return finish(html,'text/html; charset=utf-8'); }
