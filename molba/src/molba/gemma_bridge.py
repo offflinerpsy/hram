@@ -1,5 +1,8 @@
 """Локальный обмен с Gemma. Журнал владельца и семейные данные не экспортируются."""
 import hashlib
+import re
+
+RELIGIOUS = re.compile(r"\b(?:бог(?:а|у|и|ов|е|ом)?\b|бож|господ|всевыш|молит|молюсь|аминь|псал|свят|благослов|ангел|аллах|христ|мольб|жертв|шаман|церк|алтар|god\b|lord\b|pray|amen\b)", re.I)
 import json
 import sqlite3
 from contextlib import closing
@@ -20,7 +23,7 @@ def export_training_data() -> Path:
     texts = {}
     for path in sorted((ROOT / "data" / "spells").glob("*.json")):
         for spell in json.loads(path.read_text(encoding="utf-8"))["spells"]:
-            texts[spell["id"]] = spell["text"]
+            texts[spell["id"]] = (spell["title"], spell["text"])
     rows = {}
     path = ROOT / "state" / "molba.db"
     with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as conn:
@@ -29,10 +32,13 @@ def export_training_data() -> Path:
                 "FROM events ORDER BY id DESC LIMIT 20000"):
             if sid not in texts or (sid, intent) in rows:
                 continue
+            title, current_text = texts[sid]
+            if RELIGIOUS.search(title + " " + current_text):
+                continue
             rows[sid, intent] = {
                 "prompt": (f"Намерение: {intent}. Луна: {moon}. Планетарный час: {hour}. "
-                           f"Условная частота: {freq} Гц. Составь короткую мольбу."),
-                "completion": f"[{title}] {texts[sid]}",
+                           f"Условная частота: {freq} Гц. Сформулируй светское намерение от первого лица. Обращаться можно только к Вселенной."),
+                "completion": f"[{title}] {current_text}",
             }
     OUT.mkdir(exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
@@ -65,14 +71,14 @@ def import_incantations(path: Path) -> int:
             continue
         text = text.strip()
         key = (intent, text.casefold())
-        if not text or len(text) > 400 or intent not in VALID_INTENTS or key in seen:
+        if not text or RELIGIOUS.search(text) or len(text) > 400 or intent not in VALID_INTENTS or key in seen:
             continue
         seen.add(key)
         suffix = hashlib.sha256((intent + "\n" + text).encode("utf-8")).hexdigest()[:16]
-        data["spells"].append({"id": f"gemma-{suffix}", "title": "Мольба Gemma",
+        data["spells"].append({"id": f"gemma-{suffix}", "title": "Намерение Gemma",
                                "intentions": [intent], "text": text, "cycles": 9})
         accepted += 1
     if accepted:
         atomic_write(out_file, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
-    print(f"Принято {accepted} из {len(raw)} инкантаций → data/spells/gemma.json")
+    print(f"Принято {accepted} из {len(raw)} формул → data/spells/gemma.json")
     return accepted
