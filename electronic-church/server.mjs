@@ -317,7 +317,10 @@ async function completeRite(who, rite, index, order, override) {
   const began=Date.now();
   const vars = { shaman: who.name, clan: who.clan, rite: rite.name, chief: clanChief(who.clanId), n: (state.offerings[rite.offering] || 0) + 1 };
   let text, source, review;
-  if (rite.origin === 'molba-v1') {
+  if (rite.origin === 'support-v1') {
+    text = rite.phrases[index % rite.phrases.length];
+    source = 'corpus';
+  } else if (rite.origin === 'molba-v1') {
     const seed = rite.phrases[index % rite.phrases.length];
     text = seed;
     source = 'corpus';
@@ -384,6 +387,24 @@ function greatResonance() {
   });
 }
 
+// Local time governs the reading mix. No physiological data is inferred.
+const minskHour = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Minsk',hourCycle:'h23',hour:'2-digit'});
+const supportiveSets = [
+  ['Восстановление','Я замечаю, когда мне нужна передышка.','Я могу отдохнуть до того, как иссякнут силы.','Сегодня я выбираю посильный темп.','Я оставляю в дне время для еды и отдыха.','Я могу отложить часть дел до завтра.','Я прислушиваюсь к тому, как чувствует себя моё тело.'],
+  ['Ясность мысли','Я выбираю один вопрос, остальное пока подождёт.','Я записываю мысль, чтобы не держать всё в голове.','Я отделяю то, что знаю, от того, что пока предполагаю.','Мне достаточно увидеть один следующий шаг.','Я могу вернуться к сложному решению после паузы.','Я оставляю место для тишины.'],
+  ['Свежая идея','Я могу начать с маленького наброска.','Я замечаю, что можно упростить.','Я даю новой мысли время оформиться.','Я смотрю на знакомую задачу глазами другого человека.','Мне интересно, что получится, если убрать одно лишнее условие.','Я могу сохранить идею, даже если сейчас нет сил её воплотить.'],
+  ['Отдых','Сегодня я сделал достаточно.','Открытые вопросы могут подождать до утра.','Я оставляю рабочий день позади.','Сейчас мне можно просто отдыхать.','Я позволяю себе паузу без чувства вины.','Я выбираю тишину.']
+];
+function supportiveReading(now,tick) {
+  const h=Number(minskHour.format(now));
+  const night=h>=21 || h<8;
+  if(!night && tick%5===0) return null;
+  const rotation=h<11?[0,1,0,2]:h<18?[1,0,2,1]:[0,1,0,3];
+  const i=night?3:rotation[tick%4];
+  const [name,...phrases]=supportiveSets[i];
+  return {id:'support-'+i,name,phrases,method:'Личный ритм',origin:'support-v1'};
+}
+
 async function tick() {
   checkRollback();
   syncSelection();
@@ -401,9 +422,10 @@ async function tick() {
   const every108 = tickNo % 108 === 0;
   const size = every108 ? 27 : (liturgy.resonance?.waveSize ?? 4);
   const wave = nextWave(size);
-  const plan = !every108 && size===4 ? waves.take(liturgy.rites) : null;
+  const support = !every108 && supportiveReading(now,tickNo);
+  const plan = !support && !every108 && size===4 ? waves.take(liturgy.rites) : null;
   const japa = every108 && liturgy.rites.find(r=>r.id==='japa');
-  const rite = plan?.rite || japa || pick(weightedRites());
+  const rite = support || plan?.rite || japa || pick(weightedRites());
   const randomOffset = Math.floor(Math.random() * (rite.phrases?.length || 1));
   const offset = personal.phraseOffset(rite) ?? plan?.first ?? randomOffset;
   const financial=rite.origin==='molba-v1';
