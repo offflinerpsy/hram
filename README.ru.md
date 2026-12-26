@@ -1,8 +1,10 @@
 # Храм
 
-**26 декабря 2026.** [Аудит, результаты и открытые проверки](docs/AUDIT-2026-12-26.ru.md) · [трекер #8](https://github.com/offflinerpsy/hram/issues/8). База для продолжения — `game/temple-live-tier4` на `06ae6388`. Исправления в `audit/hram-2026-12-26` проходят проверку. Публикации не было.
+**26 декабря 2026.** [Ручной выпуск 4d39eb5a](https://github.com/offflinerpsy/hram/issues/14#issuecomment-8092974826) · [аудит](docs/AUDIT-2026-12-26.ru.md) · [трекер #8](https://github.com/offflinerpsy/hram/issues/8). При переносе учитывать локальные отличия узлов.
 
-[Благодарность Вселенной](docs/GRATITUDE.ru.md) · Полное письмо, 24 обращения и отдельный учёт пар с равным числом повторов. Ветка подготовки к выпуску.
+[Личный ритм](docs/PERSONAL-RHYTHM.ru.md) · Автономный опыт на 14 вечеров и исправление выбора профиля. Эти изменения проходят проверку и не развёрнуты.
+
+[Благодарность Вселенной](docs/GRATITUDE.ru.md) · Полное письмо, 24 обращения и отдельный учёт пар с равным числом повторов.
 
 [English](README.en.md) · [Редактировать в браузере](https://github.dev/offflinerpsy/hram) · [Продолжить разработку](PROJECT-HANDOFF.ru.md) · [Задачи](https://github.com/offflinerpsy/hram/issues)
 

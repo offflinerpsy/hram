@@ -1,8 +1,10 @@
 # Hram
 
-**26 December 2026.** [Audit, results and outstanding checks](docs/AUDIT-2026-12-26.ru.md) · [issue #8](https://github.com/offflinerpsy/hram/issues/8). Continue from `game/temple-live-tier4` at `06ae6388`. Changes on `audit/hram-2026-12-26` are under review. No production release.
+**26 December 2026.** [Manual release of 4d39eb5a](https://github.com/offflinerpsy/hram/issues/14#issuecomment-8092974826) · [audit](docs/AUDIT-2026-12-26.ru.md) · [issue #8](https://github.com/offflinerpsy/hram/issues/8). Review the host-specific differences before deploying.
 
-[Gratitude practice](docs/GRATITUDE.ru.md) · A letter, 24 first-person readings and separate per-node accounting for matched repetitions. Pending release.
+[Personal reading rhythm](docs/PERSONAL-RHYTHM.ru.md) · Offline 14-evening pilot and profile fallback fix in review. Neither is deployed.
+
+[Gratitude practice](docs/GRATITUDE.ru.md) · A letter, 24 first-person readings and separate per-node accounting for matched repetitions.
 
 [Русский](README.md) · [Edit in your browser](https://github.dev/offflinerpsy/hram) · [Continue development](PROJECT-HANDOFF.md) · [Issues](https://github.com/offflinerpsy/hram/issues)
 
