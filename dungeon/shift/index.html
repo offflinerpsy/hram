@@ -4018,7 +4018,7 @@ function createTempleBridge(win, publish) {
   ];
   const empty = mode => Object.freeze({mode, snapshotAt:null, ageMs:null, cycles:null, events:null,
     nodes:Object.freeze(Object.fromEntries(schema.map(([key]) => [key,'unknown'])))});
-  const allowed = () => isLiveDungeonLocation(win.location)
+  const allowed = () => isLiveDungeonLocation(win.location);
   if (!allowed()) {
     publish(empty('demo'));
     return {refresh:async () => {}, stop() {}};
@@ -4028,13 +4028,19 @@ function createTempleBridge(win, publish) {
   const mono = () => win.performance.now();
   const stamp = n => Number.isSafeInteger(n) && n >= 1000000000000 && n < 10000000000000;
   let dead = false, suspended = false, request = null, timer, expiry, lastAt = 0;
+  let offline = win.navigator?.onLine === false;
+  let lastAge = 0, lastClock = 0, lastMono = 0;
+  const elapsedSince = (start, high) => Math.ceil(Math.max(0, clock()-start, mono()-high));
   function project(data, elapsed) {
     const at = data?.snapshotAt, server = data?.sync?.cloudAt;
     if (!stamp(at) || !stamp(server) || at > server || at < lastAt ||
         data.sync.mode !== 'cloud' || data.sync.at !== at || !Array.isArray(data.nodes) ||
         data.nodes.length > 64 || !data.nodes.some(n => n?.name === 'Память · SQLite'))
       throw Error('Invalid projection');
-    const ageMs = server - at + elapsed;
+    // A retried response for the same snapshot cannot reset its age, even
+    // if an intermediary repeats an old cloudAt or the wall clock moves back.
+    const ageMs = Math.max(server - at + elapsed,
+      at === lastAt ? lastAge + elapsedSince(lastClock,lastMono) : 0);
     const stale = ageMs > 100000;
     const nodes = {}, limits = {};
     for (const [key, name, ttl] of schema) {
@@ -4042,10 +4048,10 @@ function createTempleBridge(win, publish) {
       const n = hits.length === 1 ? hits[0] : null;
       if (stamp(n?.at)) limits[key] = Math.min(100000, n.at - at + ttl);
       nodes[key] = !stamp(n?.at) || n.at > at + 10000 || !['live','stale'].includes(n.status)
-        ? 'unknown' : stale || n.status === 'stale' || server + elapsed - n.at > ttl
+        ? 'unknown' : stale || n.status === 'stale' || ageMs > limits[key]
         ? 'stale' : 'live';
     }
-    lastAt = at;
+    lastAt = at; lastAge = ageMs; lastClock = clock(); lastMono = mono();
     const count = n => Number.isSafeInteger(n) && n >= 0 ? n : null;
     return {at,ageMs,nodes,limits,cycles:count(data.cycles),events:count(data.events)};
   }
@@ -4060,7 +4066,7 @@ function createTempleBridge(win, publish) {
     const start = clock(), high = mono();
     function redraw() {
       if (dead || suspended) return;
-      const ageMs = view.ageMs + Math.ceil(Math.max(0,clock()-start,mono()-high));
+      const ageMs = view.ageMs + elapsedSince(start,high);
       let next = 100001;
       const nodes = {};
       for (const [key,status] of Object.entries(view.nodes)) {
@@ -4075,22 +4081,31 @@ function createTempleBridge(win, publish) {
     redraw();
   }
   async function refresh() {
-    if (dead || suspended || doc.hidden || request) return;
+    if (dead || suspended || offline || doc.hidden || request) return;
     win.clearTimeout(timer);
     if (!allowed()) { stop(); show(empty('demo')); return; }
     const q = new win.AbortController();
     request = q;
-    const timeout = win.setTimeout(() => q.abort(), 8000);
     const start = clock(), high = mono();
-    let view;
-    try {
+    // The deadline covers the response body too. A transport that ignores
+    // cancellation must not keep the next refresh or the UI waiting forever.
+    const cancelled = new Promise((_,reject) => {
+      q.signal.addEventListener('abort', () => reject(Error('Cancelled')), {once:true});
+    });
+    const timeout = win.setTimeout(() => q.abort(), 8000);
+    async function read() {
       const r = await win.fetch('/api/memory', {method:'GET', mode:'same-origin', credentials:'same-origin',
         redirect:'error', cache:'no-store', signal:q.signal, headers:{Accept:'application/json'}});
-      if (r.status !== 200 || r.redirected || !/^application\/json(?:;|$)/i.test(r.headers.get('content-type') || ''))
+      if (request !== q || q.signal.aborted || r.status !== 200 || r.redirected || !/^application\/json(?:;|$)/i.test(r.headers.get('content-type') || ''))
         throw Error('Unavailable');
-      const data = await r.json();
+      return r.json();
+    }
+    let view;
+    try {
+      const data = await Promise.race([read(),cancelled]);
       if (request !== q) return;
-      const elapsed = Math.ceil(Math.max(0,clock()-start,mono()-high));
+      if (!allowed()) { stop(); show(empty('demo')); return; }
+      const elapsed = elapsedSince(start,high);
       if (q.signal.aborted || elapsed >= 8000) throw Error('Timeout');
       view = project(data,elapsed);
     } catch {
@@ -4103,16 +4118,31 @@ function createTempleBridge(win, publish) {
     timer = win.setTimeout(refresh, 30000);
     show(view);
   }
+  function disconnect() {
+    offline=true;
+    discard();
+    show(empty('unavailable'));
+  }
+  function reconnect() { offline=false; void refresh(); }
   function hide() { suspended=true; discard(); show(empty('unavailable')); }
-  function resume() { suspended=false; if (!doc.hidden) void refresh(); }
+  function resume() {
+    // A frozen page can miss a network transition while in the back/forward cache.
+    suspended=false;
+    if (typeof win.navigator?.onLine === 'boolean') offline=!win.navigator.onLine;
+    if (!doc.hidden) void refresh();
+  }
   function visibility() { if (doc.hidden) hide(); else resume(); }
   function stop() {
     dead=true; discard();
     doc.removeEventListener('visibilitychange',visibility);
+    win.removeEventListener('offline',disconnect);
+    win.removeEventListener('online',reconnect);
     win.removeEventListener('pagehide',hide);
     win.removeEventListener('pageshow',resume);
   }
   doc.addEventListener('visibilitychange',visibility);
+  win.addEventListener('offline',disconnect);
+  win.addEventListener('online',reconnect);
   win.addEventListener('pagehide',hide);
   win.addEventListener('pageshow',resume);
   show(empty('unavailable'));
@@ -5266,7 +5296,7 @@ function startLivingShift(doc, win, settings) {
       const label = key => ({live:'свежие данные', stale:'устарело', unknown:'нет данных'})[nodes[key]];
       const count = n => n === null ? 'нет данных' : n.toLocaleString('ru-RU');
       if (snapshotAt === null) {
-        statusLine.textContent = 'Нет подтверждённого снимка. Проверка каждые 30 секунд.';
+        statusLine.textContent = 'Нет подтверждённого снимка. При наличии сети проверяем каждые 30 секунд.';
         swarm.textContent = result.textContent = 'Нет данных';
         return;
       }

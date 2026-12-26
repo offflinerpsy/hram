@@ -2,7 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import zlib from 'node:zlib';
-import worker from '../deploy/cloudflare/p6/worker.mjs';
+import legacy from '../deploy/cloudflare/p6/worker.mjs';
+import dashboard from '../deploy/cloudflare/focus20/dashboard.js';
+const worker=process.env.HRAM_TEST_FOCUS==='1' ? dashboard : legacy;
 
 const ISSUER='https://temple.example-access.com',OWNER='owner@example.com',AUD='temple-aud',HOST='temple.example.org';
 const originalFetch=globalThis.fetch;
@@ -128,3 +130,26 @@ test('JWKS redirects never followed',async()=>{
   try{const r=await call('/',{rows:fixtures()});assert.equal(r.status,403)}
   finally{jwksMode='ok'}
 })
+
+if(worker===dashboard){
+  test('clock anomalies never expose a fresh network phase', async()=>{
+    for(const at of [Date.now()+60000,Date.now()-101000,null]){
+      const rows=fixtures(at);
+      rows.current.swarm={at,body:pack({status:'live',network:{linked:true,phase:{period:4}}})};
+      const data=await (await call('/api/swarm',{rows})).json();
+      assert.equal(data.status,'stale');
+      assert.equal(data.network.linked,false);
+      assert.equal(data.network.phase,null);
+      assert.ok((await (await call('/api/memory',{rows})).json()).nodes.every(n=>n.status==='stale'));
+    }
+  });
+  test('independent plan works even if a focus row is missing or malformed', async()=>{
+    const req=new Request('https://'+HOST+'/api/focus',{headers:{'Cf-Access-Jwt-Assertion':await signed()}});
+    for(const row of [null,{body:'broken'},{body:'null'},{body:JSON.stringify({checked:Date.now(),at:Math.floor(Date.now()/900000)*900000,lines:[null]})}]){
+      const DATA={prepare:()=>({first:()=>row})};
+      const result=await (await dashboard.fetch(req,{ISSUER,OWNER,AUDIENCE:AUD,HOST,DATA})).json();
+      assert.equal(result.lines.length,6);
+      assert.equal(result.fresh,false);
+    }
+  });
+}

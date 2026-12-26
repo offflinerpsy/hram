@@ -157,7 +157,10 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
                                                  "learned_uses", "ceiling", "growth", "growth_steps", "interval",
                                                  "running_now", "resting_now", "lag_ms", "load_pct", "free_mib"})
                 self.assertEqual(sum(telemetry["focus"].values()),telemetry["money_60s"])
-                self.assertEqual(telemetry["money_weight"], 75)
+                # The fixture has no financial texts. Keep reporting the
+                # configured 75% only for complete corpora (test_audit_engine).
+                self.assertEqual(telemetry["money_weight"], 0)
+                self.assertEqual(telemetry["money_60s"], 0)
                 self.assertLessEqual(telemetry["money_60s"], telemetry["events_60s"])
                 self.assertFalse(telemetry["running"])
                 self.assertEqual(telemetry["workers"], 0)

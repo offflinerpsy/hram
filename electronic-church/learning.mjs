@@ -65,6 +65,7 @@ const REASONS = {
   voice: 'Нужна формула намерения от первого лица',
   topic: 'В ответе не хватает образа выбранного финансового намерения',
   repeat: 'Ответ повторяет авторский или недавний текст',
+  polarity: 'Явное отрицание цели требует проверки',
   quality: 'В ответе недостаточно самостоятельных образов',
   regression: 'Новый ответ слабее действующего варианта',
   rollback: 'Восстановлен предыдущий проверенный вариант',
@@ -138,6 +139,16 @@ function evaluate(topic, raw) {
     return { reason: 'unsafe' };
   }
   if (!FIRST_PERSON.test(plain)) return { reason: 'voice' };
+  // Conservative lexical check, not a semantic or wellbeing score. Keep
+  // protective negatives such as «не хочу тратить» eligible for review.
+  const negated = /(?:^| )не (?:хочу|желаю|буду|планирую|собираюсь) (?:[а-я]+ ){0,2}(накопить|копить|откладывать|сберегать|сберечь|пополнять|погасить|погашать|выплачивать|зарабатывать|получать)(?: |$)/u.exec(plain);
+  if (negated && ({
+    reserve: ['накопить','копить','откладывать','сберегать','сберечь','пополнять'],
+    debt_relief: ['погасить','погашать','выплачивать'],
+    business_offer: ['зарабатывать'],
+    money_surprise: ['получать'],
+    windfall: ['получать','зарабатывать']
+  })[topic]?.includes(negated[1])) return { reason: 'polarity' };
   const intent = TOPICS[topic];
   const matchesTopic = intent.words.test(plain) || words.some(word => intent.keyword?.test(word));
   if (!matchesTopic || (!words.some(moneyWord) && !intent.finance?.test(plain))) {

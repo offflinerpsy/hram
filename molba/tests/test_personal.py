@@ -33,7 +33,16 @@ class Case(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.state = Path(self.tmp.name)
-        self.corpus = json.loads((ROOT / "data/spells/prosperity.json").read_text())
+        # Exercise scheduling against explicit synthetic practices in a clean
+        # checkout. Original source/corpus checks remain in test_practices.py.
+        self.corpus = {"spells": [
+            dict(id=f"demo-{i}-{j}", intentions=[topic], text=f"Пример {i} {j}")
+            for i, topic in enumerate(personal.TOPICS) for j in range(7)]}
+        fixture_root = self.state / "fixture"
+        spells = fixture_root / "data/spells"
+        spells.mkdir(parents=True)
+        write(spells, "prosperity.json", self.corpus)
+        self.enterContext(mock.patch.object(personal, "ROOT", fixture_root))
         self.now = at("2026-12-13T13:07:11")
 
     def tearDown(self):
@@ -70,7 +79,8 @@ class Case(unittest.TestCase):
 class Schema(Case):
     def test_exact_contract_and_ranges(self):
         self.sources()
-        s = self.build()
+        with mock.patch.object(personal, "sky", return_value=QUIET_SKY):
+            s = self.build()
         self.assertEqual(set(s), KEYS)
         self.assertEqual((s["v"], s["mode"]), (1, "base"))
         self.assertIn(s["topic"], personal.TOPICS)

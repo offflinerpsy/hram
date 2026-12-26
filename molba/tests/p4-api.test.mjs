@@ -12,7 +12,7 @@ const SOURCE = process.env.MOLBA_P4_SOURCE || path.resolve(ROOT, '../electronic-
 const HAS_SOURCE = fs.existsSync(path.join(SOURCE, 'server.mjs'));
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'p4-'));
 function stage(dest, source = SOURCE) {
-  execFileSync(path.join(ROOT, '.venv/bin/python'), ['-B', path.join(ROOT, 'tools/p4_build.py'), '--dest', dest, '--source', source], { stdio: 'pipe' });
+  execFileSync(process.env.PYTHON || 'python3', ['-B', path.join(ROOT, 'tools/p4_build.py'), '--dest', dest, '--source', source], { stdio: 'pipe' });
 }
 const load = async dir => ({
   p4: await import(pathToFileURL(path.join(dir, 'p4.mjs')).href),
@@ -139,7 +139,7 @@ test('a real p4_cycle --offline result validates and drives the module', { skip:
   const dir = path.join(tmp(), 'state');
   fs.mkdirSync(dir);
   let out;
-  try { out = execFileSync(path.join(ROOT, '.venv/bin/python'), ['-B', path.join(ROOT, 'tools/p4_cycle.py'), '--offline', '--state-dir', dir], { stdio: ['ignore', 'pipe', 'pipe'] }); }
+  try { out = execFileSync(process.env.PYTHON || 'python3', ['-B', path.join(ROOT, 'tools/p4_cycle.py'), '--offline', '--state-dir', dir], { stdio: ['ignore', 'pipe', 'pipe'] }); }
   catch (e) { t.skip(`p4_cycle --offline failed: ${String(e.stderr).trim().split('\n').pop()}`); return; }
   assert.match(out.toString(), / offline /);
   const built = path.join(tmp(), 'built');

@@ -10,12 +10,11 @@ Hram is a repository containing the existing application and service code plus a
 | Cloudflare dashboard | Authenticated projection of private UI and API data | D1 with Cloudflare Access |
 | Azure processing | Embeddings, sequence optimization, speech, research archive | Managed identity, Search and Blob |
 | Evening audio | Daily event aggregation, deterministic synthesis, private delivery | Local SQLite, MP3 and receipts |
-| Dungeon prototype | Demonstration scene and controls | Browser memory only |
+| Night Shift | Seventh building, cases, trials and appeals | Browser game and read-only Hram snapshot |
 
 The deployed protected dashboard receives projections from the current producer host. Publishing its source does not remove that runtime dependency. The audio sender also remains host-dependent until migrated.
 
 Historical imports depend on neighboring `electronic-church` and `molba` directories. The export keeps that relationship and adds `hram-azure-p9` as their sibling. New portable tools resolve these paths relative to their own source.
 
 `electronic-church/public/index.html` is the assembled UI. `molba/panel` contains source fragments and historical builders under `molba/tools`. Before rebuilding, inspect the relevant builder; some builders apply migrations to a pre-existing page rather than generating every revision from scratch.
-
-The Dungeon is not integrated with the live city or engine yet. Its buttons, scores, occupants and donations are demonstration state. See the open issues and PROJECT-HANDOFF for implementation scope.
+The seventh building opens `/dungeon`. In production `focus20/dashboard.js` serves both the city and Night Shift from D1. The game reads `/api/memory` and keeps decisions local. [Data flow and verification](AUDIT-2026-12-26.ru.md).

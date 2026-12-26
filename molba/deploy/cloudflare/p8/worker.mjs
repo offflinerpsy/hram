@@ -311,6 +311,7 @@ function clean5(s,t){
  if(typeof s!=='string')return '';
  s=s.trim().replace(/[.]$/,'').replace(/ +/g,' ');
  if(!/^Я [а-яё ,\-]{30,123}$/u.test(s)||s.endsWith(',')||BANNED5.test(s)||!s.includes(LABELS[t]))return '';
+ if(/^Я не (?:хочу|желаю|буду|планирую|собираюсь) (?:накопить|копить|откладывать|сберегать|пополнять|погасить|погашать|выплачивать|зарабатывать|получать)(?: |$)/u.test(s))return '';
  if(s.split(' ').length<6||s.split(' ').length>20||/(?:^| )([а-яё]+) \1(?: |$)/u.test(s))return '';
  return s;
 }

@@ -8,6 +8,12 @@ import time
 import urllib.request
 
 
+def count(value):
+    if type(value) is not int or not 0 <= value <= 2**53 - 1:
+        raise ValueError('invalid counter')
+    return value
+
+
 def sample(root, now):
     def read(name):
         return json.loads((root / (name + '.json')).read_text(encoding='utf8'))
@@ -25,30 +31,53 @@ def sample(root, now):
             raise ValueError('inactive')
     else:
         swarm, lab, pulse = read('swarm'), read('p5'), read('pulse')
-        if not swarm['running']:
+        if swarm['running'] is not True or count(pulse['online']) != 1:
             raise ValueError('inactive')
-    if not -2 <= now - swarm['updated_at'] <= 100:
+    if not -2 <= now - swarm['updated_at'] <= 15:
         raise ValueError('stale swarm')
-    if not -10 <= now - pulse['at']/1000 <= 100 or not -10 <= now - lab['at']/1000 <= 240:
+    if not -1 <= now - count(pulse['at'])/1000 <= 15 or not -10 <= now - count(lab['at'])/1000 <= 240:
         raise ValueError('stale input')
-    return dict(events=swarm['total_events'], rate=swarm['events_60s'],
-                workers=swarm['workers'], focus=swarm['money_60s'],
+    # Both files are emitted from one telemetry snapshot. A read during
+    # publication can mix generations, even when both timestamps are fresh.
+    if (int(swarm['updated_at'] * 1000) != pulse['at']
+            or not 0 < count(pulse['started']) <= pulse['at']
+            or count(pulse['lifetime']) != count(swarm['total_events'])
+            or count(pulse['workers']) != count(swarm['workers'])
+            or not 0 < swarm['workers'] <= 10000
+            or not count(swarm['money_60s']) <= count(swarm['events_60s']) <= swarm['total_events']
+            or count(pulse['readings']) > swarm['total_events']
+            or count(swarm['learned_uses']) > swarm['total_events']):
+        raise ValueError('inconsistent snapshot')
+    editor = lab['cloud']
+    editor_at = count(editor['at']) if editor else None
+    fresh = bool(editor and editor.get('synced') is True and 0 <= now-editor_at/1000 < 2100)
+    return dict(events=swarm['total_events'], rate=swarm['events_60s'], observedAt=pulse['at'],
+                workers=swarm['workers'], focus=swarm['money_60s'], started=pulse['started'],
                 learned=swarm['learned_uses'], readings=pulse['readings'],
-                unique=lab['local']['unique'], used=lab['local']['read'],
-                selected=lab['local']['selected'], compared=lab['cloud']['compared'],
-                editorAt=lab['cloud']['at'], lag=pulse['lag'])
+                unique=count(lab['local']['unique']), used=count(lab['local']['read']),
+                selected=count(lab['local']['selected']), lag=count(pulse['lag']),
+                compared=count(editor['compared']) if fresh else None,
+                editorAt=editor_at, editorFresh=fresh)
 
 
 def advance(prev, current, seconds):
-    keys = ('events','learned','readings','unique','used','selected','compared')
-    if not prev or not current or not 30 <= seconds <= 150:
+    keys = ('events','learned','readings','unique','used','selected')
+    if not prev or not current or 'observedAt' not in prev or not 30 <= seconds <= 150:
         return dict(status='unknown')
+    if prev['started'] != current['started']:
+        return dict(status='reset')
     delta = {k:current[k]-prev[k] for k in keys}
+    if prev['editorFresh'] and current['editorFresh']:
+        delta['compared'] = current['compared'] - prev['compared']
     if min(delta.values()) < 0:
         return dict(status='reset')
-    expected = prev['nextRate'] * seconds / 60
-    return dict(status='observed', delta=delta, expected=round(expected),
-                error=round(delta['events']-expected), changed=prev['workers']!=current['workers'])
+    delta.setdefault('compared', None)
+    elapsed_ms = current['observedAt'] - prev['observedAt']
+    if elapsed_ms <= 0:
+        return dict(status='unknown')
+    expected = round(prev['nextRate'] * elapsed_ms / 60000)
+    return dict(status='observed', delta=delta, expected=expected,
+                error=delta['events']-expected, changed=prev['workers']!=current['workers'])
 
 
 def run(root, db, now):
@@ -61,7 +90,7 @@ def run(root, db, now):
         return 'duplicate'
     try:
         current = sample(root, now)
-    except (ValueError, OSError, TypeError, KeyError):
+    except (ValueError, OSError, TypeError, KeyError, AttributeError, OverflowError):
         current = {}
     prev = json.loads(last[1]) if last else {}
     dt = now-last[0] if last else 0
@@ -72,7 +101,6 @@ def run(root, db, now):
             rate = .6*rate + .4*prev['nextRate']
         current['nextRate'] = round(rate,2)
         current['nextAt'] = now+60
-        current['editorFresh'] = 0 <= now-current['editorAt']/1000 <= 2100
     db.execute('INSERT INTO episodes VALUES(?,?,?)',(now,json.dumps(current),json.dumps(result)))
     db.commit()
     return result['status']

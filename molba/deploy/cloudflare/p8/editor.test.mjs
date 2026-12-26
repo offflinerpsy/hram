@@ -78,3 +78,8 @@ test('paired comparison across deterministic minutes with more than five availab
  }
  console.log('paired improvements',wins,'of 4');
 });
+
+test('explicit negative reserve intent is filtered before ranking',()=>{
+ assert.equal(m.clean5('Я не хочу пополнять свой резерв в ближайшие годы',3),'');
+ assert.equal(m.clean5('Я спокойно пополняю свой резерв и чувствую опору',3),'Я спокойно пополняю свой резерв и чувствую опору');
+});

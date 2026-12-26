@@ -1,8 +1,10 @@
 # Hram
 
+**26 December 2026.** [Audit, results and outstanding checks](docs/AUDIT-2026-12-26.ru.md) · [issue #8](https://github.com/offflinerpsy/hram/issues/8). Continue from `game/temple-live-tier4` at `06ae6388`. Changes on `audit/hram-2026-12-26` are under review. No production release.
+
 [Русский](README.md) · [Edit in your browser](https://github.dev/offflinerpsy/hram) · [Continue development](PROJECT-HANDOFF.md) · [Issues](https://github.com/offflinerpsy/hram/issues)
 
-Source code for the personal experimental Hram application. This repository contains the pixel city, dashboard and top audio player, worker scheduler, memory, phrase selection and evaluation, Cloudflare Workers, and evening audio processing. Dungeon is an early standalone prototype of a planned city building.
+Source code for the personal experimental Hram application. This repository contains the pixel city, dashboard and top audio player, worker scheduler, memory, phrase selection and evaluation, Cloudflare Workers, and evening audio processing. The seventh city building opens Night Shift at `/dungeon`. Gameplay state stays in the browser.
 
 On 14 December 2026, the main source was imported from three working directories. The initial repository contained only the Dungeon prototype and its documentation.
 
@@ -16,7 +18,7 @@ On 14 December 2026, the main source was imported from three working directories
 | [molba/tools](molba/tools/) | Builders, phrase selection, memory, synchronization, audio publication |
 | [molba/deploy/cloudflare](molba/deploy/cloudflare/) | Workers, D1 schemas, editor, research, protected dashboard |
 | [hram-azure-p9](hram-azure-p9/) | Sequence optimization, research, Azure, speech and evening music |
-| [dungeon](dungeon/) | Early interactive Dungeon prototype |
+| [dungeon/shift](dungeon/shift/) | Night Shift game, engine and Dungeon bundle |
 | [examples](examples/) | Sample configuration and a small synthetic phrase corpus |
 | [docs](docs/) | Architecture, configuration, status and handoff |
 
@@ -40,7 +42,7 @@ npm test
 npm run engine:demo
 ```
 
-Use `npm run dungeon` to serve the separate prototype at http://127.0.0.1:8080/.
+For training run `npm run dungeon` and open http://127.0.0.1:8080/shift/. The server root still serves the early prototype.
 
 ## Develop anywhere
 

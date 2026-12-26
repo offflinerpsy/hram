@@ -340,10 +340,12 @@ def sky_signal(sky_src, now_ms):
     is live for 6 h; the source's own "cached" is honoured and never boosts."""
     at = fresh_at(sky_src, now_ms, SKY_CACHE)
     status = sky_src.get("status")
-    if at is None or status == "offline":
+    if at is None or status not in ("live", "cached"):
         return "offline", None, 0
     kp = sky_src.get("kp")
-    kp = round(float(kp), 3) if number(kp, 0, 9) else None
+    if not number(kp, 0, 9):
+        return "offline", None, 0
+    kp = round(float(kp), 3)
     if status != "cached" and now_ms - at <= SKY_FRESH:
         return "live", kp, at
     return "cached", kp, at
@@ -353,11 +355,11 @@ def cloud_signal(cloud_src, now_ms):
     """(status, slot or None, ticks, at) from cloud-source.json {v, checked, status, at, ticks, slot, gaps}."""
     at = fresh_at(cloud_src, now_ms, CLOUD_CACHE)
     status = cloud_src.get("status")
-    if at is None or status == "offline":
+    if at is None or status not in ("live", "cached"):
         return "offline", None, 0, 0
     slot, ticks = cloud_src.get("slot"), cloud_src.get("ticks")
-    slot = slot if whole(slot, 0, 4) else None
-    ticks = ticks if whole(ticks, 0, 10 ** 12) else 0
+    if not whole(slot, 0, 4) or not whole(ticks, 0, 10 ** 12):
+        return "offline", None, 0, 0
     if status != "cached" and now_ms - at <= CLOUD_FRESH:
         return "live", slot, ticks, at
     return "cached", None, ticks, at
@@ -395,20 +397,23 @@ def choose(memory, corpus, ctx):
     peak = max(total.values(), default=1)
     # Three compared variants: the calendar's pick, the least recently used, the least used.
     table = memory.stats()
-    widest = max(((now_ms - last[i]) / DAY for i in ids if i in last), default=0.0)
+    # Include unseen options in the denominator and rank before rounding.
+    elapsed_days = {i: max(0.0, min(1.0, (now_ms - last[i]) / DAY)) if i in last else 1.0
+                    for i in ids}
+    widest = max(elapsed_days.values())
     best = None
     for variant, pick in enumerate((
             cal,
             min(ids, key=lambda i: (last.get(i, -1), i)),                 # least recently used
             min(ids, key=lambda i: (total.get(i, 0), i)))):
-        elapsed = (now_ms - last[pick]) / DAY if pick in last else 1.0   # newest occurrence
-        novelty = round(max(0.0, min(1.0, elapsed)), 4)                  # share of a day
+        elapsed = elapsed_days[pick]
+        novelty = round(elapsed, 4)
         picks, mean = table.get(variant, [0, 0.0])
         learned = max(-0.1, min(0.1, (mean - 0.7) * 0.5)) if picks >= 40 else 0.0
         # Novelty counts relative to the least recently used practice, so a minute-scale
         # rotation is compared fairly while the journal keeps the plain share of a day.
-        quality = 0.5 * (novelty / widest if widest else 1.0) + 0.3 * (1 - total.get(pick, 0) / peak) \
-            + 0.2 * (1.0 if pick == cal else 0.0) + learned + ctx["signal"]
+        quality = 0.5 * (elapsed / widest if widest else 0.0) + 0.3 * (1 - total.get(pick, 0) / peak) \
+            + 0.2 * (1.0 if pick == cal else 0.0) + learned
         key = (round(quality, 6), -variant, pick)
         if best is None or key > best[0]:
             best = (key, variant, pick, novelty)
@@ -437,11 +442,9 @@ def build(state, now, corpus=None, profile=None):
     cloud_src = read_json(state / "cloud-source.json")
     sky_status, kp, sky_at = sky_signal(sky_src, now_ms)
     cloud_status, slot, ticks, cloud_at = cloud_signal(cloud_src, now_ms)
-    signal = (0.06 if sky_status == "live" and kp is not None else 0.0) \
-        + (0.04 if cloud_status == "live" else 0.0)
     ctx = dict(state=state, now=minute, number=number_, day=day_key, hour=here.hour,
                index=calendar_topic(number_, here.hour, sky_now["moon"]), slot=slot,
-               coverage=topic_coverage(state, now_ms), signal=signal)
+               coverage=topic_coverage(state, now_ms))
     memory = Memory(state / "personal-memory.db", now_ms)
     stored = memory.get(minute)
     if stored:

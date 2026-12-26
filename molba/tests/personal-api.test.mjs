@@ -192,7 +192,14 @@ test('a real snapshot written by tools/personal.py into a temporary state passes
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'personal-state-'));
   try {
     fs.writeFileSync(path.join(dir, 'profile.json'), JSON.stringify({ people: { alex: { life_path: 7 } } }));
-    const out = spawnSync('python3', [path.join(project, 'tools/personal.py'), '--once', '--state-dir', dir], { encoding: 'utf8' });
+    // The private prosperity.json is deliberately absent in a clean checkout.
+    const out = spawnSync(process.env.PYTHON || 'python3', ['-c', [
+      'from tools import personal as p',
+      'import sys',
+      'd=p.Path(sys.argv[1])',
+      "sample=p.read_json(p.ROOT.parent/'examples/spells/demo.json')",
+      "p.write_private(d/'personal.json',p.build(d,p.datetime.now(p.ZoneInfo(p.TZ)),corpus=sample))"
+    ].join('\n'), dir], { cwd: project, encoding: 'utf8' });
     assert.equal(out.status, 0, out.stderr);
     const raw = JSON.parse(fs.readFileSync(path.join(dir, 'personal.json'), 'utf8'));
     assert.match(raw.reason, /число (?:[1-9]|один|два|три|четыре|пять|шесть|семь|восемь|девять)/);

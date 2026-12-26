@@ -12,15 +12,21 @@ def roll(s,at,force=False):
   con.execute('CREATE TABLE IF NOT EXISTS events(key TEXT PRIMARY KEY,at INTEGER,theme INTEGER,hash TEXT,heard INTEGER)')
   con.execute('CREATE INDEX IF NOT EXISTS by_time ON events(at)')
   since=(at+10800000)//DAY*DAY-10800000-DAY
-  edge=con.execute('select coalesce(max(at),0) from events').fetchone()[0]
+  # A fresh P5 row must not cut off a lagging P4 import.
+  con.execute('CREATE TABLE IF NOT EXISTS cursors(source TEXT PRIMARY KEY,at INTEGER NOT NULL)')
   for dbname in ('p4-lab.db','p5-lab.db'):
+   prior=con.execute('SELECT at FROM cursors WHERE source=?',(dbname,)).fetchone()
+   edge=prior[0] if prior and not force and (at+10800000)%DAY>=120000 else 0
+   newest=edge
    c=sqlite3.connect((s/dbname).as_uri()+'?mode=ro',uri=True,timeout=.5)
    try:
     for i,ts,topic,text in c.execute('SELECT id,at,topic,text FROM picks WHERE at>=? AND at<=?',(max(since,edge-600000),at)):
      if topic not in ('windfall','money_surprise','business_offer','reserve','debt_relief'):continue
+     newest=max(newest,ts)
      tag=('windfall','money_surprise','business_offer','reserve','debt_relief').index(topic)
      finger=hashlib.sha256((' '.join(text.casefold().split())).encode()).hexdigest()
      con.execute('INSERT OR IGNORE INTO events VALUES(?,?,?,?,0)',(hashlib.sha256(i.encode()).hexdigest(),ts,tag,finger))
+    con.execute('INSERT OR REPLACE INTO cursors VALUES(?,?)',(dbname,newest))
    finally:c.close()
   h=sqlite3.connect((s/'hram-memory.db').as_uri()+'?mode=ro',uri=True,timeout=.5)
   try:

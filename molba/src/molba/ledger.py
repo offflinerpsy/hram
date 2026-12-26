@@ -27,6 +27,10 @@ CREATE TABLE IF NOT EXISTS swarm_ledger(
   last_sample_at REAL NOT NULL
 );
 INSERT OR IGNORE INTO swarm_ledger VALUES(1, 0, -1);
+CREATE TABLE IF NOT EXISTS swarm_learning(
+  singleton INTEGER PRIMARY KEY CHECK (singleton=1),
+  learned_uses INTEGER NOT NULL CHECK (learned_uses>=0)
+);
 
 CREATE TABLE IF NOT EXISTS swarm_intentions(
   intention TEXT PRIMARY KEY,
@@ -136,9 +140,31 @@ def reconcile_legacy(conn, second):
         conn.execute("DELETE FROM swarm_seconds WHERE second < ?", (second - 59,))
 
 
-def record_batch(conn, counts, new_workers, sample, wall_time):
+def resume_learned_uses(conn, previous):
+    """Seed once from legacy telemetry, then trust only committed counts."""
+    with conn:
+        conn.execute("BEGIN IMMEDIATE")
+        row = conn.execute("SELECT learned_uses FROM swarm_learning WHERE singleton=1").fetchone()
+        if row is not None:
+            return row[0]
+        initial = previous if type(previous) is int and 0 <= previous <= total_events(conn) else 0
+        conn.execute("INSERT INTO swarm_learning VALUES(1,?)", (initial,))
+        return initial
+
+
+def record_batch(conn, counts, new_workers, sample, wall_time, *, learned_uses=0):
     """Write the whole batch or roll it back, including its sample and rate."""
     second = int(wall_time)
+    total = sum(events for events, _ in counts.values())
+    if type(learned_uses) is not int or not 0 <= learned_uses <= total:
+        raise ValueError("Invalid learned count")
+    if not all(type(n) is int and n > 0 and type(c) is int and c >= n
+               for n, c in counts.values()):
+        raise ValueError("Invalid event or cycle count")
+    events, cycles = counts.get(sample.intention, (0, 0))
+    if (not events or type(sample.cycles) is not int or sample.cycles < 1
+            or cycles - sample.cycles < events - 1 or (events == 1 and cycles != sample.cycles)):
+        raise ValueError("Sample inconsistent with batch")
     with conn:
         conn.execute("BEGIN IMMEDIATE")
         cursor, last_sample = conn.execute(
@@ -164,12 +190,17 @@ def record_batch(conn, counts, new_workers, sample, wall_time):
             grouped.append((intent, detail_events, detail_cycles,
                             events - detail_events, cycles - detail_cycles))
         conn.executemany(ADD_INTENT_COUNTS.format("VALUES(?,?,?,?,?)"), grouped)
+        if learned_uses:
+            conn.execute(
+                "INSERT INTO swarm_learning VALUES(1,?) ON CONFLICT(singleton) DO UPDATE "
+                "SET learned_uses=swarm_learning.learned_uses+excluded.learned_uses",
+                (learned_uses,),
+            )
         conn.executemany("INSERT OR IGNORE INTO swarm_workers VALUES(?)",
                          ((name,) for name in new_workers))
         conn.executemany(ADD_FOCUS.format("VALUES(?,?,?)"),
                          ((second, key, pair[0]) for key, pair in counts.items()))
-        conn.execute(ADD_SECOND_COUNTS.format("VALUES(?,?)"),
-                     (second, sum(events for events, _ in counts.values())))
+        conn.execute(ADD_SECOND_COUNTS.format("VALUES(?,?)"), (second, total))
         conn.execute("DELETE FROM swarm_focus WHERE second < ?", (second - 59,))
         conn.execute("DELETE FROM swarm_seconds WHERE second < ?", (second - 59,))
 
@@ -210,6 +241,11 @@ def metrics(conn, second):
 
 def focus_last_minute(conn, second):
     counts = dict(conn.execute(
-        "SELECT intention,SUM(events) FROM swarm_focus WHERE second BETWEEN ? AND ? GROUP BY intention",
-        (second - 59, second)))
+        f"""SELECT intention,SUM(events) FROM (
+            SELECT intention,events FROM swarm_focus WHERE second BETWEEN ? AND ?
+            UNION ALL
+            SELECT intention,COUNT(*) FROM events WHERE {AFTER_CURSOR} AND ts >= ? AND ts < ?
+            GROUP BY intention
+        ) GROUP BY intention""",
+        (second - 59, second, utc_timestamp(second - 59), utc_timestamp(second + 1))))
     return {key: counts.get(key, 0) for key in FINANCE}

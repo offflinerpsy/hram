@@ -10,7 +10,7 @@ never printed. Nothing but a fixed public URL is requested, and only on this Mac
 import os
 import argparse
 import json
-import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -127,10 +127,16 @@ def parse_kp(text, now):
         if not isinstance(row, dict) or row.get('Kp') in (None, ''):
             continue
         try:
-            kp = float(row['Kp'])
-            tag = str(row['time_tag']).strip().replace(' ', 'T')
+            raw = row['Kp']
+            if type(raw) not in (float, int) and not (
+                    isinstance(raw, str) and re.fullmatch(r'[0-9]+(?:\.[0-9]+)?', raw.strip())):
+                continue
+            kp = float(raw)
+            tag = str(row['time_tag']).strip()
+            if not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?Z?', tag):
+                continue
             at = datetime.fromisoformat(tag[:19]).replace(tzinfo=timezone.utc).timestamp() * 1000
-        except (TypeError, ValueError, KeyError):
+        except (TypeError, ValueError, KeyError, OverflowError):
             continue
         item = {'kp': kp, 'at': int(at)}
         if 0 <= kp <= 9 and at <= now + 600000 and now - at < 48 * 3600000 and \

@@ -5,7 +5,9 @@ def upload(root,push,save):
     s=Path(__file__).resolve().parents[2]/'hram-azure-p9/state'
     r=root/'state/voice9-uploaded.json'
     x=json.loads((s/'audio.json').read_text())
-    if r.exists() and json.loads(r.read_text()).get('sha256')==x['sha256']:return x['produced']
+    old=json.loads(r.read_text()) if r.exists() else {}
+    if old.get('sha256')==x['sha256'] and old.get('produced')==x['produced']:
+        return x['produced']
     audio=(s/'voice.mp3').read_bytes()
     if not (10000<len(audio)<1350000 and hashlib.sha256(audio).hexdigest()==x['sha256']):raise ValueError('voice size/checksum')
     at=int(x['produced'])

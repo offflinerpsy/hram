@@ -1,5 +1,11 @@
 # Hram — continuation handoff
 
+**26 December 2026.** [Audit, results and outstanding checks](docs/AUDIT-2026-12-26.ru.md) · [issue #8](https://github.com/offflinerpsy/hram/issues/8). Continue from `game/temple-live-tier4` at `06ae6388`. Changes on `audit/hram-2026-12-26` are under review. No production release.
+
+Use `focus20/dashboard.js`, `focus20/worker.mjs` and `dungeon/shift/index.html`. Disregard historical `--page` instructions. Release requires separate authorization, version checks and rollback preparation.
+
+## Archive from 14 December · historical context only
+
 Updated 14 December 2026, Europe/Minsk. Canonical repository: https://github.com/offflinerpsy/hram, branch main. Begin with the current repository and open issues, not reconstructed chat memory.
 
 ## Owner intent
@@ -75,4 +81,4 @@ The Dungeon page is now live at `https://hram.offflinerpsy.workers.dev/dungeon`,
 
 The unauthenticated `/dungeon` request was verified to redirect to the existing Cloudflare Access login with `/dungeon` as its return path. The D1 HTML was decompressed and verified against `dungeon/index.html` (SHA-256 `4822fdae7a076dc56c5e63417ac2a1b0f71009386aef0f0f8480cce8714ee084`).
 
-For repeatable manual sync, `molba/tools/p6_sync.py --page` now writes both `ui` and `dungeon` snapshots to D1. The Worker source `molba/deploy/cloudflare/p6-domain-20261214/main.mjs` serves the protected `/dungeon` path. GitHub issue #6 is closed as completed. The Dungeon remains a separate demo route, not yet a building inside the main city scene; trials, appeals and donations are still demo-only.
+> **Obsolete.** This command is disabled to preserve both pages.

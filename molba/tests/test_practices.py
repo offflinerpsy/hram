@@ -72,7 +72,10 @@ class ContentTests(TestCase):
             asyncio.run(engine.run_swarm(1080, max_seconds=3.4,state_dir=path))
             t=json.loads((path/'swarm.json').read_text())
             self.assertGreater(t["learned_uses"],0)
-            self.assertEqual(t['corpus_size'],96)
+            # The portable demo and private installation have different sizes.
+            public_only = list((ROOT / 'data/spells').glob('*.json')) == [ROOT / 'data/spells/demo.json']
+            expected = len(json.loads((ROOT.parent / 'examples/spells/demo.json').read_text())['spells']) if public_only else 96
+            self.assertEqual(t['corpus_size'],expected)
             self.assertEqual(t['learned'],5)
             self.assertLessEqual(t["money_60s"], t["events_60s"])
             self.assertNotIn(data[0]['text'],json.dumps(t,ensure_ascii=False))
