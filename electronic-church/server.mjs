@@ -299,8 +299,8 @@ const fill = (s, vars) => s.replaceAll('{shaman}', vars.shaman).replaceAll('{cla
 const clanChief = (clanId) => liturgy.clans.find((c) => c.id === clanId)?.chief || '—';
 
 function weightedRites() {
-  const h = new Date().getHours();
-  const ok = (r) => r.hour == null || Math.abs(h - r.hour) <= (r.window ?? 1);
+  const h = Number(minskHour.format(new Date()));
+  const ok = (r) => r.hour == null || Math.min(Math.abs(h - r.hour), 24 - Math.abs(h - r.hour)) <= (r.window ?? 1);
   const rites = liturgy.rites.filter((r) => (r.weight ?? 1) > 0 && ok(r));
   const bag = [];
   for (const r of rites) for (let i = 0; i < (r.weight ?? 1); i++) bag.push(r);
@@ -378,12 +378,12 @@ function greatResonance() {
   state.resonances++;
   for (const f of faithful) { f.count++; f.lastRiteAt = Date.now(); }
   state.totalRites += faithful.length;
-  const hour = new Date().getHours();
+  const hour = Number(minskHour.format(new Date()));
   const reps = hour < 12 ? 3 : hour < 18 ? 6 : 9; // метод 3-6-9: утро/день/вечер
   say({
     type: 'resonance',
     rite: 'Великий Резонанс',
-    text: `${faithful.length} голосов произнесли формулу владельца ×${reps}: «${liturgy.intent} ${liturgy.seal}»`,
+    text: `${faithful.length} участников · общий такт · символический множитель ×${reps}: «${liturgy.intent} ${liturgy.seal}»`,
   });
 }
 
@@ -450,7 +450,7 @@ async function tick() {
   for (const result of results) {
     if (result.status === 'rejected') console.error('Ошибка обряда', result.reason?.message);
   }
-  if (every108) say({ type: 'system', text: `Волна 108. В такт прозвучали 27 голосов. ${state.offerings.grains} зёрен намерения вплетено в матрицу.` });
+  if (every108) say({ type: 'system', text: `Волна 108. Завершено чтений ${done} из ${size}. ${state.offerings.grains} зёрен намерения вплетено в матрицу.` });
 }
 
 async function holdCouncil(chief, afterResonance = false) {
@@ -464,7 +464,7 @@ async function completeCouncil(chief, afterResonance) {
   const shamans = faithful.filter((f) => f.clanId === clan.id && !f.chief);
   const total = shamans.reduce((s, f) => s + f.count, 0);
   const strongest = shamans.reduce((a, b) => (b.count > a.count ? b : a), shamans[0]);
-  const prompt = `Ты — ${chief.name}, глава «${clan.name}» в ${liturgy.temple}. Пиши светским языком, без религии. Адресат намерений — Вселенная. Твоя группа провела ${total} циклов; усерднее всех ${strongest.name} (${strongest.count}). Резонанс прошёл. Произнеси краткий обращение к группе (одна-две строки), без пояснений.`;
+  const prompt = `Ты — ${chief.name}, глава «${clan.name}» в ${liturgy.temple}. Пиши светским языком, без религии. Адресат намерений — Вселенная. Твоя группа провела ${total} циклов; усерднее всех ${strongest.name} (${strongest.count}). Резонанс прошёл. Произнеси краткое обращение к группе (одна-две строки), без пояснений.`;
   const generated = eco ? null : await oracle(prompt);
   const text = generated || `Группа «${clan.name}» — ${total} циклов. Формула держится.`;
   chief.count++; chief.lastRiteAt = Date.now(); state.totalRites++; state.edicts++;

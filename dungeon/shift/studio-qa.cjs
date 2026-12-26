@@ -354,7 +354,16 @@ async function uiTest(){
     'Unexpected bell or choir count');
   check(d.observed.step.some(x=>!x[1])&&d.observed.step.some(x=>x[1]),'Missing hero or guard steps');
   const saved=d.api.save(),prior=[...d.store];
-  d.press('replay');for(let i=0;i<2800&&!d.dialog.open;i++)d.frame();
+  d.press('replay');
+  let reachedFinal=false;
+  for(let i=0;i<2800&&!d.dialog.open;i++){
+    d.frame();
+    if (!d.dialog.open && !reachedFinal && d.get('walk').dataset.ended==='true') {
+      same(d.api.view(),head.trace.final,'Replayed orders did not reproduce the final state');
+      reachedFinal=true;
+    }
+  }
+  check(reachedFinal,'Replay returned to the original debrief before the last decision');
   check(d.dialog.open&&d.dialog.dataset.panel==='debrief','Replay did not return to results');
   same(d.api.save(),saved,'Replay overwrote decisions');same([...d.store],prior,'Replay overwrote save');
   check(!d.cues().slice(events.length).some(e=>['bell','recite'].includes(e.type)),'Repeated bell or choir');
@@ -405,13 +414,23 @@ async function uiTest(){
   restored.dom.fire('visibilitychange');await flush();
   check(!restored.cues().length&&restored.r.active().every(s=>s.loop),'Stale cue on return');
   restored.api.destroy();
+  // Two tabs loaded before either one issued an order. Simulate a delayed
+  // storage event so the pre-write read must also detect the other tab.
+  const sharedStore=new Map(), firstTab=mount('quiet',sharedStore), secondTab=mount('quiet',sharedStore);
+  await firstTab.enter(); await secondTab.enter();
+  firstTab.act('guard/report'); firstTab.act('cell/hear:aster');
+  const current=sharedStore.get('hram.warden.shift.v1');
+  secondTab.act('guard/report');
+  check(secondTab.get('save').dataset.error==='1' && sharedStore.get('hram.warden.shift.v1')===current,
+    'Stale tab overwrote more recent decisions');
+  firstTab.api.destroy();secondTab.api.destroy();
   const damaged=new Map([['hram.warden.shift.v1','{"forged":true}']]);
   const reset=mount('quiet',damaged);await reset.enter();
   check(!reset.api.save().length&&reset.api.view().minute===0&&reset.get('save').dataset.error==='1',
     'Damaged save restored capabilities or silently disappeared');
   reset.act('guard/report');check(damaged.get('hram.warden.shift.v1')==='{"forged":true}','Damaged save overwritten');
   reset.api.destroy();
-  console.log('UI double: same 22-action path sound/quiet/missing; exam failure and rollback; both first bells; midnight; restore/replay and visibility');
+  console.log('UI double: same 22-action path sound/quiet/missing; exam failure and rollback; both first bells; midnight; restore, full replay, two tabs and visibility');
   if(wav)writeWav([early.d.r.samples,missed.d.r.samples,trial.d.r.samples]);
 }
 function writeWav(groups){
@@ -448,7 +467,7 @@ async function templeViewTest() {
   function source(origin) {
     const at=1800000000000;
     return {location:{origin,pathname:'/dungeon/',assign(p){check(p==='/','bad city URL');city++}},
-      Date,performance:{now:()=>0},AbortController:class {signal={aborted:false};abort(){this.signal.aborted=true;}},
+      Date,performance:{now:()=>0},AbortController,
       fetch:async (url,init)=>{
         ++calls;
         check(url==='/api/memory'&&init.method==='GET'&&init.redirect==='error'&&init.mode==='same-origin','unexpected network');

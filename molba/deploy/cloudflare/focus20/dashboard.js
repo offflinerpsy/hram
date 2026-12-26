@@ -108,8 +108,13 @@ async function serve(req, env) {
   if(path==='/api/focus'){
     try {
       const row=await env.DATA.prepare('SELECT body FROM hram_focus_v1 ORDER BY slot DESC LIMIT 1').first();
-      const now=Date.now(), slot=Math.floor(now/900000), d=row?JSON.parse(row.body):{};
-      const fresh=d.at===slot*900000 && now-d.checked>=0 && now-d.checked<180000;
+      const now=Date.now(), slot=Math.floor(now/900000);
+      let d;
+      try { d=row && JSON.parse(row.body); } catch { d=null; }
+      const fresh=Boolean(d && d.at===slot*900000 && Number.isSafeInteger(d.checked) &&
+        now-d.checked>=0 && now-d.checked<180000 &&
+        Array.isArray(d.lines) && d.lines.length===6 &&
+        d.lines.every(x=>Array.isArray(x)&&x.length===2&&x.every(s=>typeof s==='string'&&s.length>0)));
       return finish(JSON.stringify({at:slot*900000,lines:fresh?d.lines:plan(slot),fresh}));
     } catch {return reply('Unavailable',503)}
   }
@@ -139,14 +144,18 @@ async function serve(req, env) {
       if (!id || !Object.hasOwn(data, id)) return reply("Not found", 404);
       data = data[id];
     }
+    const now = Date.now();
+    const stale = !Number.isSafeInteger(row.at) || row.at <= 0 || now-row.at > 100000 || row.at-now > 10000;
     if (endpoint === "memory") {
-      data.sync = { mode: "cloud", at: row.at, cloudAt: Date.now() };
-      if (Date.now() - row.at > 1e5) for (const n of data.nodes) n.status = "stale";
+      data.sync = { mode: "cloud", at: row.at, cloudAt: now };
+      if (stale) for (const n of data.nodes) n.status = "stale";
     }
     data.snapshotAt = row.at;
-    if (Date.now() - row.at > 1e5) {
+    if (stale) {
       if (endpoint === "swarm") {
         data.network.linked = false;
+        data.network.phase = null;
+        data.network.reason = "stale";
         for (const n of ["mac", "linux"]) if (data.network[n]) data.network[n].status = "stale";
         data.status = "stale";
       }

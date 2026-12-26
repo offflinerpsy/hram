@@ -17,13 +17,16 @@ export function slotFor(at, previous) {
 // Missed slots between two real runs. A replay or a late call adds nothing.
 export function gapsBetween(previousAt, at) {
   if (!int(previousAt) || previousAt <= 0 || at <= previousAt) return 0;
-  return Math.floor((at - previousAt) / SLOT) - 1;
+  return Math.max(0, Math.floor((at - previousAt) / SLOT) - 1);
 }
 
 export function parseKpTime(tag) {
   if (typeof tag !== 'string') return NaN;
   const m = /^(\d{4}-\d\d-\d\d)[ T](\d\d):(\d\d):(\d\d)(?:\.\d+)?Z?$/.exec(tag.trim());
-  return m ? Date.parse(`${m[1]}T${m[2]}:${m[3]}:${m[4]}Z`) : NaN;
+  if (!m) return NaN;
+  const stamp = m[1]+'T'+m[2]+':'+m[3]+':'+m[4]+'Z';
+  const at = Date.parse(stamp);
+  return Number.isFinite(at) && new Date(at).toISOString().replace('.000Z','Z') === stamp ? at : NaN;
 }
 
 // Official feed: array of rows, either objects {"time_tag":"…T06:00:00","Kp":0.0,…} or
@@ -36,7 +39,9 @@ export function parseKp(text, now) {
   for (const row of data) {
     const item = Array.isArray(row) ? (typeof row[0] === 'string' && row.length >= 2 ? {time_tag: row[0], Kp: row[1]} : null) :
       (row && typeof row === 'object') ? row : null;
-    const kp = Number(item?.Kp);
+    if (typeof item?.Kp !== 'number' && !(typeof item?.Kp === 'string' &&
+        /^[0-9]+(?:\.[0-9]+)?$/.test(item.Kp.trim()))) continue;
+    const kp = Number(item.Kp);
     const at = parseKpTime(item?.time_tag);
     if (!item || item.Kp == null || item.Kp === '' || !Number.isFinite(kp) || kp < 0 || kp > 9 ||
         !Number.isFinite(at) || at > now + 10 * MINUTE || now - at >= 48 * 60 * MINUTE) continue;
@@ -93,9 +98,10 @@ export async function tick({DB, fetch: fetchImpl = globalThis.fetch}, now = Date
       .bind(...values, at).run();
     if (r.meta.changes !== 1) return {at, ran: false, sky};
   } else {
-    await DB.prepare(
+    const r = await DB.prepare(
       'INSERT OR IGNORE INTO pulse(id,at,ticks,slot,kp,sky_at,gaps,sky_try) VALUES (1,?,?,?,?,?,?,?)')
       .bind(...values).run();
+    if (r.meta.changes !== 1) return {at, ran: false, sky};
   }
   return {at, ran: true, sky, slot, ticks, gaps, kp};
 }

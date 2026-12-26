@@ -61,7 +61,7 @@ A prepared event database is required at `hram-azure-p9/evening/state/scores.db`
 
 ## Cloudflare
 
-The latest imported protected dashboard entry is `molba/deploy/cloudflare/p6-domain-20261214/main.mjs`. It validates Cloudflare Access JWT signature, issuer, audience, owner identity, hostname and expiry. Preserve these checks.
+The protected dashboard entry checked on 26 December is `molba/deploy/cloudflare/focus20/dashboard.js`. Its companion `focus20/worker.mjs` updates a 15-minute slot each minute. See [Focus](../molba/deploy/cloudflare/focus20/README.md). The `p6-domain-20261214` export and its template are historical. Never publish via the disabled `--page` path. It validates Cloudflare Access JWT signature, issuer, audience, owner identity, hostname and expiry. Preserve these checks.
 
 Copy `wrangler.example.jsonc` to a private `wrangler.local.jsonc`, configure the target account and D1 binding, and set the real Access application variables. The template disables workers.dev exposure. Configure Access and your hostname before serving private data. Do not point a demo at production D1.
 

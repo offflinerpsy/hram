@@ -48,13 +48,15 @@ class Corpus:
         for path in sorted(folder.glob("*.json")):
             data = json.loads(path.read_text(encoding="utf-8"))
             for spell in data.get("spells", []):
+                if not isinstance(spell.get("text"), str) or not spell["text"].strip():
+                    raise EngineError(f"Пустой текст формулы в {path.name}")
                 spell["tradition"] = data["tradition"]
                 self.spells.append(spell)
-                for intention in spell["intentions"]:
+                for intention in dict.fromkeys(spell["intentions"]):
                     self.by_intention.setdefault(intention, []).append(spell)
 
     def for_intention(self, intention: str) -> list:
-        return self.by_intention.get(intention, self.spells)
+        return self.by_intention.get(intention, [])
 
 
 class Profile:
@@ -76,8 +78,9 @@ def db(path: Path = None, *, timeout=30) -> sqlite3.Connection:
     try:
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("PRAGMA synchronous=NORMAL")
-        if not ledger.has_ledger(conn) or not conn.execute(
-                "SELECT 1 FROM sqlite_master WHERE name='swarm_focus' AND type='table'").fetchone():
+        if not ledger.has_ledger(conn) or conn.execute(
+                "SELECT COUNT(*) FROM sqlite_master WHERE name IN ('swarm_focus','swarm_learning') "
+                "AND type='table'").fetchone()[0] != 2:
             conn.executescript("BEGIN IMMEDIATE;\n" + SCHEMA + "\nCOMMIT;")
     except BaseException:
         conn.close()
@@ -110,28 +113,38 @@ class Worker:
         self.rng = random.Random(os.urandom(16) + str((idx, profile.family_number)).encode())
         self.ready_at = now + (idx % 4) * TICK_SECONDS
         self.pending = None
+        self.pending_text = None
+        self.from_choir = False
         self.last_id = None
-        self.control = idx % 8 == 0
+        # Version 2: one control per complete octet. Rotate its position so
+        # each block of 32 covers all four start offsets in both arms.
+        # Deterministic stratification, not independent random assignment.
+        self.control = idx % 8 == (idx // 8) % 8
         self.changes = (False, False, False)
 
     def start(self, now, pools, intentions, weights, ctx, moon, learned=None, chorus=None, wall=0):
-        if chorus:
+        self.changes = (False, False, False)
+        # The fixed-mass policy requires complete coverage. For sparse corpora
+        # sample only the available base weights, never an unrelated text.
+        if chorus and len(intentions) == len(adaptive.INTENT_WEIGHTS):
             draw = self.rng.random() * 100
-            self.changes = (False, False, False)
             if draw < feedback.MASS:
                 intention, self.changes = chorus.decide(draw)
             else:
-                # Leave all non-financial probabilities unchanged.
-                intention = self.rng.choices(intentions[5:], weights=weights[5:], k=1)[0]
+                other = [(key, w) for key, w in zip(intentions, weights) if key not in MONEY_INTENTS]
+                topics, relative = zip(*other)
+                intention = self.rng.choices(topics, weights=relative, k=1)[0]
         else:
             intention = self.rng.choices(intentions, weights=weights, k=1)[0]
         # Keep at least 7/8 of the selection probability on the original pool.
         variants = learned and learned.get(intention)
-        pool = variants if variants and self.rng.randrange(8) == 0 else pools[intention]
+        self.from_choir = bool(variants) and self.rng.randrange(8) == 0
+        pool = variants if self.from_choir else pools[intention]
         spell = self.rng.choice(pool)
         if chorus and len(pool) > 1 and spell["id"] == self.last_id:
             spell = pool[(pool.index(spell) + self.rng.randrange(1, len(pool))) % len(pool)]
         self.last_id = spell["id"]
+        self.pending_text = spell["text"]
         cycles = pick_count(spell.get("cycles", 9), self.idx)
         if ctx.get("money_now") and intention in MONEY_INTENTS:
             cycles *= 2
@@ -246,12 +259,12 @@ def writer_lease(state):
 
 
 def _publish(state, conn, workers, running_now, corpus_size, running, growth, learned,
-             learned_uses, chorus=None):
+             learned_uses, chorus=None, money_weight=adaptive.FINANCIAL_WEIGHT):
     now = time.time()
     events, cycles, recent = ledger.metrics(conn, int(now))
     focus = ledger.focus_last_minute(conn, int(now))
     telemetry = {
-        "focus": focus, "money_60s": sum(focus.values()), "money_weight": adaptive.FINANCIAL_WEIGHT,
+        "focus": focus, "money_60s": sum(focus.values()), "money_weight": money_weight,
         "learned": sum(map(len, learned.values())), "learned_uses": learned_uses, **growth.telemetry(),
         "updated_at": now, "workers": workers, "total_events": events,
         "total_cycles": cycles, "events_60s": recent, "corpus_size": corpus_size,
@@ -290,9 +303,13 @@ async def run_swarm(n_workers=None, stop: asyncio.Event = None, max_seconds: flo
 async def _schedule(state, conn, corpus, profile, stop, stop_path, max_seconds, on_ready):
     loop = asyncio.get_running_loop()
     deadline = loop.time() + max_seconds if max_seconds is not None else math.inf
-    weights = profile.intention_weights()
+    weights = {key: weight for key, weight in profile.intention_weights().items()
+               if corpus.for_intention(key)}
+    if not weights:
+        raise EngineError("В корпусе нет формул с поддерживаемыми намерениями")
     pools = {intention: corpus.for_intention(intention) for intention in weights}
     intentions, probabilities = list(weights), list(weights.values())
+    money_weight = round(100 * sum(weights.get(k, 0) for k in MONEY_INTENTS) / sum(probabilities))
     workers = []
     seen = {name for (name,) in conn.execute("SELECT worker FROM swarm_workers")}
     context = None
@@ -301,7 +318,11 @@ async def _schedule(state, conn, corpus, profile, stop, stop_path, max_seconds, 
     config_error = None
     growth = adaptive.Growth(state)
     chorus = feedback.configured(state)
-    learned, learned_uses = {}, chorus.learned_uses if chorus else 0
+    previous = wire.read(state / 'swarm.json').get('learned_uses')
+    if not wire.count(previous):
+        previous = chorus.learned_uses if chorus else 0
+    learned, learned_uses = {}, ledger.resume_learned_uses(conn, previous)
+    digest = b""
     persisted = object()
     link = None
 
@@ -343,6 +364,8 @@ async def _schedule(state, conn, corpus, profile, stop, stop_path, max_seconds, 
 
             counts = {}
             finished = 0
+            batch_digest = digest
+            batch_uses = 0
             sample = None
             new_workers = set()
             wall = time.time()
@@ -365,17 +388,24 @@ async def _schedule(state, conn, corpus, profile, stop, stop_path, max_seconds, 
                     control += int(worker.control)
                     for index, changed in enumerate(worker.changes):
                         changes[index] += int(changed)
-                learned_uses += int(record.spell_id.startswith("choir-"))
+                # Process every cycle locally, including events omitted from
+                # the sampled log. Neither text nor digest leaves this process.
+                batch_digest = feedback.reading(worker.pending_text, cycles, batch_digest)
+                batch_uses += int(worker.from_choir)
                 if random.randrange(finished) == 0:
                     sample = record
                 if worker.name not in seen:
                     new_workers.add(worker.name)
                 worker.pending = None
+                worker.pending_text = None
                 worker.ready_at = now + golden_delay(worker.idx)
 
             if finished:
                 completed = time.time()
-                ledger.record_batch(conn, counts, new_workers, sample, completed)
+                ledger.record_batch(conn, counts, new_workers, sample, completed,
+                                    learned_uses=batch_uses)
+                digest = batch_digest
+                learned_uses += batch_uses
                 if chorus:
                     chorus.phase.add(int(completed * 1000), finished - control, control)
                     chorus.readings += finished
@@ -389,7 +419,7 @@ async def _schedule(state, conn, corpus, profile, stop, stop_path, max_seconds, 
             if now >= telemetry_at:
                 running_now = sum(worker.pending is not None for worker in workers)
                 _publish(state, conn, len(workers), running_now, len(corpus.spells), True,
-                         growth, learned, learned_uses, chorus)
+                         growth, learned, learned_uses, chorus, money_weight)
                 if chorus and chorus.site == 1 and link is None:
                     link = asyncio.create_task(wire.bridge(state))
                 telemetry_at = now + TELEMETRY_SECONDS
@@ -406,7 +436,7 @@ async def _schedule(state, conn, corpus, profile, stop, stop_path, max_seconds, 
         if link:
             link.cancel()
             await asyncio.gather(link, return_exceptions=True)
-        _publish(state, conn, 0, 0, len(corpus.spells), False, growth, learned, learned_uses, chorus)
+        _publish(state, conn, 0, 0, len(corpus.spells), False, growth, learned, learned_uses, chorus, money_weight)
 
 
 async def run_until_stopped(n_workers=None, *, state_dir=None, corpus_dir=None, on_ready=None):

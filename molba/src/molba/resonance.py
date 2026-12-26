@@ -50,7 +50,8 @@ def golden_delay(worker_index: int, base: float = 25.0) -> float:
     """Персональный интервал воркера: φ^((i mod 7)-3) × base, 7–170 с."""
     k = (worker_index % 7) - 3
     delay = base * (PHI ** k)
-    return round(min(170.0, max(7.0, delay)) * (1.0 + random.uniform(-0.1, 0.1)), 2)
+    jittered = delay * (1.0 + random.uniform(-0.1, 0.1))
+    return round(min(170.0, max(7.0, jittered)), 2)
 
 
 def binaural_pair(carrier_hz: float, beat_hz: float) -> tuple:
@@ -60,5 +61,5 @@ def binaural_pair(carrier_hz: float, beat_hz: float) -> tuple:
 def pick_count(spell_cycles: int, worker_index: int) -> int:
     """Цикл «зарядки» — сакральное число, согласованное с заклинанием."""
     if spell_cycles in SACRED_COUNTS:
-        return spell_cycles
+        return int(spell_cycles)
     return SACRED_COUNTS[worker_index % len(SACRED_COUNTS)]

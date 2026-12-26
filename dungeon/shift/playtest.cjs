@@ -257,12 +257,15 @@ function storyChecks() {
         getCase(after(id==='beryl'?'archive/trace':'archive/copies'),id).weights),
       'held-out tasks reused practice inputs or weights stayed unchanged: '+id);
   }
-  must(branch.last.ended && branch.last.ending==='complete' && branch.last.debrief,'missing complete outcome');
-  must(branch.last.choir.performed && branch.last.cases.every(b=>b.stage==='singing'&&b.prayer)
-    && /Алекса/.test(branch.last.choir.text),'missing final service');
+  must(branch.last.ended && branch.last.ending==='complete' && branch.last.clock==='23:05' && branch.last.debrief,'missing complete outcome');
+  const verses=branch.last.cases.map(b=>b.prayer);
+  must(branch.last.choir.performed && branch.last.choir.ready===3 && verses.length===3 &&
+    new Set(verses).size===3 && branch.last.cases.every(b=>b.stage==='singing' && b.verified && b.prayer.trim()) &&
+    branch.last.choir.text===verses.join(' ') && branch.last.debrief.includes(branch.last.choir.text) &&
+    branch.last.choir.text.includes('Алексей'),'missing final service');
   denied(branch.e,'exit','finish'); denied(branch.e,'altar','recite');
   const early=play(['guard/report','exit/finish']).last;
-  must(early.ended && early.ending && early.ending!==branch.last.ending && early.debrief!==branch.last.debrief,
+  must(early.ended && early.ending==='handover' && early.clock==='21:05' && !early.choir.performed && early.debrief!==branch.last.debrief,
     'premature handover identical to full shift');
   const failTrace=[...clean.slice(0,clean.indexOf('trainer/fit:beryl:scope')),'guard/exam:beryl'];
   const fail=play(failTrace), failed=getCase(fail.last,'beryl');
@@ -300,10 +303,10 @@ function branchChecks() {
     !sent.cases[0].source && returned.cases[0].source && !returned.patrol.busy,
     'guard errand not a real alternative to fetching both clues');
   const partial=play([...clean.slice(0,5),'exit/finish']).last;
-  must(partial.ending==='partial' && partial.choir.ready===1 && !partial.choir.performed,'partial outcome');
+  must(partial.ending==='partial' && partial.clock==='21:25' && partial.choir.ready===1 && !partial.choir.performed,'partial outcome');
   const late=play(['guard/report','chief/hold:aster','chief/appeal:aster',...clean.slice(1,-2),
     'archive/reset','archive/reconcile','altar/recite','exit/finish']);
-  must(late.last.ending==='late' && late.last.events.restored && late.last.events.strike &&
+  must(late.last.ending==='late' && late.last.clock==='23:25' && late.last.choir.performed && late.last.events.restored && late.last.events.strike &&
     late.last.events.duplicate && late.last.events.reconciled && late.last.events.reset,
     'appeal/incident history absent from late ending');
   const quick=play(['guard/report','cell/hear:beryl','archive/trace','chief/isolate:beryl','quarantine/review']);
@@ -324,6 +327,55 @@ function branchChecks() {
   console.log('Other endings:',partial.ending,partial.clock,late.last.ending,late.last.clock,'; midnight automatic');
 }
 
+// Reproducible mixed legal paths, including late decisions and recovery.
+// Never use labels to select an action. A locale change must preserve all orders.
+function propertyChecks() {
+  const seed=48271, trials=128;
+  let rng=seed, steps=0, rejected=0;
+  const random=()=>((rng=Math.imul(1664525,rng)+1013904223>>>0)/4294967296);
+  const outcomes={complete:0,late:0,partial:0,handover:0};
+  for (let i=0;i<trials;i++) {
+    const engine=game.createTempleShift();
+    let v=engine.view();
+    while (!v.ended) {
+      const at='trial '+i+' '+v.clock;
+      const suggested=available(v,v.nextStation,v.nextAction);
+      must(suggested,'unavailable next action at '+at);
+      const choices=Object.values(v.stations).flatMap(room=>room.actions
+        .filter(a=>a.id!=='finish' || v.minute>=175)
+        .map(a=>[room.id,a]));
+      const [id,action]=!choices.length || random()<(i%5)/4 ?
+        [v.nextStation,suggested] : choices[Math.floor(random()*choices.length)];
+      if (action.confirm) {
+        must(!engine.act(id,action.id,{approve:'true'}).ok,'non-boolean confirmation at '+at);
+        rejected++;
+      }
+      must(engine.act(id,action.id,{approve:true}).ok,'legal action refused at '+at);
+      const next=engine.view();
+      steps++;
+      must(next.minute===v.minute+action.cost && next.minute<=180 &&
+        (next.ended || next.minute>v.minute),'bad clock at '+at);
+      const isolated=getCase(next,'beryl').order==='isolated';
+      must(next.doors.quarantine===!isolated && (!isolated ||
+        next.patrol.busy && next.patrol.station==='quarantine'),'guard or door at '+at);
+      must(!next.patrol.busy || !next.stations.guard.actions.some(a=>/^(exam|fetch):/.test(a.id)),
+        'guard double-booked at '+at);
+      must(next.cases.every(b=>!['released','singing'].includes(b.stage) ||
+        (b.verified && b.proven && b.controlPassed===8 && b.passed===8)), 'unverified release at '+at);
+      must(next.minute<90 || next.events.meal,'missing meal at '+at);
+      v=next;
+    }
+    must(Object.hasOwn(outcomes,v.ending) && !v.patrol.busy &&
+      v.cases.every(b=>!b.order && b.access==='closed'),'unfinished handover trial '+i);
+    outcomes[v.ending]++;
+    const history=engine.save(), en=game.createTempleShift('en',history);
+    must(en.view().ending===v.ending && en.view().minute===v.minute && same(en.save(),history) &&
+      same(en.setLocale('ru'),v),'save/locale replay trial '+i);
+  }
+  must(Object.values(outcomes).every(n=>n>0),'mixed paths missed an ending');
+  console.log('Seed',seed,trials,'replays',steps,'steps',rejected,'rejected confirmations',outcomes);
+}
+
 // Optional, fail-fast real-browser checks. No HTTP server, live pages, or model calls.
 async function browserChecks() {
   let chromium;
@@ -331,7 +383,7 @@ async function browserChecks() {
   const browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_PATH || undefined});
   const home='https://shift.invalid/dungeon/shift/index.html', key='hram.warden.shift.v1';
   try {
-    for (const [width,height] of [[1366,768],[390,844],[320,568]]) {
+    for (const [width,height] of [[1366,768],[1440,900],[390,844],[320,568]]) {
       const phone=width<500, errors=[];
       const ctx=await browser.newContext({viewport:{width,height},hasTouch:phone,isMobile:phone,
         reducedMotion:phone?'reduce':'no-preference',serviceWorkers:'block'});
@@ -495,5 +547,6 @@ geometryChecks();
 patrolChecks();
 storyChecks();
 branchChecks();
+propertyChecks();
 if (process.argv.includes('--browser')) browserChecks().catch(e=>{console.error(e);process.exitCode=1});
 else console.log('No browser requested. DOM, focus, drawing quality and touch layout not certified.');
