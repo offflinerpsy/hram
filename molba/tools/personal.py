@@ -167,21 +167,17 @@ def sky(now):
             "planet": CHALDEAN[(CHALDEAN.index(ruler) + index) % 7], "ok": True}
 
 
-def numerology(profile, day):
-    """Personal number from the local profile's life path and today's date. The date of
-    birth is never read here and nothing personal leaves this function."""
+def owner_life_path(profile):
+    """Use only the owner's compiled symbol. Absence is distinct from the digit 9."""
     people = profile.get("people") if isinstance(profile, dict) else None
-    life = family = 0
-    if isinstance(people, dict):
-        person = people.get("alex")
-        if not isinstance(person, dict):
-            first = next(iter(people.values()), None)
-            person = first if isinstance(first, dict) else {}
-        life = person.get("life_path")
-    value = profile.get("family_number") if isinstance(profile, dict) else None
-    family = value if isinstance(value, int) and not isinstance(value, bool) else 0
-    life = life if isinstance(life, int) and not isinstance(life, bool) and 1 <= life <= 9 \
-        else (family if 1 <= family <= 9 else 0)
+    person = people.get("alex") if isinstance(people, dict) else None
+    life = person.get("life_path") if isinstance(person, dict) else None
+    return life if whole(life, 1, 9) else None
+
+
+def numerology(profile, day):
+    """Calendar-only seed if the owner is unavailable. Never borrow a relative's data."""
+    life = owner_life_path(profile) or 0
     return reduce_number(life + reduce_number(day.year) + reduce_number(day.month)
                          + reduce_number(day.day)) or 9
 
@@ -435,6 +431,7 @@ def build(state, now, corpus=None, profile=None):
         corpus = read_json(ROOT / "data" / "spells" / "prosperity.json")
     if profile is None:
         profile = read_json(state / "profile.json")
+    has_owner = owner_life_path(profile) is not None
     number_ = numerology(profile, here)
     sky_now = sky(now)
     mode, until, next_focus = plan(now, number_, numerology(profile, here + timedelta(days=1)))
@@ -460,14 +457,14 @@ def build(state, now, corpus=None, profile=None):
     # only fresh public signals and the profile's money hours add, never beyond BOOST_MAX.
     # Kp 0 is a real quiet reading and adds nothing.
     boost = 1.0
-    if mode == "focus":
+    if has_owner and mode == "focus":
         boost = FOCUS_OFFLINE + (FOCUS_SKY * kp / 9 if sky_status == "live" and kp is not None
                                  else 0.0) \
             + (FOCUS_CLOUD if cloud_status == "live" else 0.0) \
             + (FOCUS_HOUR if sky_now["planet"] in MONEY_HOURS else 0.0)
     boost = round(min(BOOST_MAX, boost), 2)
     reason = " · ".join(["час " + sky_now["planet"], "луна " + sky_now["moon"],
-                         "число " + NUMBER_RU[number_],
+                         "число " + NUMBER_RU[number_] if has_owner else "общий календарь",
                          "фокус-окно" if mode == "focus" else "фоновый ритм",
                          TOPIC_RU.get(topic, topic), VARIANTS[variant] if variant in (0, 1, 2) else "календарь"])
     return {

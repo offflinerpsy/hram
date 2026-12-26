@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Храм · Личный ритм</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#faf2df;--gold:#f5cd82;--sea:#96d8c7;--quiet:#b4bdc9;--line:#344559}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#1c3548 0,transparent 64%),#0d1727;color:var(--paper);font:16px/1.55 system-ui,sans-serif;min-height:100vh}
+main{width:min(100% - 32px,744px);margin:auto;padding:30px 0 54px}header,.row{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:18px}
+.brand,.label{font:bold 12px/1.5 system-ui;letter-spacing:.15em;color:var(--sea);text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:13px;color:var(--gold);font-size:14px;letter-spacing:.24em}
+.mark{display:inline-block;width:15px;height:15px;transform:rotate(45deg);border:3px double var(--gold);background:#f5cd8233;box-shadow:0 0 18px #f0bc6644}
+small,footer,.muted{font-size:14px;color:var(--quiet)}
+h1,h2,blockquote{font:normal 1em/1.2 Georgia,'Times New Roman',serif;text-wrap:balance}
+h1{font-size:clamp(37px,7.3vw,64px);margin:0 0 14px;letter-spacing:-.038em}
+h2{font-size:clamp(25px,4.2vw,33px);margin:0 0 10px}p{margin:0 0 12px}#intro{max-width:36em;margin:0 auto;color:#c3ced7}
+#stage{text-align:center;padding:clamp(24px,5vw,46px) 0 22px}
+blockquote{font-size:clamp(22px,4vw,31px);line-height:1.36;max-width:34em;margin:14px auto 20px}
+#practice{position:relative;border:1px solid #42576b;background:#112034e8;padding:clamp(19px,4.2vw,36px);border-radius:20px;margin:24px 0 20px}
+button,summary,.upload{font:inherit;color:var(--paper);cursor:pointer;touch-action:manipulation}
+button,.upload{border-radius:12px;padding:12px 20px;line-height:1.3;min-height:47px;border:1px solid var(--line);background:#1b2b40}
+button.primary{background:var(--gold);border-color:var(--gold);color:#1c2029;font-weight:660;min-width:min(244px,100%)}
+button:hover,.upload:hover{border-color:var(--sea);filter:brightness(1.07)}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--sea);outline-offset:4px}
+button:disabled{opacity:.48;cursor:default}button.link{background:none;border:none;color:var(--sea);padding-inline:8px}
+#controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+#progress{display:grid;grid-template-columns:repeat(14,1fr);gap:5px;margin:10px 0 0}
+#progress span{height:5px;background:var(--line);border-radius:4px}
+#progress [data-state=done]{background:var(--sea)}#progress [data-state=today]{background:var(--gold)}#progress [data-state=miss]{background:repeating-linear-gradient(135deg,#9b7771 0 2px,transparent 2px 4px)}
+#progress span:nth-child(7){margin-right:5px}
+#rating{display:grid;grid-template-columns:repeat(11,1fr);gap:5px;margin:14px 0 2px}
+#rating button{padding:0;min-width:0;border-radius:9px}
+#rating [aria-pressed=true]{color:#08212a;background:var(--sea);font-weight:bold}
+#status{margin:15px auto 0;max-width:40em;color:var(--quiet);font-size:14px}
+details{border-top:1px solid var(--line);padding:14px 0;color:#c0cad5}
+summary{font-weight:600;list-style-position:inside}details p{margin:12px 0 0}
+#meter{margin:14px auto 0}#seconds{font-variant-numeric:tabular-nums;font-size:18px;color:var(--quiet)}
+#cue{height:55px;display:grid;place-items:center}
+#cue i{width:23px;height:23px;background:#567079;border:1px solid var(--sea);transform:rotate(45deg);border-radius:3px}
+#cue[data-on=true] i{background:var(--gold);border-color:var(--gold);box-shadow:0 0 33px #f6ca8199}
+#notice{color:#ffddac;margin:10px 0;white-space:pre-line}#notice:empty{display:none}
+#score{padding:16px 0 0}#score b{color:var(--sea)}
+#ops{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}#ops>*{font-size:14px}
+footer{margin-top:24px} [hidden]{display:none!important}
+@media(max-width:590px){main{padding-top:19px}header small{font-size:12px}#rating{grid-template-columns:repeat(6,1fr)}#practice{margin-top:16px}#stage{padding-top:24px}#controls button{width:100%}blockquote{font-size:22px}button{padding:12px 9px}}
+</style>
+<main>
+<header><span class="brand"><i class="mark"></i>Храм</span><small>Благодарность · 60 секунд</small></header>
+<p id="volatile" hidden role="status">Хранилище браузера недоступно. Данные останутся только в открытой вкладке. Сохрани JSON внизу страницы после занятия, чтобы продолжить завтра.</p>
+<section id="stage" aria-labelledby="title">
+<h1 id="title" tabindex="-1">Личный ритм</h1>
+<p id="intro">Когда легче почувствовать связь с миром — при свободном чтении или с подсказкой в твоём темпе?</p>
+<div id="practice">
+<div class="label" id="theme"></div>
+<blockquote id="words"></blockquote>
+<div id="meter" hidden><div id="cue" aria-hidden="true"><i></i></div><span id="seconds"></span></div>
+<div id="scale" hidden><div id="rating" role="group" aria-label="Чувство связи с миром от нуля до десяти"></div>
+<div class="row muted"><span>0 · не чувствую</span><span>10 · очень сильно</span></div></div>
+</div>
+<div id="controls"></div>
+<p id="status" role="status"></p>
+<div id="notice" role="alert"></div>
+<div id="score" hidden></div>
+</section>
+<section id="record"><div class="row"><strong id="day"></strong><small id="counts"></small></div><div id="progress" aria-hidden="true"></div></section>
+<footer>
+<details><summary>Как проходят 14 вечеров</summary>
+<p>Выбери удобное время около вечерней минуты. На каждый день назначена одна фраза из «Храма». Через неделю в тот же день повторится тот же текст и сменится режим. День меняется в 04:00 по Минску.</p>
+<p>Каждый раз прочитай фразу три раза для настройки. Нажимай на кнопку в начале каждого чтения и ещё раз в конце. Так мы оценим привычный интервал между началами фраз. Дыши как удобно.</p>
+<p>Оцени чувство связи с миром и начни минуту. В один вечер золотой ромб подсказывает начало следующего чтения. В другой вечер читай свободно. После минуты ответь на тот же вопрос. Любой ответ подходит, включая ноль.</p>
+<p>Порядок назначается один раз. Выход из вкладки или остановка прерывают попытку. Пропуски останутся пропусками. Итог после двух недель — средняя разность изменений внутри полных пар. Это личная подсказка с возможным эффектом ожидания. Пульс и дыхание здесь не измеряются.</p></details>
+<details><summary>Мои данные и резервная копия</summary>
+<p>При старте первой минуты этот файл сохраняет на устройстве план, отметки времени, темп и две оценки. Доступ к записям есть у тех, кто пользуется тем же профилем браузера. Никакой отправки на сервер, микрофона и доступа к датчикам.</p>
+<p>Открывай тот же файл в том же браузере. Локальное хранение может быть недоступно в режиме предпросмотра или исчезнуть после очистки. Сохрани копию после занятия. Восстановление доступно при пустой истории.</p>
+<div id="ops"><button id="export">Сохранить JSON</button><button id="restore">Загрузить копию</button><input type="file" accept=".json,application/json" id="file" hidden><button id="reset" class="link">Удалить серию</button></div>
+<p id="msg" role="status"></p></details>
+</footer>
+</main>
+<script>
+'use strict';
+/* STUDY */
+const $=id=>document.getElementById(id), key='hram.rhythm.v1';
+let storage;
+try{
+  storage=localStorage;
+  storage.getItem(key);
+}catch{
+  storage=null;
+  $('volatile').hidden=false;
+}
+let plan=null, stored=null, index=0, phase='home', taps=[], period, selected, raf=0, started, frames=[], elapsed;
+const now=()=>Date.now(), today=()=>dayAt(now());
+const num=x=>x.toLocaleString('ru',{maximumFractionDigits:2});
+function message(s){$('notice').textContent=s}
+function load(){
+  try{
+    if(storage)stored=storage.getItem(key);
+    plan=stored===null?null:parsePlan(stored,now());
+    return true;
+  }catch{message('Не удалось прочитать историю. Проверь разрешение на хранение данных и часы устройства.');return false}
+}
+function save(p){
+  try{
+    if(storage&&storage.getItem(key)!==stored)throw Error('other tab');
+    const next=JSON.stringify(p);
+    try{storage?.setItem(key,next)}catch{
+      storage=null;
+      $('volatile').hidden=false;
+    }
+    stored=next;plan=p;return true;
+  }catch{message('Запись недоступна или открыта другая вкладка. Проверь данные и заново открой файл.');return false}
+}
+function button(label,fn,kind='primary'){
+  const b=document.createElement('button');b.type='button';b.className=kind;b.textContent=label;
+  b.onclick=fn;$('controls').append(b);return b;
+}
+function stage(mode,title,info,status=''){
+  phase=mode;
+  $('title').textContent=title;$('intro').textContent=info;$('status').textContent=status;
+  $('controls').replaceChildren();$('scale').hidden=true;$('meter').hidden=true;
+  $('score').hidden=true;$('practice').hidden=false;
+  $('export').disabled=!plan||mode==='run';$('reset').disabled=mode==='run'||mode==='after';
+  $('restore').disabled=!!plan||mode!=='home';message('');
+  if(mode!=='home')$('title').focus({preventScroll:true});
+}
+function progress(){
+  const total=plan?plan.days.filter(r=>r?.status==='complete').length:0;
+  $('day').textContent=index>=duration?'Итог серии':'Вечер '+(index+1)+' из 14';
+  $('counts').textContent='Завершено '+total+' из 14';
+  $('progress').replaceChildren();
+  for(let i=0;i<duration;i++){
+    const x=document.createElement('span'), d=plan?.days[i];
+    x.dataset.state=d?.status==='complete'?'done':d||i<index?'miss':i===index?'today':'future';
+    $('progress').append(x);
+  }
+}
+function result(){
+  const report=summarize(plan), n=report.pairs.length;
+  stage('done','Итог двух недель','Полных пар — '+n+' из 7. Завершено минут — '+report.completed+'. Прервано — '+report.interrupted+'.');
+  $('practice').hidden=true;$('score').hidden=false;
+  const r=$('score');r.replaceChildren();
+  function para(s){const p=document.createElement('p');p.textContent=s;r.append(p)}
+  if(!n){para('Полных пар нет. Сравнение пока невозможно.');return}
+  para('Средняя разность изменений — '+num(report.mean)+' балла. Плюс означает больший рост с подсказкой, минус — при свободном чтении.');
+  for(const p of report.pairs)para('Вечера '+(p.i+1)+' и '+(p.i+8)+' · '+(p.value>0?'+':'')+p.value);
+  const missed=report.pairs.reduce((n,p)=>n+p.quality.missing+p.quality.late,0);
+  para('Пропущено подсказок или задержано на полный период — '+missed+'.');
+  para('Это описание твоих ответов. На него могли повлиять ожидания, время и обстоятельства каждого вечера.');
+}
+function home(){
+  if(!load()){for(const b of $('controls').children)b.disabled=true;return}
+  index=plan?slot(plan,now()):0;
+  progress();
+  if(index>=duration){result();return}
+  const row=catalog[textId(plan?.start??today(),index)];
+  $('theme').textContent=row.theme;$('words').textContent=row.text;
+  const entry=plan?.days[index];
+  if(entry){
+    const ok=entry.status==='complete';
+    if(index===13&&ok){result();return}
+    stage('saved',ok?'Минута завершена':'Вечер пропущен',
+      ok?(storage?'Ответ сохранён на этом устройстве.':'Сохрани копию JSON до закрытия вкладки.'):'Прерванная попытка не получила оценки.',
+      'Следующий вечер начинается в 04:00 по Минску. Повторно проходить эту минуту не нужно.');
+    button('Проверить новый день',home,'link');return;
+  }
+  stage('home','Личный ритм','Когда легче почувствовать связь с миром — при свободном чтении или с подсказкой в твоём темпе?',
+    'Три пробных чтения, одна минута и две короткие оценки. Записи останутся на устройстве.');
+  button('Настроить темп',calibration);
+}
+function calibration(){
+  taps=[];
+  stage('tap','Темп твоей речи','Нажми в начале каждого из трёх чтений и один раз после последнего. Читай спокойно, как обычно.');
+  const b=button('Начинаю первое чтение',()=>{
+    taps.push(performance.now());
+    if(taps.length===4){
+      period=calibrate(taps);
+      if(period===null){calibration();message('Нужны три интервала по 1,5–20 секунд. Попробуй ещё раз в удобном темпе.');return}
+      rate(false);return;
+    }
+    b.textContent=['','Начинаю второе','Начинаю третье','Закончил чтение'][taps.length];
+    $('status').textContent='Отметка '+taps.length+' из 4';
+  });
+  button('Вернуться',home,'link');
+}
+function rate(after){
+  stage(after?'after':'before',after?'После минуты':'Перед минутой',
+    'Насколько сильно я сейчас чувствую связь с миром?',
+    after?'Отметь то, что есть сейчас. Любая оценка подходит.':'Твой темп — '+num(period/1000)+' с на фразу. При старте попытка запишется в этом браузере.');
+  $('rating').replaceChildren();$('scale').hidden=false;selected=null;
+  const next=button(after?'Сохранить ответ':'Начать минуту',()=>after?submit():begin());
+  next.disabled=true;
+  for(let i=0;i<=10;i++){
+    const b=document.createElement('button');b.textContent=i;b.setAttribute('aria-pressed','false');
+    b.onclick=()=>{selected=i;next.disabled=false;for(const x of $('rating').children)x.setAttribute('aria-pressed',String(b===x))};
+    $('rating').append(b);
+  }
+  if(!after)button('Перенастроить',calibration,'link');
+  else button('Оставить без ответа',home,'link');
+}
+function begin(){
+  const t=now(), p=plan??createPlan(t);
+  if(slot(p,t)!==index||textId(p.start,index)!==catalog.findIndex(r=>r.text===$('words').textContent)){home();return}
+  if(!score(selected)||p.days[index]||!save(reserve(p,t,selected,period)))return;
+  launch();
+}
+function launch(){
+  const paced=guided(plan,index), times=paced?cueTimes(period):[];
+  stage('run','Вечерняя минута',paced?'Золотой ромб отмечает начало фразы. Если неудобно, продолжай в своём темпе.':'Повторяй эту фразу в своём темпе, с удобными паузами.');
+  $('meter').hidden=false;$('cue').hidden=!paced;$('cue').dataset.on='false';
+  button('Завершить без оценки',stop,'link');
+  started=performance.now();frames=times.map(()=>null);
+  let cursor=0, last=null, prev=0;
+  function tick(){
+    if(phase!=='run')return;
+    const t=Math.floor(performance.now()-started);
+    if(document.hidden||t-prev>2000||Math.abs(now()-plan.days[index].t-t)>2000){stop();return}
+    prev=t;
+    if(t>=minute){elapsed=t;rate(true);return}
+    while(cursor<times.length&&times[cursor]<=t){
+      if(t-times[cursor]<450){frames[cursor]=t;last=t}
+      cursor++;
+    }
+    if(paced)$('cue').dataset.on=String(last!==null&&t-last<450);
+    $('seconds').textContent=Math.ceil((minute-t)/1000)+' с';
+    raf=requestAnimationFrame(tick);
+  }
+  tick();
+}
+function stop(){cancelAnimationFrame(raf);home()}
+function submit(){
+  let p;
+  try{p=finish(plan,index,now(),elapsed,selected,frames)}
+  catch{home();message('Время для ответа истекло. Попытка не включена в сравнение.');return}
+  if(save(p))home();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='run')stop()});
+window.addEventListener('pageshow',e=>{if(e.persisted)stop()});
+window.addEventListener('storage',e=>{if(!e.key||e.key===key)stop()});
+$('export').onclick=()=>{
+  if(!plan)return;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(plan,null,2)],{type:'application/json'}));
+  a.download='Hram-rhythm-private.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+};
+$('restore').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const f=$('file').files[0];if(!f||plan)return;
+  try{
+    if(f.size>40000)throw Error();
+    const source=await f.text();
+    if(plan||phase!=='home')throw Error();
+    if(save(parsePlan(source,now())))home();
+  }catch{$('msg').textContent='Проверь формат, размер и дату резервной копии.'}
+  $('file').value='';
+};
+$('reset').onclick=()=>{
+  if(!confirm('Удалить локальную серию и все её оценки из этого браузера?'))return;
+  try{if(storage&&storage.getItem(key)!==stored){home();return}storage?.removeItem(key);stored=null;$('msg').textContent='';home()}
+  catch{message('Хранилище недоступно.')}
+};
+home();
+</script>
+</html>

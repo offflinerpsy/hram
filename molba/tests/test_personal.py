@@ -149,6 +149,32 @@ class Schema(Case):
             self.assertTrue(1 <= n <= 9)
         self.assertNotIn(DOB, json.dumps(personal.numerology(PROFILE, day)))
 
+    def test_never_borrow_a_symbol_from_another_person(self):
+        relative = {"life_path": 2}
+        calendar = personal.numerology({}, self.now)
+        for value in (None, {}, {"life_path": True}, {"life_path": "3"},
+                      {"life_path": 0}, {"life_path": 10}):
+            profile = {"people": {"other": relative, "alex": value}, "family_number": 4}
+            self.assertIsNone(personal.owner_life_path(profile))
+            self.assertEqual(personal.numerology(profile, self.now), calendar)
+        self.assertEqual(personal.numerology({"people": {"other": relative}}, self.now), calendar)
+        self.assertEqual(personal.owner_life_path(PROFILE), 9)
+
+    def test_calendar_only_window_is_labelled_and_never_boosted(self):
+        minute = personal.window("2026-12-13", 13, personal.numerology({}, self.now))[0]
+        now = self.now.replace(minute=minute)
+        self.sources(now, kp=9, slot=4, sky_age=0, cloud_age=0)
+        with mock.patch.object(personal, "sky", return_value=dict(QUIET_SKY, planet="Солнце")):
+            neutral = personal.build(self.state, now, self.corpus,
+                                     {"people": {"other": {"life_path": 5}}, "family_number": 3})
+            self.assertEqual(set(neutral), KEYS)
+            self.assertIn("общий календарь", neutral["reason"])
+            self.assertEqual((neutral["mode"], neutral["boost"]), ("focus", 1.0))
+            # Personal 9 and the calendar can reduce to the same digit.
+            owner = self.build(now)
+            self.assertIn("число ", owner["reason"])
+            self.assertGreater(owner["boost"], 1)
+
 
 class Ephemeris(Case):
     def test_real_planetary_hours_including_before_sunrise(self):
