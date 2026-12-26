@@ -2,6 +2,8 @@
 
 **26 December 2026.** [Audit, results and outstanding checks](docs/AUDIT-2026-12-26.ru.md) · [issue #8](https://github.com/offflinerpsy/hram/issues/8). Continue from `game/temple-live-tier4` at `06ae6388`. Changes on `audit/hram-2026-12-26` are under review. No production release.
 
+[Gratitude practice](docs/GRATITUDE.ru.md) · A letter, 24 first-person readings and separate per-node accounting for matched repetitions. Pending release.
+
 [Русский](README.md) · [Edit in your browser](https://github.dev/offflinerpsy/hram) · [Continue development](PROJECT-HANDOFF.md) · [Issues](https://github.com/offflinerpsy/hram/issues)
 
 Source code for the personal experimental Hram application. This repository contains the pixel city, dashboard and top audio player, worker scheduler, memory, phrase selection and evaluation, Cloudflare Workers, and evening audio processing. The seventh city building opens Night Shift at `/dungeon`. Gameplay state stays in the browser.

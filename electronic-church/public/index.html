@@ -1077,6 +1077,83 @@ document.addEventListener('hram:memory',e=>{
 setTrack(kind);
 })();
 </script>
+<!-- gratitude:v1 -->
+<style>
+#thanks {min-width:0;background:var(--px-panel);color:var(--px-paper);border:1px solid var(--px-line);box-shadow:0 2px var(--px-shadow);padding:.6rem .9rem;overflow-wrap:anywhere}
+#thanks .thanks-head,#thanks footer{display:flex;align-items:center;justify-content:space-between;gap:.35rem 1rem;flex-wrap:wrap}
+#thanks h2 {color:var(--px-gold);font-size:1rem;font-weight:650}
+#thanks-next,#thanks-prev {min-width:44px;min-height:44px}
+#thanks-lines {font-size:1rem;line-height:1.55;max-width:72ch}
+#thanks small,#thanks footer{color:var(--px-muted);font-size:.8rem;font-variant-numeric:tabular-nums}
+#thanks summary,.thanks-pair summary {color:var(--px-mint);cursor:pointer;min-height:44px;line-height:1.5;padding-block:.65rem;width:fit-content}
+#thanks details p {max-width:68ch;margin-bottom:.65rem;line-height:1.55}
+#thanks #thanks-prompt {color:var(--px-gold)}
+#thanks [hidden],.cinema #thanks {display:none!important}
+#thanks :focus-visible,.thanks-pair summary:focus-visible{outline:2px solid var(--px-gold);outline-offset:2px}
+#thanks footer:empty {display:none}
+</style>
+<section id="thanks" aria-labelledby="thanks-heading">
+ <div class="thanks-head">
+  <div><h2 id="thanks-heading">Благодарность Вселенной</h2><small id="thanks-position">Жизнь · 1 / 24</small></div>
+  <div class="join" role="group" aria-label="Листать обращения">
+   <button type="button" id="thanks-prev" class="btn btn-ghost join-item" aria-label="Предыдущее обращение">←</button>
+   <button type="button" id="thanks-next" class="btn btn-ghost join-item" aria-label="Следующее обращение">→</button>
+  </div>
+ </div>
+ <div id="thanks-lines" aria-live="polite" aria-atomic="true">
+  <p id="thanks-g01" data-theme-name="Жизнь" data-prompt="Что я сейчас вижу, слышу или чувствую и хочу запомнить?">Вселенная, всем, что я есть, я благодарю тебя за то, что я есть.</p>
+  <p id="thanks-g02" data-theme-name="Люди" data-prompt="Чей поступок я вспоминаю с теплом? Что он для меня изменил?" hidden>Вселенная, я благодарю тебя за людей, чьи голоса узнаю с первого слова. Какое счастье, что среди миллиардов мы встретились.</p>
+  <p id="thanks-g03" data-theme-name="Дело" data-prompt="Что мне удалось понять или сделать своими руками?" hidden>Вселенная, я благодарю тебя за миг, когда из вороха мыслей вдруг складывается одна ясная идея. Я люблю этот миг.</p>
+  <p id="thanks-g04" data-theme-name="Достаток" data-prompt="Что из того, что у меня уже есть, дало мне сегодня свободу выбора?" hidden>Вселенная, я благодарю тебя за каждый раз, когда мой труд помогал мне заботиться о тех, кого я люблю.</p>
+  <p id="thanks-g05" data-theme-name="Внутренняя опора" data-prompt="Что сегодня помогло мне остаться собой?" hidden>Вселенная, я благодарю тебя за паузу между тем, что со мной случилось, и моим ответом. В этой паузе я свободен.</p>
+  <p id="thanks-g06" data-theme-name="Добро по кругу" data-prompt="Какое добро я могу передать дальше по собственной воле?" hidden>Вселенная, я благодарю тебя за доброту, которую помню до сих пор. Сегодня я могу передать её дальше.</p>
+  <p id="thanks-g07" data-theme-name="Жизнь" data-prompt="Что я сейчас вижу, слышу или чувствую и хочу запомнить?" hidden>Вселенная, на вдохе я принимаю воздух. На выдохе я даю ему голос. Этим голосом я благодарю тебя за жизнь.</p>
+  <p id="thanks-g08" data-theme-name="Люди" data-prompt="Чей поступок я вспоминаю с теплом? Что он для меня изменил?" hidden>Вселенная, я благодарю тебя за тех, рядом с кем мне легко молчать. С ними я могу просто быть собой.</p>
+  <p id="thanks-g09" data-theme-name="Дело" data-prompt="Что мне удалось понять или сделать своими руками?" hidden>Вселенная, я благодарю тебя за руки, которыми могу придать форму тому, что ещё вчера жило только в моём воображении.</p>
+  <p id="thanks-g10" data-theme-name="Достаток" data-prompt="Что из того, что у меня уже есть, дало мне сегодня свободу выбора?" hidden>Вселенная, я благодарю тебя за щедрость людей, которые делились со мной временем и знанием. Мне есть на что опереться.</p>
+  <p id="thanks-g11" data-theme-name="Внутренняя опора" data-prompt="Что сегодня помогло мне остаться собой?" hidden>Вселенная, я благодарю тебя за возможность начать заново. Даже после долгой паузы я могу сделать первый шаг.</p>
+  <p id="thanks-g12" data-theme-name="Добро по кругу" data-prompt="Какое добро я могу передать дальше по собственной воле?" hidden>Вселенная, я благодарю тебя за то, что умею слушать. Иногда один разговор даёт другому человеку почувствовать, что он не один.</p>
+  <p id="thanks-g13" data-theme-name="Жизнь" data-prompt="Что я сейчас вижу, слышу или чувствую и хочу запомнить?" hidden>Вселенная, я благодарю тебя за свет, который проходит сквозь окно. На мгновение я останавливаюсь и замечаю, как красив этот мир.</p>
+  <p id="thanks-g14" data-theme-name="Люди" data-prompt="Чей поступок я вспоминаю с теплом? Что он для меня изменил?" hidden>Вселенная, я благодарю тебя за возможность сказать близкому человеку, как он мне дорог, пока мы оба здесь.</p>
+  <p id="thanks-g15" data-theme-name="Дело" data-prompt="Что мне удалось понять или сделать своими руками?" hidden>Вселенная, я благодарю тебя за моё любопытство. Столько лет я задаю вопросы, и мир по-прежнему умеет меня удивлять.</p>
+  <p id="thanks-g16" data-theme-name="Достаток" data-prompt="Что из того, что у меня уже есть, дало мне сегодня свободу выбора?" hidden>Вселенная, я благодарю тебя за возможность зарабатывать тем, что умею. Я ценю и свой труд, и доверие другого человека.</p>
+  <p id="thanks-g17" data-theme-name="Внутренняя опора" data-prompt="Что сегодня помогло мне остаться собой?" hidden>Вселенная, я благодарю тебя за право отдохнуть, даже когда многое ещё не закончено. Я тоже заслуживаю своей заботы.</p>
+  <p id="thanks-g18" data-theme-name="Добро по кругу" data-prompt="Какое добро я могу передать дальше по собственной воле?" hidden>Вселенная, я благодарю тебя за каждое вовремя услышанное доброе слово. Одно такое слово я могу сказать сегодня сам.</p>
+  <p id="thanks-g19" data-theme-name="Жизнь" data-prompt="Что я сейчас вижу, слышу или чувствую и хочу запомнить?" hidden>Вселенная, я благодарю тебя за то, что могу смотреть на звёзды и чувствовать себя частью того огромного мира, который вижу.</p>
+  <p id="thanks-g20" data-theme-name="Люди" data-prompt="Чей поступок я вспоминаю с теплом? Что он для меня изменил?" hidden>Вселенная, я благодарю тебя за людей, которые увидели во мне то, чего я сам в себе ещё не замечал.</p>
+  <p id="thanks-g21" data-theme-name="Дело" data-prompt="Что мне удалось понять или сделать своими руками?" hidden>Вселенная, я благодарю тебя за радость видеть, как созданное мной однажды становится кому-то по-настоящему нужным.</p>
+  <p id="thanks-g22" data-theme-name="Достаток" data-prompt="Что из того, что у меня уже есть, дало мне сегодня свободу выбора?" hidden>Вселенная, я благодарю тебя за то, что могу делиться. Даже когда у меня немного, я могу подарить кому-то своё время.</p>
+  <p id="thanks-g23" data-theme-name="Внутренняя опора" data-prompt="Что сегодня помогло мне остаться собой?" hidden>Вселенная, я благодарю тебя за то хорошее, что могу заметить и в трудный день. Мне дорого даже самое малое.</p>
+  <p id="thanks-g24" data-theme-name="Добро по кругу" data-prompt="Какое добро я могу передать дальше по собственной воле?" hidden>Вселенная, я благодарю тебя за то, что от моего присутствия кому-то может стать легче. Сегодня я хочу сделать для этого хоть что-нибудь.</p>
+ </div>
+ <details><summary>Письмо Вселенной</summary>
+  <p>Вселенная, всем, что я есть, я благодарю тебя за то, что я есть.</p>
+  <p>За этот вдох. Ещё мгновение назад этот воздух был частью неба. Теперь он во мне. На выдохе я могу дать ему голос и сказать тебе спасибо.</p>
+  <p>Я благодарю тебя за людей, чьи голоса узнаю с первого слова. За руки, которые однажды поддержали меня. За возможность самому протянуть руку.</p>
+  <p>Спасибо за мой ум, за любопытство и за радость создавать. За тот тихий миг, когда я вдруг понимаю, как решить задачу, над которой долго бился.</p>
+  <p>Я благодарю тебя за добро, которое умею замечать даже в трудный день. И за то, что мне ещё есть чему удивляться.</p>
+  <p>Пусть сегодня кому-то станет немного легче оттого, что я есть. Так я хочу сказать тебе спасибо.</p>
+  <p id="thanks-prompt">Что я сейчас вижу, слышу или чувствую и хочу запомнить?</p>
+ </details>
+ <footer><span id="thanks-total"></span><span id="thanks-city"></span></footer>
+</section>
+<script id="thanks-navigation">
+(()=>{
+ const by=id=>document.getElementById('thanks-'+id);
+ const rows=Array.from(by('lines').children);
+ let i=0;
+ function move(delta){
+   rows[i].hidden=true;
+   i=(i+delta+rows.length)%rows.length;
+   rows[i].hidden=false;
+   by('position').textContent=rows[i].dataset.themeName+' · '+(i+1)+' / '+rows.length;
+   by('prompt').textContent=rows[i].dataset.prompt;
+ }
+ by('prev').onclick=()=>move(-1);
+ by('next').onclick=()=>move(1);
+})();
+</script>
+<!-- /gratitude:v1 -->
 <div id="cloud-strip" class="alert alert-soft alert-info block text-sm data-[stale=1]:alert-warning" role="status" hidden></div>
 <div class="city-grid grid min-w-0 grid-cols-1">
   <!-- Original decorative pixel artwork. State and controls stay in the native HUD below. -->
@@ -4850,6 +4927,8 @@ const panel7=(()=>{
   }
   function facts(){
     const o=temple.offerings;
+    if($('thanks-city'))set('thanks-city',connected&&Number.isSafeInteger(temple.cityThanks)
+      ? 'Город · пар с момента включения '+num(temple.cityThanks) : '');
     const metrics=[
       ['Чтений',num(temple.totalRites)],['Указов',num(temple.edicts)],
       ['Резонансов',num(temple.resonances)],['Свечей',num(o.candles)],['Соль',num(o.salt)],
@@ -4876,6 +4955,15 @@ const panel7=(()=>{
       const body=element('div');
       const name=e.rite||(e.type==='system'?'Храм':'Чтение');
       body.append(element('h3',name),element('p',(e.text||'').replace(/(?<![а-яё])Алекс[аa](?![а-яё])/gu,'Алексея').replace(/(?<![а-яё])Алекс(?![а-яё])/gu,'Алексей')));
+      if(e.gratitudeId){
+        const match=document.getElementById('thanks-'+e.gratitudeId);
+        if(match?.matches('#thanks-lines [data-theme-name]')){
+          const pair=element('details'), heading=element('summary','Благодарность');
+          pair.className='thanks-pair';
+          pair.append(heading,element('p',match.textContent));
+          body.append(pair);
+        }
+      }
       const actor=e.actor?keys.get(e.actor):roster.findIndex(p=>p.name===e.shaman&&temple.clans[p.clanIndex].name===e.clan);
       const meta=element('div',null,'meta');
       if(Number.isInteger(actor)&&actor>=0){
@@ -5078,6 +5166,12 @@ const panel7=(()=>{
     set('total-events',num(data?.total_events));
     set('total-cycles',data?.total_cycles!=null?num(data.total_cycles)+' условных повторов':'');
     set('reused',num(data?.learned_uses));
+    if($('thanks-total')){
+      const g=data?.gratitude;
+      set('thanks-total',live&&g&&Number.isSafeInteger(g.pairs)&&Number.isSafeInteger(g.cycles)
+        ? 'Рой на этом узле · пар '+num(g.pairs)+' · повторов благодарности '+num(g.cycles)
+        : 'Счётчик роя временно недоступен');
+    }
     const lastEvents=live?data.events_60s:0;
     art?.activity(live?data.workers:0,live?Math.min(1,lastEvents/3500):0);
     bars('focus-rows',topics,live?data.focus:null,live?data.money_60s:0);

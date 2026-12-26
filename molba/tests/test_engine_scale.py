@@ -154,8 +154,10 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(set(telemetry), {"updated_at", "workers", "total_events",
                                                  "total_cycles", "events_60s", "corpus_size", "running",
                                                  "money_weight", "money_60s", "focus", "learned",
-                                                 "learned_uses", "ceiling", "growth", "growth_steps", "interval",
+                                                 "learned_uses", "gratitude", "ceiling", "growth", "growth_steps", "interval",
                                                  "running_now", "resting_now", "lag_ms", "load_pct", "free_mib"})
+                self.assertEqual(telemetry["gratitude"], {"pairs":count,"cycles":count*3})
+                self.assertEqual(report["gratitude"], telemetry["gratitude"])
                 self.assertEqual(sum(telemetry["focus"].values()),telemetry["money_60s"])
                 # The fixture has no financial texts. Keep reporting the
                 # configured 75% only for complete corpora (test_audit_engine).

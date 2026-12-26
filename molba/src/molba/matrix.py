@@ -63,6 +63,8 @@ def report() -> str:
     lines = ["=== ОТЧЁТ МАТРИЦЫ ===", runtime_line(),
              f"Всего событий симуляции — {summary['total_events']}. "
              f"Разных голосов за всё время — {summary['active_workers_seen']}.",
+             f"Благодарность с момента включения · пар {summary['gratitude']['pairs']} · "
+             f"повторов {summary['gratitude']['cycles']}",
              "По намерениям"]
     for intent, count, cycles in summary["by_intention"]:
         lines.append(f"  {intent:18} {count:9} событий, {cycles:11} условных повторов")

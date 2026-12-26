@@ -43,6 +43,9 @@ test('staged service: real SSE, single counter, gated learning, migration, no co
   const dir = path.join(temp,'electronic-church');
   const state = path.join(temp,'molba','state');
   fs.mkdirSync(state,{recursive:true});
+  const collection=path.join(temp,'molba','src','molba');
+  fs.mkdirSync(collection,{recursive:true});
+  fs.copyFileSync(new URL('../src/molba/gratitude.json',import.meta.url),path.join(collection,'gratitude.json'));
   fs.mkdirSync(path.join(dir,'public'),{recursive:true});
   fs.mkdirSync(path.join(dir,'state'),{recursive:true});
   for (const name of ['server.mjs','pulse.mjs','telemetry.mjs','learning.mjs','city.mjs','conductor.mjs']) fs.copyFileSync(path.join(stage,name),path.join(dir,name));

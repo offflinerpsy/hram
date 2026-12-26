@@ -9,7 +9,7 @@ function run(bin,args,cwd=root){
  if(r.status!==0)process.exit(r.status??1);
 }
 run(process.execPath,['--test',
- 'molba/tests/city.test.mjs','molba/tests/pulse.test.mjs',
+ 'molba/tests/gratitude.test.mjs','molba/tests/city.test.mjs','molba/tests/pulse.test.mjs',
  'molba/tests/learning.test.mjs','molba/tests/audit.test.mjs',
  'molba/tests/p4-api.test.mjs','molba/tests/personal-api.test.mjs',
  'molba/tests/worker6.test.mjs','molba/deploy/cloudflare/personal/test.mjs',
@@ -24,10 +24,11 @@ run(process.execPath,['--test',
 env.HRAM_TEST_FOCUS='1';
 run(process.execPath,['--test','molba/tests/worker6.test.mjs']);
 delete env.HRAM_TEST_FOCUS;
-for(const name of ['test_feedback.py','test_growth.py','test_engine_scale.py','test_audit*.py','test_observation.py']){
+for(const name of ['test_feedback.py','test_growth.py','test_engine_scale.py','test_audit*.py','test_gratitude.py','test_observation.py']){
  run(env.PYTHON||'python3',['-m','unittest','discover','-s','molba/tests','-p',name]);
 }
 run(env.PYTHON||'python3',['test_local.py'],path.join(root,'hram-azure-p9/evening'));
+run(process.execPath,['scripts/build-gratitude.mjs','--check']);
 run(process.execPath,['scripts/smoke.mjs']);
 run(process.execPath,['dungeon/shift/build.mjs','--check']);
 run(process.execPath,['dungeon/shift/playtest.cjs']);

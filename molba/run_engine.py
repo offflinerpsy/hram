@@ -35,7 +35,9 @@ def worker_count(value):
 def run_demo(seconds):
     with TemporaryDirectory(prefix="molba-demo-") as temp:
         asyncio.run(engine.run_swarm(24, max_seconds=seconds, state_dir=Path(temp)))
-        print(f"Событий в пробном прогоне: {engine.status(state_dir=Path(temp))['total_events']}")
+        status = engine.status(state_dir=Path(temp))
+        print(f"Событий в пробном прогоне: {status['total_events']}")
+        print(f"Благодарность · пар {status['gratitude']['pairs']} · повторов {status['gratitude']['cycles']}")
 
 
 def main():

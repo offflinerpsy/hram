@@ -18,7 +18,7 @@ from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import adaptive, feedback, ledger, wire
+from . import adaptive, feedback, gratitude, ledger, wire
 from .ledger import SCHEMA, total_events
 from .resonance import golden_delay, pick_count
 
@@ -79,8 +79,8 @@ def db(path: Path = None, *, timeout=30) -> sqlite3.Connection:
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("PRAGMA synchronous=NORMAL")
         if not ledger.has_ledger(conn) or conn.execute(
-                "SELECT COUNT(*) FROM sqlite_master WHERE name IN ('swarm_focus','swarm_learning') "
-                "AND type='table'").fetchone()[0] != 2:
+                "SELECT COUNT(*) FROM sqlite_master WHERE name IN ('swarm_focus','swarm_learning','swarm_gratitude') "
+                "AND type='table'").fetchone()[0] != 3:
             conn.executescript("BEGIN IMMEDIATE;\n" + SCHEMA + "\nCOMMIT;")
     except BaseException:
         conn.close()
@@ -267,6 +267,7 @@ def _publish(state, conn, workers, running_now, corpus_size, running, growth, le
         "focus": focus, "money_60s": sum(focus.values()), "money_weight": money_weight,
         "learned": sum(map(len, learned.values())), "learned_uses": learned_uses, **growth.telemetry(),
         "updated_at": now, "workers": workers, "total_events": events,
+        "gratitude": ledger.gratitude_counts(conn),
         "total_cycles": cycles, "events_60s": recent, "corpus_size": corpus_size,
         "running": running, "running_now": running_now, "resting_now": workers - running_now,
         "load_pct": round(100 * adaptive.host_load(), 1),
@@ -322,7 +323,8 @@ async def _schedule(state, conn, corpus, profile, stop, stop_path, max_seconds, 
     if not wire.count(previous):
         previous = chorus.learned_uses if chorus else 0
     learned, learned_uses = {}, ledger.resume_learned_uses(conn, previous)
-    digest = b""
+    digest = gratitude_digest = b""
+    paired = ledger.gratitude_counts(conn)["pairs"]
     persisted = object()
     link = None
 
@@ -365,6 +367,8 @@ async def _schedule(state, conn, corpus, profile, stop, stop_path, max_seconds, 
             counts = {}
             finished = 0
             batch_digest = digest
+            thanks_digest = gratitude_digest
+            thanks = {}
             batch_uses = 0
             sample = None
             new_workers = set()
@@ -391,6 +395,7 @@ async def _schedule(state, conn, corpus, profile, stop, stop_path, max_seconds, 
                 # Process every cycle locally, including events omitted from
                 # the sampled log. Neither text nor digest leaves this process.
                 batch_digest = feedback.reading(worker.pending_text, cycles, batch_digest)
+                thanks_digest = gratitude.process(paired + finished - 1, cycles, thanks_digest, thanks)
                 batch_uses += int(worker.from_choir)
                 if random.randrange(finished) == 0:
                     sample = record
@@ -403,8 +408,10 @@ async def _schedule(state, conn, corpus, profile, stop, stop_path, max_seconds, 
             if finished:
                 completed = time.time()
                 ledger.record_batch(conn, counts, new_workers, sample, completed,
-                                    learned_uses=batch_uses)
-                digest = batch_digest
+                                    learned_uses=batch_uses, gratitude=thanks)
+                # Advance both chains and the rotation only after a successful commit.
+                digest, gratitude_digest = batch_digest, thanks_digest
+                paired += finished
                 learned_uses += batch_uses
                 if chorus:
                     chorus.phase.add(int(completed * 1000), finished - control, control)
@@ -529,10 +536,11 @@ def status(*, state_dir=None) -> dict:
         conn.execute("BEGIN")
         total = total_events(conn)
         by_intent = ledger.intention_counts(conn)
+        thanks = ledger.gratitude_counts(conn)
         by_worker = ledger.workers_seen(conn)
         last = conn.execute(
             "SELECT ts, worker, spell_title, intention, cycles FROM events ORDER BY id DESC LIMIT 5"
         ).fetchall()
         miracles = conn.execute("SELECT COUNT(*) FROM miracles").fetchone()[0]
-    return {"total_events": total, "active_workers_seen": by_worker,
+    return {"total_events": total, "active_workers_seen": by_worker, "gratitude": thanks,
             "by_intention": by_intent, "last": last, "miracles_logged": miracles}
