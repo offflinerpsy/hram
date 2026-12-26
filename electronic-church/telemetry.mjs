@@ -22,6 +22,13 @@ export function publicSnapshot(raw, now = Date.now()) {
     safe.running_now=raw.running_now;
     safe.resting_now=raw.resting_now;
   }
+  // Old producers have no pairs. Do not infer counts from historical totals.
+  const g = raw.gratitude;
+  if (g && numeric(g.pairs) && numeric(g.cycles) &&
+      g.pairs<=raw.total_events && g.cycles<=raw.total_cycles &&
+      g.cycles>=g.pairs && (g.pairs>0 || g.cycles===0)) {
+    safe.gratitude={pairs:g.pairs,cycles:g.cycles};
+  }
   safe.focus = Object.fromEntries(topics.map(k=>[k,raw.focus[k]]));
   if (status !== 'live') {
     for (const k of ['workers','events_60s','money_60s','focus']) safe[k] = null;

@@ -21,6 +21,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
+// Append one curated companion to each completed city reading. The city is a
+// separate stream from the SQL swarm and never contributes to its counters.
+const gratitude = JSON.parse(fs.readFileSync(path.join(ROOT,'../molba/src/molba/gratitude.json'),'utf8'));
+if(gratitude.version!==1 || gratitude.lines.length!==24 ||
+   gratitude.lines.some((row,i)=>row.id!=='g'+String(i+1).padStart(2,'0') || !row.text))
+  throw Error('Повреждён сборник благодарностей');
 const PORT = Number(process.env.CHURCH_PORT || 7788);
 const LITURGY_PATH = path.join(ROOT, 'liturgy.json');
 const SWARM = path.resolve(ROOT, '../molba/state/swarm.json');
@@ -103,7 +109,13 @@ let previous;
 try {
   const data = JSON.parse(fs.readFileSync(historyPath, 'utf8'));
   const legacy = /господ|молит|мольб|благослов|ковен|алтар|обряд|жертв|шаман|джап|сигил|хо.опоно|псалом|аминь|литург|(?:^|[^а-яё])бог(?:а|у|ом)?(?![а-яё])/iu;
-  const visible = item => !legacy.test([item?.text,item?.rite,item?.method,item?.clan,item?.title,item?.label].join(' '));
+  // Modern paired entries still carry the internal clan prefix. The interface
+  // displays it as Дом. Do not drop these readings on the next restart.
+  const visible = item => {
+    const paired = item?.type==='rite' && gratitude.lines.some(row=>row.id===item.gratitudeId);
+    const clan = paired && typeof item.clan==='string' ? item.clan.replace(/^Ковен /,'Дом ') : item?.clan;
+    return !legacy.test([item?.text,item?.rite,item?.method,clan,item?.title,item?.label].join(' '));
+  };
   if (Array.isArray(data.feed)) data.feed = data.feed.filter(visible);
   for (const [id,items] of Object.entries(data.recent || {})) {
     if (Array.isArray(items)) data.recent[id] = items.filter(visible);
@@ -113,6 +125,9 @@ try {
 } catch (error) {
   if (error.code !== 'ENOENT') console.warn('История недоступна', error.message);
 }
+state.cityThanks ??= 0;
+if(!Number.isSafeInteger(state.cityThanks) || state.cityThanks<0 || state.cityThanks>state.totalRites)
+  throw Error('Ошибка счётчика благодарностей города');
 const feed = Array.isArray(previous?.feed) ? previous.feed.slice(-150) : [];
 let tickNo = state.tickNo ?? previous?.tick ?? 0;
 let waveCursor = state.waveCursor ?? previous?.waveCursor ?? 0;
@@ -206,10 +221,11 @@ function say(ev) {
   city.remember(ev);
   feed.push(ev);
   if (feed.length > 300) feed.shift();
-  appendChronicle(`${new Date(ev.ts).toISOString()} [${ev.type}] ${ev.clan || ''} ${ev.shaman || ''} ${ev.rite || ''} :: ${ev.text || ''}\n`);
+  const companion = ev.gratitudeId && gratitude.lines.find(row=>row.id===ev.gratitudeId);
+  appendChronicle(`${new Date(ev.ts).toISOString()} [${ev.type}] ${ev.clan || ''} ${ev.shaman || ''} ${ev.rite || ''} :: ${ev.text || ''}${companion ? ' · '+companion.text : ''}\n`);
   if (!sseClients.size) return;
   const counters = {totalRites: state.totalRites, resonances: state.resonances,
-    edicts: state.edicts, offerings: state.offerings, tick: tickNo};
+    edicts: state.edicts, offerings: state.offerings, tick: tickNo, cityThanks: state.cityThanks};
   const packet = 'id: ' + session + '-' + serial + '\ndata: ' +
     JSON.stringify({...ev, counters}) + '\n\n';
   for (const res of sseClients) {
@@ -352,10 +368,11 @@ async function completeRite(who, rite, index, order, override) {
     const left=readingMs-(Date.now()-began);
     if(left>0) await wait(left);
   }
-  who.count++; who.lastRiteAt = Date.now(); state.totalRites++;
+  const thanks = gratitude.lines[state.cityThanks % gratitude.lines.length];
+  who.count++; who.lastRiteAt = Date.now(); state.totalRites++; state.cityThanks++;
   if (rite.offering) state.offerings[rite.offering] = (state.offerings[rite.offering] || 0) + 1;
   if (rite.beads) state.offerings.grains += rite.beads;
-  say({ type: 'rite', actor: who.id, clan: who.clan, shaman: who.name, rite: rite.name, method: rite.method, source, order, topic: rite.topic, review, text });
+  say({ type: 'rite', actor: who.id, clan: who.clan, shaman: who.name, rite: rite.name, method: rite.method, source, order, topic: rite.topic, review, text, gratitudeId: thanks.id });
 }
 
 // ---------- резонансный двигатель ----------
@@ -382,7 +399,7 @@ function greatResonance() {
   const reps = hour < 12 ? 3 : hour < 18 ? 6 : 9; // метод 3-6-9: утро/день/вечер
   say({
     type: 'resonance',
-    rite: 'Великий Резонанс',
+    rite: 'Великий Резонанс', gratitudeId: 'g01',
     text: `${faithful.length} участников · общий такт · символический множитель ×${reps}: «${liturgy.intent} ${liturgy.seal}»`,
   });
 }
@@ -616,7 +633,7 @@ http.createServer((req, res) => {
       session, serial, city:city.snapshot(), now: Date.now(), nextResonance: nextResonance(Date.now()),
       temple: liturgy.temple, owner: liturgy.owner, intent: liturgy.intent, seal: liturgy.seal,
       model: liturgy.oracle?.model || 'gemma4:e4b-it-qat',
-      startedAt: state.startedAt, totalRites: state.totalRites, edicts: state.edicts,
+      startedAt: state.startedAt, totalRites: state.totalRites, cityThanks: state.cityThanks, edicts: state.edicts,
       resonances: state.resonances, offerings: state.offerings, oracleQueue: queue,
       tick: tickNo, tickSec: personal.tickSec() ?? (liturgy.resonance?.tickSec ?? 24),
       feed: feed.slice(-150),

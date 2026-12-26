@@ -26,7 +26,9 @@ try{
  assert(ready,'server readiness');
  const res=await fetch(url),html=await res.text();
  assert.equal(res.status,200);assert(html.includes('sound11'),'top audio player present');
+ assert(html.includes('id="thanks-heading"') && html.includes('id="thanks-g24"'));
  const state=await (await fetch(url+'/api/state')).json();
+ assert(Number.isSafeInteger(state.cityThanks) && state.cityThanks<=state.totalRites);
  assert.equal(state.temple,'Храм · демо');assert.equal(state.clans.length,10);
  const id=state.clans[0].shamans[0].id;
  const person=await (await fetch(url+'/api/participant?id='+encodeURIComponent(id))).json();

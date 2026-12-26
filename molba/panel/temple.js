@@ -271,6 +271,8 @@
   }
   function facts(){
     const o=temple.offerings;
+    if($('thanks-city'))set('thanks-city',connected&&Number.isSafeInteger(temple.cityThanks)
+      ? 'Город · пар с момента включения '+num(temple.cityThanks) : '');
     const metrics=[
       ['Обрядов',num(temple.totalRites)],['Указов',num(temple.edicts)],
       ['Резонансов',num(temple.resonances)],['Свечей',num(o.candles)],['Соль',num(o.salt)],
@@ -297,6 +299,15 @@
       const body=element('div');
       const name=e.rite||(e.type==='system'?'Храм':'Обряд');
       body.append(element('h3',name),element('p',e.text));
+      if(e.gratitudeId){
+        const match=document.getElementById('thanks-'+e.gratitudeId);
+        if(match?.matches('#thanks-lines [data-theme-name]')){
+          const pair=element('details'), heading=element('summary','Благодарность');
+          pair.className='thanks-pair';
+          pair.append(heading,element('p',match.textContent));
+          body.append(pair);
+        }
+      }
       const actor=e.actor?keys.get(e.actor):roster.findIndex(p=>p.name===e.shaman&&temple.clans[p.clanIndex].name===e.clan);
       const meta=element('div',null,'meta');
       if(Number.isInteger(actor)&&actor>=0){
@@ -484,6 +495,12 @@
     set('total-events',num(data?.total_events));
     set('total-cycles',data?.total_cycles!=null?num(data.total_cycles)+' условных повторов':'');
     set('reused',num(data?.learned_uses));
+    if($('thanks-total')){
+      const g=data?.gratitude;
+      set('thanks-total',live&&g&&Number.isSafeInteger(g.pairs)&&Number.isSafeInteger(g.cycles)
+        ? 'Рой на этом узле · пар '+num(g.pairs)+' · повторов благодарности '+num(g.cycles)
+        : 'Счётчик роя временно недоступен');
+    }
     const lastEvents=live?data.events_60s:0;
     art?.activity(live?data.workers:0,live?Math.min(1,lastEvents/3500):0);
     bars('focus-rows',topics,live?data.focus:null,live?data.money_60s:0);

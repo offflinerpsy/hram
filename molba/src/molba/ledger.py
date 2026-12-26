@@ -32,6 +32,12 @@ CREATE TABLE IF NOT EXISTS swarm_learning(
   learned_uses INTEGER NOT NULL CHECK (learned_uses>=0)
 );
 
+CREATE TABLE IF NOT EXISTS swarm_gratitude(
+  phrase TEXT PRIMARY KEY,
+  pairs INTEGER NOT NULL CHECK(pairs > 0),
+  cycles INTEGER NOT NULL CHECK(cycles >= pairs)
+);
+
 CREATE TABLE IF NOT EXISTS swarm_intentions(
   intention TEXT PRIMARY KEY,
   detail_events INTEGER NOT NULL, detail_cycles INTEGER NOT NULL,
@@ -152,7 +158,15 @@ def resume_learned_uses(conn, previous):
         return initial
 
 
-def record_batch(conn, counts, new_workers, sample, wall_time, *, learned_uses=0):
+def gratitude_counts(conn):
+    """Only paired work since installation. No backfill of earlier intentions."""
+    pairs, cycles = conn.execute(
+        "SELECT COALESCE(SUM(pairs),0),COALESCE(SUM(cycles),0) FROM swarm_gratitude"
+    ).fetchone()
+    return {"pairs": pairs, "cycles": cycles}
+
+
+def record_batch(conn, counts, new_workers, sample, wall_time, *, learned_uses=0, gratitude=None):
     """Write the whole batch or roll it back, including its sample and rate."""
     second = int(wall_time)
     total = sum(events for events, _ in counts.values())
@@ -161,6 +175,15 @@ def record_batch(conn, counts, new_workers, sample, wall_time, *, learned_uses=0
     if not all(type(n) is int and n > 0 and type(c) is int and c >= n
                for n, c in counts.values()):
         raise ValueError("Invalid event or cycle count")
+    # Legacy importers have no gratitude. Current engine always supplies a batch.
+    if gratitude is not None:
+        if (any(not isinstance(k, str) or len(k) != 3 or k[0] != 'g' or
+                not k[1:].isascii() or not k[1:].isdigit() or not 1 <= int(k[1:]) <= 24 or
+                type(n) is not int or n <= 0 or type(c) is not int or c < n
+                for k, (n, c) in gratitude.items())
+                or sum(n for n, _ in gratitude.values()) != total
+                or sum(c for _, c in gratitude.values()) != sum(c for _, c in counts.values())):
+            raise ValueError("Gratitude must match completed events and cycles")
     events, cycles = counts.get(sample.intention, (0, 0))
     if (not events or type(sample.cycles) is not int or sample.cycles < 1
             or cycles - sample.cycles < events - 1 or (events == 1 and cycles != sample.cycles)):
@@ -190,6 +213,12 @@ def record_batch(conn, counts, new_workers, sample, wall_time, *, learned_uses=0
             grouped.append((intent, detail_events, detail_cycles,
                             events - detail_events, cycles - detail_cycles))
         conn.executemany(ADD_INTENT_COUNTS.format("VALUES(?,?,?,?,?)"), grouped)
+        if gratitude:
+            conn.executemany(
+                "INSERT INTO swarm_gratitude(phrase,pairs,cycles) VALUES(?,?,?) "
+                "ON CONFLICT(phrase) DO UPDATE SET pairs=pairs+excluded.pairs,cycles=cycles+excluded.cycles",
+                ((key, n, c) for key, (n, c) in gratitude.items()),
+            )
         if learned_uses:
             conn.execute(
                 "INSERT INTO swarm_learning VALUES(1,?) ON CONFLICT(singleton) DO UPDATE "

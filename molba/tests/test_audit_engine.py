@@ -45,9 +45,12 @@ class Accounting(unittest.TestCase):
         self.assertEqual(result['money_weight'], 0)
         self.assertEqual((result['money_60s'], result['learned_uses']), (0, 0))
         text = 'Private synthetic text'
-        self.assertEqual(read.call_count, 2)
+        self.assertEqual(read.call_count, 4)
         self.assertEqual(read.call_args_list[0].args, (text, 3, b''))
-        self.assertEqual(read.call_args_list[1].args, (text, 3, feedback.reading(text, 3, b'')))
+        other = engine.gratitude.LINES
+        self.assertEqual(read.call_args_list[1].args, (other[0]['text'], 3, b''))
+        self.assertEqual(read.call_args_list[2].args, (text, 3, feedback.reading(text, 3, b'')))
+        self.assertEqual(read.call_args_list[3].args, (other[1]['text'], 3, feedback.reading(other[0]['text'], 3, b'')))
         self.assertNotIn(text, json.dumps(result))
         self.assertEqual(engine.status(state_dir=self.state)['by_intention'], [('protection', 2, 6)])
 
@@ -110,6 +113,8 @@ class Accounting(unittest.TestCase):
             self.assertEqual(conn.execute('SELECT COUNT(*) FROM events').fetchone()[0], 0)
             self.assertEqual(ledger.resume_learned_uses(conn, 0), 0)
             self.assertEqual(self.report()['learned_uses'], 0)
+            self.assertEqual(ledger.gratitude_counts(conn), dict(pairs=0, cycles=0))
+            self.assertEqual(self.report()['gratitude'], dict(pairs=0, cycles=0))
 
     def test_legacy_tail_matches_aggregates_before_and_after_reconcile(self):
         row = ledger.Event('w', 'demo', 't', 'id', 'title', 'windfall', 123, 3, '', '')
