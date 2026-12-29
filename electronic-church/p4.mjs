@@ -30,8 +30,18 @@ const ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const words = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.length <= max &&
   !/[A-Za-z@<>\\_"'`^~|[\]{}]/.test(v) && !/\/{2}|\/\S|https?|www|\.\S+\.\S+/i.test(v) && !/\d{5,}/.test(v) &&
   !/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028\u2029\u202a-\u202e\ufeff]/.test(v);
+// Standalone entry points share these rules. test_audit_direction checks parity.
+const invertedGoal = new RegExp(
+  '(?:^| )не (?:(?:хочу|желаю|буду|планирую|собираюсь) (?:[а-я]+ ){0,2})?(?:накоп(?:ить|лю)|коп(?:ить|лю|им)|откл(?:адыва(?:ть|ю|ем)|ожу)|сбер(?:егать|егаю|егаем|ечь|егу)|пополн(?:ять|яю|яем|ить|ю)|погаш(?:ать|аю|аем|у)|погасить|выплачива(?:ть|ю|ем)|зарабатыва(?:ть|ю|ем)|получа(?:ть|ю|ем))(?: |$)' +
+  '|(?:^| )(?:мой |мои |наши? )?(?:долг|долги|долговая нагрузка) (?:снова |только |все )?(?:растет|растут|росли|рос|росла|увеличива(?:ется|ются|лись|лся)|удваива(?:ется|ются))(?: |$)' +
+  '|(?:^| )(?:я )?(?:наращиваю|увеличиваю|умножаю|коплю) (?:свои |новые )?долги(?: |$)', 'u');
+function reversedGoal(text) {
+  const plain = text.toLowerCase().replaceAll('ё', 'е').replace(/[^а-я]+/gu, ' ').trim();
+  return invertedGoal.test(plain);
+}
+
 // A lab text: readable sentence, no markup or control characters, no address or phone-like digits.
-export const safeText = v => typeof v === 'string' && v.trim().length >= 12 && v.length <= 400 &&
+export const safeText = v => typeof v === 'string' && v.trim().length >= 12 && v.length <= 400 && !reversedGoal(v) &&
   !/[A-Za-z@<>\\_"'`^~|[\]{}]/.test(v) && !/\/{2}|\/\S|https?|www|\.\S+\.\S+/i.test(v) && !/\d{3,}/.test(v) &&
   !/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028\u2029\u202a-\u202e\ufeff]/.test(v);
 const hasKeys = (o, keys) => !!o && typeof o === 'object' && !Array.isArray(o) && keys.every(k => Object.hasOwn(o, k));

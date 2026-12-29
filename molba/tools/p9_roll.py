@@ -6,7 +6,7 @@ def roll(s,at,force=False):
  home=Path(__file__).resolve().parents[2]/'hram-azure-p9/evening/state'
  db=home/'scores.db'
  last=home/'collected'
- if not force and last.exists() and at-last.stat().st_mtime*1000<115000 and (at+10800000)%DAY<DAY-90000:return
+ if not force and last.exists() and at-last.stat().st_mtime*1000<115000 and 120000<=(at+10800000)%DAY<DAY-90000:return
  if not home.is_dir():return
  with sqlite3.connect(db,timeout=.45) as con:
   con.execute('CREATE TABLE IF NOT EXISTS events(key TEXT PRIMARY KEY,at INTEGER,theme INTEGER,hash TEXT,heard INTEGER)')
@@ -33,4 +33,8 @@ def roll(s,at,force=False):
    con.executemany('UPDATE events SET heard=1 WHERE key=? and heard=0',((hashlib.sha256(i.encode()).hexdigest(),) for i, in h.execute('select id from formula where heard=1 and at>=?',(since,))))
   finally:h.close()
   con.execute('delete from events where at<?',(since-6*DAY,))
- last.touch()
+ # Publish the input time only after both sources have committed. A roll
+ # started before midnight can finish afterwards, so mtime alone is unsafe.
+ marker=last.with_suffix('.tmp')
+ marker.write_text(str(int(at)),encoding='ascii')
+ marker.replace(last)

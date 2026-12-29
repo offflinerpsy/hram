@@ -13,6 +13,8 @@ const MODES = ['focus', 'base'];
 const SKY = ['live', 'cached', 'offline'];
 const CLOUD = ['live', 'cached', 'offline'];
 const MAX_FILE_MS = 2 ** 8 * 365.25 * 24 * 3600 * 1000; // beyond this Date is invalid
+// Set only by p4.mjs in memory: swap of the input snapshot and of the dashboard view.
+export const hooks = { snapshot: null, view: null };
 
 const isInt = (v) => Number.isSafeInteger(v);
 const isMs = (v) => isInt(v) && v >= 0 && v <= MAX_FILE_MS;
@@ -88,7 +90,9 @@ export function schedule(baseMs, reading, critical, now = Date.now()) {
     ? p.boost : 1;
   // Never longer than the base: the 18s floor applies only to real accelerations
   // and is capped by baseMs, so a short test interval stays untouched when not boosted.
-  const ms = boost === 1 ? baseMs : Math.round(Math.max(Math.min(MIN_TICK_MS, baseMs), baseMs / boost));
+  // floorMs exists only on an in-memory P4 snapshot; validate() refuses extra keys in personal.json.
+  const floor = p?.mode === 'focus' && Number.isSafeInteger(p.floorMs) && p.floorMs >= 8_000 ? p.floorMs : MIN_TICK_MS;
+  const ms = boost === 1 ? baseMs : Math.round(Math.max(Math.min(floor, baseMs), baseMs / boost));
   return { baseMs, ms, boost, accelerated: ms < baseMs, at: now };
 }
 
@@ -108,9 +112,14 @@ export function createPersonal({ nodeDir, practices = {}, now = () => Date.now()
       tickSec: last ? Math.round(last.ms / 100) / 10 : null,
       boost: last?.boost ?? 1, active: last?.accelerated ?? false }),
     tickSec: () => last ? Math.round(last.ms / 100) / 10 : null,
+    wanted: () => wanted ? { ...wanted } : null,
+    scheduled: () => last ? { ...last } : null,
     /** Fresh boost on every intermission; critical pressure keeps the safe base. */
     tickDelay(baseMs, critical = false) {
-      last = schedule(baseMs, readPersonal(nodeDir, now()), Boolean(critical), now());
+      let snap = readPersonal(nodeDir, now());
+      // Only the input snapshot may change; critical always keeps the safe base.
+      if (hooks.snapshot) snap = hooks.snapshot(snap, Boolean(critical)) ?? snap;
+      last = schedule(baseMs, snap, Boolean(critical), now());
       pending = last.accelerated ? last : null;
       return last.ms;
     },
@@ -146,7 +155,8 @@ export function createPersonal({ nodeDir, practices = {}, now = () => Date.now()
     },
     serve(res, head = false) {
       const reading = readPersonal(nodeDir, now());
-      const body = JSON.stringify({ ...(reading.personal || { v: VERSION }), active: reading.status === 'active',
+      const shown = hooks.view ? (hooks.view(reading) ?? reading.personal) : reading.personal;
+      const body = JSON.stringify({ ...(shown || { v: VERSION }), active: reading.status === 'active',
         status: reading.status, now: now(), applied: this.applied() });
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8',
         'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });

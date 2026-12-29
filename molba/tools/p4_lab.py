@@ -56,6 +56,19 @@ def _tokens(text) -> list:
     return [t.strip(".,-") for t in text.split(" ") if t.strip(".,-")]
 
 
+# Standalone entry points share these rules. test_audit_direction checks parity.
+_INVERTED = re.compile(
+    r"(?:^| )не (?:(?:хочу|желаю|буду|планирую|собираюсь) (?:[а-я]+ ){0,2})?(?:накоп(?:ить|лю)|коп(?:ить|лю|им)|откл(?:адыва(?:ть|ю|ем)|ожу)|сбер(?:егать|егаю|егаем|ечь|егу)|пополн(?:ять|яю|яем|ить|ю)|погаш(?:ать|аю|аем|у)|погасить|выплачива(?:ть|ю|ем)|зарабатыва(?:ть|ю|ем)|получа(?:ть|ю|ем))(?: |$)"
+    r"|(?:^| )(?:мой |мои |наши? )?(?:долг|долги|долговая нагрузка) (?:снова |только |все )?(?:растет|растут|росли|рос|росла|увеличива(?:ется|ются|лись|лся)|удваива(?:ется|ются))(?: |$)"
+    r"|(?:^| )(?:я )?(?:наращиваю|увеличиваю|умножаю|коплю) (?:свои |новые )?долги(?: |$)"
+)
+
+
+def reversed_goal(text):
+    plain = re.sub("[^а-я]+", " ", text.lower().replace("ё", "е")).strip()
+    return bool(_INVERTED.search(plain))
+
+
 def sanitize(raw) -> Optional[str]:
     """Strict filter of any (including remote) phrase. Returns None when rejected."""
     if not isinstance(raw, str):
@@ -63,7 +76,7 @@ def sanitize(raw) -> Optional[str]:
     if re.search(r"[<>{}\\|/&=~^#$*`_@;:!?\[\]\"']", raw) or re.search(r"[a-z\d]", raw, re.I):
         return None
     plain = raw.lower().replace("ё", "е")
-    if any(b in plain for b in _BANNED):
+    if reversed_goal(plain) or any(b in plain for b in _BANNED):
         return None
     text = _norm(raw)
     if not (MIN_LEN <= len(text) <= MAX_LEN):
@@ -530,10 +543,11 @@ def build(state: Path, now_ms: int, cloud: dict, personal: dict) -> dict:
                 pick = next((r for r in pool if r[1] not in picked_texts), pool[0] if pool else None)
                 if pick is None:
                     # Unheard candidates first, then least recently selected. Preserve provenance.
-                    r = con.execute("""select a.text, a.style, a.score, o.arm, o.source,
+                    rows = con.execute("""select a.text, a.style, a.score, o.arm, o.source,
                              (select max(at) from picks p where p.text=a.text) last_use
                              from archive a join origin o on o.text=a.text
-                             where a.topic=? order by last_use asc, a.score desc, a.text limit 1""", (topic,)).fetchone()
+                             where a.topic=? order by last_use asc, a.score desc, a.text""", (topic,))
+                    r = next((row for row in rows if sanitize(row[0]) == row[0]), None)
                     if r is None:
                         raise ValueError("no validated phrase")
                     pick = (r[2], r[0], r[3], r[4], r[1], None)

@@ -32,20 +32,26 @@ def deficit(focus):
     return [p - c / n for c, p in zip(focus, TARGET)] if n >= 40 else [0.] * 5
 
 
+def balanced(signal, gain, limit):
+    """Clip per topic, then reduce only the larger side of the transfer."""
+    shifts = [bounds(gain * x, -p * limit, p * limit)
+              for x, p in zip(signal, TARGET)]
+    plus = math.fsum(x for x in shifts if x > 0)
+    minus = -math.fsum(x for x in shifts if x < 0)
+    if not plus or not minus:
+        return [0.] * len(TARGET)
+    transfer = min(plus, minus)
+    return [x * (transfer / (plus if x > 0 else minus)) for x in shifts]
+
+
 def distribution(bias, peer=None, topic=-1):
-    # The original probability of visiting non-financial topics is preserved.
-    peer_delta = deficit(peer) if peer else [0.] * 5
-    impulse = .032 if 0 <= topic < 5 else 0.
-    weights = []
-    for i, target in enumerate(TARGET):
-        # Reserve headroom for each signal even when one side is saturated.
-        shift = bounds(.52 * bias[i], -target * .17, target * .17)
-        shift += bounds(.38 * peer_delta[i], -target * .10, target * .10)
-        weights.append(target + shift + impulse * ((i == topic) - target))
-    scale = MASS / sum(weights)
-    out = [round(w * scale, 8) for w in weights]
-    out[-1] = MASS - sum(out[:-1])
-    return out
+    # Each channel preserves mass independently. A saturated topic must
+    # never reverse a smaller correction through global renormalization.
+    local = balanced(bias, .52, .17)
+    remote = balanced(deficit(peer), .38, .10) if peer else [0.] * len(TARGET)
+    impulse = .032 if 0 <= topic < len(TARGET) else 0.
+    return [BASE[i] + MASS * (local[i] + remote[i] + impulse * ((i == topic) - p))
+            for i, p in enumerate(TARGET)]
 
 
 def cutoff(weights):
@@ -53,8 +59,12 @@ def cutoff(weights):
 
 
 def centiweights(weights):
-    whole = [round(w * 100) for w in weights]
-    whole[0] += MASS * 100 - sum(whole)
+    # Largest remainders avoid assigning all rounding error to topic zero.
+    exact = [w * 100 for w in weights]
+    whole = [math.floor(x) for x in exact]
+    order = sorted(range(len(whole)), key=lambda i: whole[i] - exact[i])
+    for i in order[:MASS * 100 - sum(whole)]:
+        whole[i] += 1
     return whole
 
 

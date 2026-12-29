@@ -117,6 +117,16 @@ function similar(left, right) {
   return shared / new Set([...leftWords, ...rightWords]).size >= 0.72;
 }
 
+// Standalone entry points share these rules. test_audit_direction checks parity.
+const invertedGoal = new RegExp(
+  '(?:^| )не (?:(?:хочу|желаю|буду|планирую|собираюсь) (?:[а-я]+ ){0,2})?(?:накоп(?:ить|лю)|коп(?:ить|лю|им)|откл(?:адыва(?:ть|ю|ем)|ожу)|сбер(?:егать|егаю|егаем|ечь|егу)|пополн(?:ять|яю|яем|ить|ю)|погаш(?:ать|аю|аем|у)|погасить|выплачива(?:ть|ю|ем)|зарабатыва(?:ть|ю|ем)|получа(?:ть|ю|ем))(?: |$)' +
+  '|(?:^| )(?:мой |мои |наши? )?(?:долг|долги|долговая нагрузка) (?:снова |только |все )?(?:растет|растут|росли|рос|росла|увеличива(?:ется|ются|лись|лся)|удваива(?:ется|ются))(?: |$)' +
+  '|(?:^| )(?:я )?(?:наращиваю|увеличиваю|умножаю|коплю) (?:свои |новые )?долги(?: |$)', 'u');
+function reversedGoal(text) {
+  const plain = text.toLowerCase().replaceAll('ё', 'е').replace(/[^а-я]+/gu, ' ').trim();
+  return invertedGoal.test(plain);
+}
+
 function evaluate(topic, raw) {
   if (typeof raw !== 'string' || raw.length > 850 || /[^а-яёА-ЯЁ\s.,!?:;—–«»…-]/u.test(raw)
     || /[^\S \t\r\n\u00a0\u202f]/u.test(raw)) return { reason: 'format' };
@@ -141,14 +151,7 @@ function evaluate(topic, raw) {
   if (!FIRST_PERSON.test(plain)) return { reason: 'voice' };
   // Conservative lexical check, not a semantic or wellbeing score. Keep
   // protective negatives such as «не хочу тратить» eligible for review.
-  const negated = /(?:^| )не (?:хочу|желаю|буду|планирую|собираюсь) (?:[а-я]+ ){0,2}(накопить|копить|откладывать|сберегать|сберечь|пополнять|погасить|погашать|выплачивать|зарабатывать|получать)(?: |$)/u.exec(plain);
-  if (negated && ({
-    reserve: ['накопить','копить','откладывать','сберегать','сберечь','пополнять'],
-    debt_relief: ['погасить','погашать','выплачивать'],
-    business_offer: ['зарабатывать'],
-    money_surprise: ['получать'],
-    windfall: ['получать','зарабатывать']
-  })[topic]?.includes(negated[1])) return { reason: 'polarity' };
+  if (reversedGoal(text)) return { reason: 'polarity' };
   const intent = TOPICS[topic];
   const matchesTopic = intent.words.test(plain) || words.some(word => intent.keyword?.test(word));
   if (!matchesTopic || (!words.some(moneyWord) && !intent.finance?.test(plain))) {

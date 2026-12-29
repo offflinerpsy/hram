@@ -84,3 +84,24 @@ test('city follows the Minsk hour across midnight; support avoids financial turn
     assert.equal(Boolean(supportiveReading(new Date('2026-12-26T09:00:00Z'),i)), i%5!==0);
   }
 });
+
+test('direct, repeated and reversed intent cannot enter either choir or P4', async t=>{
+  const temp=mkdtempSync(join(tmpdir(),'hram-polarity-'));
+  t.after(()=>rmSync(temp,{recursive:true,force:true}));
+  const cases=[
+    ['reserve','Я больше не откладываю деньги в резерв и спокойно встречаю утро'],
+    ['debt_relief','Я не погашаю долги и с надеждой встречаю новое утро'],
+    ['debt_relief','Я хочу, чтобы мои долги росли с каждым новым днём'],
+    ['reserve','Я не хочу тратить сбережения, но не хочу пополнять резерв']
+  ];
+  for(const [i,create] of [app,panel].entries()){
+    const choir=create({file:join(temp,i+'.json'),model:'fixture'});
+    const {safeText}=await import(i?'../panel/p4.mjs':'../../electronic-church/p4.mjs');
+    for(const [topic,text] of cases){
+      const result=choir.observe(choir.plan(topic,'Я берегу свои сбережения и спокойно встречаю утро.'),text);
+      assert.match(result.reason,/отрицание/);
+      assert.equal(safeText(text),false);
+    }
+    assert.equal(safeText('Я не хочу тратить сбережения, пока за окном кружится первый снег.'),true);
+  }
+});
