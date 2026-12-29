@@ -64,6 +64,19 @@ def _tokens(text) -> list:
     return [t.strip(".,-") for t in text.split(" ") if t.strip(".,-")]
 
 
+# Standalone entry points share these rules. test_audit_direction checks parity.
+_INVERTED = re.compile(
+    r"(?:^| )не (?:(?:хочу|желаю|буду|планирую|собираюсь) (?:[а-я]+ ){0,2})?(?:накоп(?:ить|лю)|коп(?:ить|лю|им)|откл(?:адыва(?:ть|ю|ем)|ожу)|сбер(?:егать|егаю|егаем|ечь|егу)|пополн(?:ять|яю|яем|ить|ю)|погаш(?:ать|аю|аем|у)|погасить|выплачива(?:ть|ю|ем)|зарабатыва(?:ть|ю|ем)|получа(?:ть|ю|ем))(?: |$)"
+    r"|(?:^| )(?:мой |мои |наши? )?(?:долг|долги|долговая нагрузка) (?:снова |только |все )?(?:растет|растут|росли|рос|росла|увеличива(?:ется|ются|лись|лся)|удваива(?:ется|ются))(?: |$)"
+    r"|(?:^| )(?:я )?(?:наращиваю|увеличиваю|умножаю|коплю) (?:свои |новые )?долги(?: |$)"
+)
+
+
+def reversed_goal(text):
+    plain = re.sub("[^а-я]+", " ", text.lower().replace("ё", "е")).strip()
+    return bool(_INVERTED.search(plain))
+
+
 def sanitize(raw) -> Optional[str]:
     """Strict filter of any (including remote) phrase. Returns None when rejected."""
     if not isinstance(raw, str):
@@ -71,7 +84,7 @@ def sanitize(raw) -> Optional[str]:
     if re.search(r"[<>{}\\|/&=~^#$*`_@;:!?\[\]\"']", raw) or re.search(r"[a-z\d]", raw, re.I):
         return None
     plain = raw.lower().replace("ё", "е")
-    if any(b in plain for b in _BANNED):
+    if reversed_goal(plain) or any(b in plain for b in _BANNED):
         return None
     text = _norm(raw)
     if not (MIN_LEN <= len(text) <= MAX_LEN):
@@ -628,12 +641,13 @@ def build(state: Path, now_ms: int, cloud: dict, personal: dict) -> dict:
                     r = None
                     for allowed in (not_recent, leads_all):
                         marks = ",".join("?" * len(allowed))
-                        r = con.execute("""select a.text, a.style, a.score, o.arm, o.source,
+                        rows = con.execute("""select a.text, a.style, a.score, o.arm, o.source,
                                  (select max(at) from picks p where p.text=a.text) last_use
                                  from archive a join origin o on o.text=a.text
                                  where a.topic=? and (""" + " or ".join("a.text like ?" for _ in allowed) + """)
-                                 order by last_use asc, a.score desc, a.text limit 1""",
-                                      (topic, *["%" + l + "%" for l in allowed])).fetchone()
+                                 order by last_use asc, a.score desc, a.text""",
+                                      (topic, *["%" + l + "%" for l in allowed]))
+                        r = next((row for row in rows if sanitize(row[0]) == row[0]), None)
                         if r:
                             break
                     if r is None:

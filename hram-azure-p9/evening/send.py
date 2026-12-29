@@ -46,6 +46,20 @@ def render(day,directory):
  return audio,meta
 def target(now):
  if now.hour==0 and now.minute<25:return now.date()-dt.timedelta(days=1)
+def collected_after(day, index, timeout=35):
+ # Wait for the completed import covering the day boundary, not the mtime
+ # of an import that may have begun on the previous day.
+ end=int(dt.datetime.combine(day+dt.timedelta(days=1),dt.time(),tz).timestamp()*1000)
+ deadline=time.monotonic()+timeout
+ while True:
+  try:
+   stamp=int((index/'collected').read_text(encoding='ascii'))
+   if end<=stamp<=int(today().timestamp()*1000)+5000:return True
+  except (OSError,ValueError):pass
+  if time.monotonic()>=deadline:return False
+  time.sleep(1)
+
+
 def readonly():
  return '--probe' in sys.argv
 async def telegram(day,audio,receipt,meta):
@@ -87,6 +101,9 @@ def main():
  receipt=idx/(str(day)+'.receipt')
  if receipt.exists():print('delivery already attempted',day);return
  if receipt.with_suffix('.retry').exists() and time.time()<json.loads(receipt.with_suffix('.retry').read_text())['after']:return
+ if not collected_after(day,idx):
+  print('waiting for completed day import',day)
+  return
  audio,meta=render(day,Path('tracks'))
  import asyncio
  asyncio.run(telegram(day,audio,receipt,meta))

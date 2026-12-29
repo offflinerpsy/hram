@@ -2,6 +2,7 @@
 import hashlib
 import json
 import math
+import re
 import os
 import shutil
 import subprocess
@@ -105,19 +106,20 @@ class Growth:
                 except (KeyError, ValueError, OSError, TypeError):
                     pass
         delay = 0.0
-        if interval and self.prev is not None:
+        if self.prev is not None:
             delay = max(0.0, now - self.prev - tick)
             self.lag_samples.append(delay)
             samples = len(self.lag_samples)
             if samples >= MIN_LAG_SAMPLES:
                 # Keep the highest rolling p75 observed during this interval.
                 p75 = sorted(self.lag_samples)[(3 * samples - 1) // 4]
-                self.sustained_lag = max(self.sustained_lag, p75)
+                self.sustained_lag = max(self.sustained_lag, p75) if interval else p75
         self.prev = now
         emergency = delay >= EMERGENCY_LAG
+        decision_lag = max(self.sustained_lag, delay) if emergency else self.sustained_lag
+        if not interval or emergency or now >= self.next_at:
+            self.lag_ms = round(1000 * decision_lag)
         if interval and (emergency or now >= self.next_at):
-            self.lag_ms = round(1000 * self.sustained_lag)
-            decision_lag = max(self.sustained_lag, delay) if emergency else self.sustained_lag
             # Rolling CPU usage of this interpreter is expressed per single core.
             demand = 1.2 if self.cpu >= 10 else .9 if self.cpu >= 7 else 0
             new, self.mode = capacity_decision(self.number, floor, ceiling,
@@ -134,6 +136,19 @@ class Growth:
         return {"ceiling": self.plan[1] if self.plan else 0, "growth": self.mode,
                 "growth_steps": self.steps, "interval": self.plan[2] if self.plan else 0,
                 "lag_ms": self.lag_ms}
+
+
+# Standalone entry points share these rules. test_audit_direction checks parity.
+_INVERTED = re.compile(
+    r"(?:^| )не (?:(?:хочу|желаю|буду|планирую|собираюсь) (?:[а-я]+ ){0,2})?(?:накоп(?:ить|лю)|коп(?:ить|лю|им)|откл(?:адыва(?:ть|ю|ем)|ожу)|сбер(?:егать|егаю|егаем|ечь|егу)|пополн(?:ять|яю|яем|ить|ю)|погаш(?:ать|аю|аем|у)|погасить|выплачива(?:ть|ю|ем)|зарабатыва(?:ть|ю|ем)|получа(?:ть|ю|ем))(?: |$)"
+    r"|(?:^| )(?:мой |мои |наши? )?(?:долг|долги|долговая нагрузка) (?:снова |только |все )?(?:растет|растут|росли|рос|росла|увеличива(?:ется|ются|лись|лся)|удваива(?:ется|ются))(?: |$)"
+    r"|(?:^| )(?:я )?(?:наращиваю|увеличиваю|умножаю|коплю) (?:свои |новые )?долги(?: |$)"
+)
+
+
+def reversed_goal(text):
+    plain = re.sub("[^а-я]+", " ", text.lower().replace("ё", "е")).strip()
+    return bool(_INVERTED.search(plain))
 
 
 def load_candidates(state: Path):
@@ -157,7 +172,7 @@ def load_candidates(state: Path):
             continue
         if not all('а' <= ch.lower() <= 'я' or ch in 'ёЁ ,.!?…«»–—-:;' for ch in text):
             continue
-        if text.casefold() in seen or len(result.get(topic, ())) >= 8:
+        if reversed_goal(text) or text.casefold() in seen or len(result.get(topic, ())) >= 8:
             continue
         seen.add(text.casefold())
         code = hashlib.sha256(text.encode()).hexdigest()[:14]

@@ -125,7 +125,8 @@ def summary(state: Path, now: int) -> dict:
     out = {"name": "Алексей", "city": "Минск", "verified": False, "life": 0, "day": 0, "sun": UNKNOWN,
            "moon": UNKNOWN, "rising": UNKNOWN, "longitude": 0.0, "phase": 0.0, "skySign": UNKNOWN}
     people = _read_json(root / "data" / "people.json")
-    person = people.get("people", {}).get("alex") if isinstance(people, dict) else None
+    entries = people.get("people") if isinstance(people, dict) else None
+    person = entries.get("alex") if isinstance(entries, dict) else None
     person = person if isinstance(person, dict) else {}
     birth = person.get("birth") if isinstance(person.get("birth"), dict) else {}
     profile = _read_json(state / "profile.json")

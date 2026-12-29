@@ -23,6 +23,12 @@ assert send.target(dtat('2026-12-13T23:59')) is None
 assert send.target(dtat('2026-12-14T00:25')) is None
 send.today=lambda:dtat('2026-12-14T00:00')
 with tempfile.TemporaryDirectory() as d:
+ marker=Path(d)/'collected'
+ day=dt.date(2026,12,13)
+ end=int(send.today().timestamp()*1000)
+ for value in (None,'',str(end-1),'invalid',str(end+60000),str(end)):
+  if value is not None:marker.write_text(value)
+  assert send.collected_after(day,Path(d),0)==(value==str(end))
  t=types.ModuleType('telegram');t.Bot=Fake
  e=types.ModuleType('telegram.error');e.RetryAfter=TimeoutError
  f=types.ModuleType('dotenv');f.load_dotenv=lambda _:None

@@ -35,6 +35,20 @@ class Feedback(unittest.TestCase):
         self.equal = list(fb.BASE)
         self.excess = [900,25,25,25,25]
 
+    def test_no_sign_reversal_after_clipping(self):
+        rng = random.Random(20261229)
+        for counts in [[29,17,15,17,22]] + [[rng.randrange(500) for _ in fb.BASE] for _ in range(2000)]:
+            d = fb.deficit(counts)
+            for weights in (fb.distribution([0.] * 5, counts), fb.distribution(d)):
+                self.assertAlmostEqual(sum(weights), fb.MASS)
+                for w, display, base, delta in zip(weights, fb.centiweights(weights), fb.BASE, d):
+                    self.assertGreaterEqual((w - base) * delta, 0)
+                    self.assertGreaterEqual((display - 100 * base) * delta, 0)
+        self.assertGreater(fb.distribution([0.] * 5, [29,17,15,17,22])[0], 22)
+        for i in range(4):
+            self.mac.update(self.now + i * 10001, [29,17,15,17,22], 0)
+        self.assertGreater(self.mac.local[0], 22)
+
     def test_local_cycles_depend_on_the_text_and_its_order(self):
         self.assertEqual(fb.reading('личное',3,b''), hashlib.blake2s(('личное\n'*3).encode(),digest_size=16).digest())
         self.assertNotEqual(fb.reading('abc',2,b''),fb.reading('abc',1,b''))

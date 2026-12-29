@@ -99,12 +99,20 @@ class GrowthTests(unittest.TestCase):
         self.until(5)
         self.assertEqual(self.tick_once(1.6), 320)
         self.assertEqual(self.growth.telemetry()["growth"], "cooldown")
-        self.assertEqual(self.growth.telemetry()["lag_ms"], 0)
+        self.assertEqual(self.growth.telemetry()["lag_ms"], 1600)
         self.assertEqual(self.growth.next_at, self.now + self.plan[2])
         self.assertEqual(self.tick_once(), 320)
         self.assertEqual(self.growth.next((12, 12, 0), self.now, self.tick), 12)
         self.assertEqual(self.growth.next((12, 12, 0), self.now + 2, self.tick), 12)
         self.assertEqual(self.growth.telemetry()["growth"], "fixed")
+
+        self.assertEqual(self.growth.lag_ms, 1750)
+        for i in range(1, 34):
+            self.assertEqual(self.growth.next((12, 12, 0), self.now + 2 + i * .45, self.tick), 12)
+        self.assertEqual(self.growth.lag_ms, 200)
+        for i in range(1, 34):
+            self.growth.next((12, 12, 0), self.now + 2 + 33 * .45 + i * self.tick, self.tick)
+        self.assertEqual(self.growth.lag_ms, 0)
 
     def test_existing_disk_and_load_boundaries(self):
         self.assertEqual(adaptive.capacity_decision(400, 108, 1080, 3 * 1024 ** 3, .85, 0),

@@ -44,7 +44,7 @@ MAX_ROWS = KEEP_DAYS * 1440
 REPEAT_MS = 5 * MINUTE              # the same practice inside this gap is a real repeat
 SKY_FRESH, SKY_CACHE = 6 * HOUR, 24 * HOUR   # the Kp feed stamps 3 h intervals
 CLOUD_FRESH, CLOUD_CACHE = 12 * MINUTE, HOUR
-COUNTS_FRESH = 3 * HOUR
+COUNTS_FRESH = 22_000  # match wire.TTL for one-minute activity snapshots
 MIN_LEN, MAX_LEN = 8, 12
 TIGHT = 0.4                           # expected share of repeats inside REPEAT_MS
 FOCUS_OFFLINE, FOCUS_SKY, FOCUS_CLOUD, FOCUS_HOUR, BOOST_MAX = 1.12, 0.12, 0.06, 0.06, 1.30
@@ -307,9 +307,9 @@ def swarm_counts(state, now_ms):
     value = read_json(state / "swarm.json")
     focus = value.get("focus")
     updated = value.get("updated_at")
-    if not isinstance(focus, dict) or not number(updated, 0, 1e12):
+    if value.get("running", True) is not True or not isinstance(focus, dict) or not number(updated, 0, 1e12):
         return None
-    if not -60 <= now_ms / 1000 - updated <= COUNTS_FRESH / 1000:
+    if not -5 <= now_ms / 1000 - updated <= COUNTS_FRESH / 1000:
         return None
     return [focus.get(t) for t in TOPICS]
 
@@ -319,6 +319,8 @@ def remote_counts(state, now_ms):
     data = read_json(state / "remote.json").get("data")
     focus = data.get("focus") if isinstance(data, dict) else None
     at = data.get("at") if isinstance(data, dict) else None
+    if not isinstance(data, dict) or data.get("online", 1) != 1 or not number(at, 0, now_ms + 5000):
+        return None
     if not isinstance(focus, list) or len(focus) != 5 or fresh_at({"at": at}, now_ms, COUNTS_FRESH) is None:
         return None
     return focus

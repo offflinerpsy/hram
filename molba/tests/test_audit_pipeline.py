@@ -125,5 +125,9 @@ class Projections(unittest.TestCase):
                 for i in range(2):
                     (home/'collected').unlink()
                     p9_roll.roll(state,at+120000*(i+1))
+                midnight=(at+10800000)//86400000*86400000-10800000+86400000
+                p9_roll.roll(state,midnight-3000,force=True)
+                p9_roll.roll(state,midnight+1000)
+                self.assertEqual(int((home/'collected').read_text()),midnight+1000)
             with closing(sqlite3.connect(home/'scores.db')) as db:
                 self.assertEqual(db.execute('SELECT count(*),sum(heard) FROM events').fetchone(),(2,1))

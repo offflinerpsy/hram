@@ -83,3 +83,15 @@ test('explicit negative reserve intent is filtered before ranking',()=>{
  assert.equal(m.clean5('Я не хочу пополнять свой резерв в ближайшие годы',3),'');
  assert.equal(m.clean5('Я спокойно пополняю свой резерв и чувствую опору',3),'Я спокойно пополняю свой резерв и чувствую опору');
 });
+
+test('the full search removes reversed ideas before scoring, including stored ones',()=>{
+ const ideas=[
+  {topic:'reserve',text:'Я больше не откладываю деньги в резерв и спокойно встречаю утро'},
+  {topic:'debt_relief',text:'Я не погашаю долги и с надеждой встречаю новое утро'},
+  {topic:'debt_relief',text:'Я хочу, чтобы мои долги росли с каждым новым днём'}
+ ];
+ for(const idea of ideas)assert.equal(m.clean5(idea.text,m.TOPICS.indexOf(idea.topic)),'');
+ const result=m.population(1798502400000,{ideas});
+ assert.equal(result.lines.length,16);
+ assert.ok(result.lines.every(x=>!ideas.some(i=>i.text===x.text)));
+});
